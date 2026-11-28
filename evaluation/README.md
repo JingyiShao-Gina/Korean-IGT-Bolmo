@@ -37,6 +37,23 @@ python evaluation/rescore_loop_stop.py --lang jejueo
 - Dev scores rise fast until epoch 2 and then flatten: steps 555 and 667 differ by at most 0.3 points on morpheme accuracy, bag F1 and gloss chrF++ (all-in-one: 7.6% / 42.2% / 32.6 vs 7.8% / 42.1% / 32.2). Dev loss still falls a little (0.455 → 0.446).
 - Every rule (lowest loss, highest chrF++, highest accuracy, highest bag F1, lowest MER) picks step 555 or 667, which are also within noise on test. Without the loop stop, lowest MER picks step 333 for step-by-step, because loops inflate MER at some checkpoints.
 
+## Jejueo LoRA (test and dev, 28 Nov 2026)
+
+Soyeong's runs (`results/lora/jejueo/`; r16, lr 2e-4, 3 epochs = 132 steps, bf16, seed 42). Both selection rules pick step 132, the last checkpoint. Test, 712 rows, loop-stopped, affixes re-joined:
+
+| | Morph acc | Word acc | Bag F1 | Gloss chrF++ | Translit chrF++ | Loop rate |
+|---|---|---|---|---|---|---|
+| Zero-shot, all-in-one | 1.1% | 1.2% | 6.4% | 8.7 | 0.4 | 6.0% |
+| 3-shot, all-in-one | 2.4% | 1.4% | 8.1% | 7.8 | 9.4 | 52.8% |
+| LoRA, all-in-one | 4.9% | 1.0% | 12.8% | 12.1 | 19.7 | 46.1% |
+| LoRA, step-by-step | 5.1% | 0.8% | 12.9% | 12.5 | 20.4 | 43.3% |
+| LoRA + 3-shot prompt, all-in-one | 3.5% | 1.1% | 8.4% | 8.7 | 16.6 | 84.1% |
+
+- LoRA beats zero-shot (+3.8 points morpheme accuracy, 95% CI [+3.2, +4.4]) and 3-shot (+2.4, [+1.8, +3.1]); step-by-step vs all-in-one is within noise (+0.25, [−0.28, +0.75]). See `bootstrap_ci.csv`.
+- Word accuracy does not improve: the gains are single morphemes (mostly suffixes), not whole words.
+- 25 test texts also appear in train. Dropping them changes LoRA all-in-one from 4.85% to 4.73%.
+- Dev (`lora_dev_checkpoints.csv`, all-in-one only; step-by-step dev predictions were not exported): every metric still rises at step 132 (morpheme accuracy 0.6% → 3.3%, gloss chrF++ 1.4 → 8.1, val loss 1.54 → 1.06), and 60% of dev outputs still loop. Unlike Tsez, which plateaus after epoch 2, Jejueo LoRA is undertrained: 704 training rows give only 132 steps.
+
 ## Order-free morpheme F1, and how our accuracy compares with the shared task's (27 Nov 2026)
 
 **Morpheme bag F1** (`gloss_morpheme_bag_f1`, with `_precision` and `_recall`; in every `scores.csv` and in `unified_test_scores.csv`). Positional accuracy counts a morpheme only at its own index, so one missing word early in a sentence makes every later morpheme wrong: the gold gloss minus its first word scores 0.7–2.2% morpheme accuracy (chrF++ 85–92). The bag F1 counts the gold morphemes the prediction contains anywhere (multiset overlap, case-insensitive), so it shows how much content is right regardless of order. Tsez LoRA: accuracy 7.8%, bag F1 43.9%; Ainu ICL: 24.4% and 54.5%; zero-shot: 6–15%. Report it next to accuracy, not instead of it.
