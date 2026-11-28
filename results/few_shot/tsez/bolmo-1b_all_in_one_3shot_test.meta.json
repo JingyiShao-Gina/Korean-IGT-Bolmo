@@ -1,0 +1,112 @@
+{
+  "language": "tsez",
+  "strategy": "all_in_one",
+  "split": "test",
+  "limit": null,
+  "model_id": "allenai/Bolmo-1B",
+  "model_revision": "452690a8cfab1dd1ec27b74f2667632f17a21b46",
+  "dataset_manifest": {
+    "dataset_id": "lowresource-igt/Tsez_igt_dataset",
+    "dataset_config": "default",
+    "revision": "4a17dc9e0ab7d524504168ebaf45c6d6e3c2cb7f",
+    "language": "Tsez (dido1241)",
+    "license": "not stated upstream",
+    "cleaned": false,
+    "cleaning_note": "Original upstream data (source: GlossLM), not cleaned by the team. Source text is Cyrillic; gold transcription is Latin script. Glosses are unsegmented (is_segmented = no).",
+    "field_mapping": {
+      "source": "text",
+      "transliteration": "transcription",
+      "gloss": "glosses"
+    },
+    "split_mapping": {
+      "train": "train",
+      "validation": "eval",
+      "test": "test"
+    },
+    "split_counts": {
+      "train": 3558,
+      "validation": 445,
+      "test": 445
+    }
+  },
+  "prompt_version": "v5",
+  "language_name": "Tsez",
+  "prompt_files": {
+    "all_in_one": "zero_shot/prompts/all_in_one.txt"
+  },
+  "prompt_sha256": {
+    "all_in_one": "2616c07f73637525fb64e491258afe34101557ecc78bdf1dcf1b11a1fde05408"
+  },
+  "prompt_sha256_filled": {
+    "all_in_one": "18cd236dfe9fd8bd41d27697af6d8170dc7e6816282717bde24fde7a945476c3"
+  },
+  "shots": 3,
+  "few_shot_seed": 42,
+  "few_shot_examples": [
+    {
+      "id": 708,
+      "text": "Гьовжи гӀурав михкьор эзун ичин бабив ужи айханалӀин.",
+      "translation": "Now, after much time, the father was looking why his son didn't came.",
+      "transcription": "Howži ʕuraw mixƛ’or ezun ičin babiw uži ayxanaƛin.",
+      "glosses": "now much time-SUPER.LAT look-PFV.CVB be-PFV.CVB father son come-IPFV.CVB-NEG-Q-QUOT"
+    },
+    {
+      "id": 175,
+      "text": "Эжени эсия элӀин:",
+      "translation": "The eldest brother said:",
+      "transcription": "Eženi esiya eƛin:",
+      "glosses": "old-DEF brother-ERG say-PST.UNW"
+    },
+    {
+      "id": 1713,
+      "text": "Бара гъаӀгъуӀн йизин эсирно, ровваь беӀкьлӀин?",
+      "translation": "His wife got happy and asked: \"Did you bring the sheep?\"",
+      "transcription": "Bara ɣˤaɣˤun yizin esirno, rowwä bˤeƛ’ƛin?",
+      "glosses": "wife-ERG be.happy-TOP II-get-PFV.CVB ask-PST.UNW III.PL-bring-PST.WIT.Q sheep-QUOT"
+    }
+  ],
+  "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 768,
+    "max_new_tokens_unit": "bytes (Bolmo is byte-level)",
+    "stop_rule": "single-answer prompts: first complete line; all-in-one and step-by-step: transliteration line + gloss line",
+    "speedup": {
+      "max_bytes": 1000,
+      "loop_stop": true,
+      "loop_min_span": 60,
+      "loop_min_reps": 3,
+      "loop_max_period": 200,
+      "dtype": "float32"
+    }
+  },
+  "stopping_criteria_used": true,
+  "seed": 42,
+  "git_sha": "5d2d7c8a2ffefafa9166ade571c06db20ca8f6b0",
+  "runtime_seconds": 499.5,
+  "resumed": true,
+  "rows_from_checkpoint": 363,
+  "versions": {
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.3",
+    "datasets": "4.8.5",
+    "xlstm": "2.0.3",
+    "pandas": "2.2.3",
+    "gpu": "Tesla T4"
+  },
+  "stop_reason_counts": {
+    "loop": 208,
+    "complete": 237
+  },
+  "gold_answer_bytes_max": 677,
+  "rows_with_gold_answer_over_max_bytes": 0,
+  "runner": "fast_run/run_fast.py (wraps zero_shot/run_zero_shot.py)",
+  "n_examples": 445,
+  "parse_status_counts": {
+    "ok": 378,
+    "missing_gloss": 67
+  },
+  "truncation_rate": 0.46741573033707867
+}
