@@ -82,7 +82,9 @@
     "num_beams": 1,
     "batch_size": 8,
     "max_new_bytes": 1024,
-    "max_new_bytes_note": "Same budget for both strategies (one call: transliteration line + gloss line). Longest gold answer (lora/check_data.py, 26 Nov): test Ainu 819, Tsez 677, Jejueo 454 bytes; dev Tsez 658 (9 dev rows > 512), so 1024 covers every dev/test answer. Training appends an end-of-sequence byte, so the model learns to stop; the budget only matters for outputs that do not stop."
+    "max_new_bytes_note": "Same budget for both strategies (one call: transliteration line + gloss line). Longest gold answer (lora/check_data.py, 26 Nov): test Ainu 819, Tsez 677, Jejueo 454 bytes; dev Tsez 658 (9 dev rows > 512), so 1024 covers every dev/test answer. Training appends an end-of-sequence byte, so the model learns to stop; the budget only matters for outputs that do not stop.",
+    "max_new_bytes_word": 1536,
+    "max_new_bytes_word_note": "--format word: one 'word = gloss' line per word, so answers are about twice as long. Longest gold word-format answer (Tsez, 28 Nov): test 978, dev 975, train 1706 bytes; 1536 leaves room above every dev/test answer."
   },
   "repeat_seeds": [
     42,

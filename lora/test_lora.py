@@ -154,6 +154,82 @@ def test_truncation_flag():
     assert not lb.is_truncated(False, "oraun\nGloss: then\n", "all_in_one")     # stopped: answer complete
 
 
+# ---------------------------------------------------------------- --format word
+
+WF = lb.wf
+
+
+def test_word_target_round_trips_through_icl_word_parser_and_stop_rule():
+    make = lb._zero_shot_prompt("tsez", "all_in_one", "word")
+    [ex] = lb.build_examples([ROW], "all_in_one", make, "word")
+    assert ex["prompt"].endswith("Transliteration:") and WF.ANSWER_WORDS in ex["prompt"]
+    assert WF.ANSWER_LINES not in ex["prompt"]
+    assert ex["target"] == (" oraun cise soy ta\nGloss:\noraun = then\ncise = house\nsoy = outside\nta = at")
+    assert lb.parse_answer("all_in_one", "word", ex["target"]) == (ROW["transcription"], ROW["glosses"], "ok")
+    # the generated answer (target + newline) is complete under the word stop rule, not before the last line
+    assert lb.rz.is_complete(lb.stop_kind("word"), ex["target"] + "\n")
+    assert not lb.rz.is_complete(lb.stop_kind("word"), ex["target"].rsplit("\n", 1)[0] + "\n")
+    assert not lb.is_truncated(True, ex["target"], lb.stop_kind("word"))
+
+
+def test_word_target_matches_icl_example_block():
+    """LoRA's word target must be byte-identical to how run_icl.py --format word shows a solved example."""
+    block = WF.examples_block([ROW], "Tsez", False)
+    make = lb._zero_shot_prompt("tsez", "all_in_one", "word")
+    [ex] = lb.build_examples([ROW], "all_in_one", make, "word")
+    assert block.endswith("Transliteration:" + ex["target"])
+
+
+def test_word_prompt_equals_icl_word_template():
+    T = lb.load_templates("tsez", "word")
+    expected = WF.word_instructions(lb.rz.fill_language(lb.rz.load_prompt(lb.load_zs_config()["prompts"]["all_in_one"]), "Tsez"))
+    assert T["all_in_one"] == expected
+    assert lb.load_templates("tsez")["all_in_one"] != expected   # line format unchanged
+
+
+def test_word_format_leaves_out_unaligned_rows_and_reports_them():
+    bad = {**ROW, "id": "u", "glosses": "then house outside"}            # 4 words vs 3 glosses
+    make = lb._zero_shot_prompt("tsez", "all_in_one", "word")
+    kept, rep = lb.prepare_examples([ROW, bad], "all_in_one", make, 10_000, "word")
+    assert [e["row_id"] for e in kept] == ["x1"] and rep["dropped_not_word_aligned"] == ["u"]
+    kept, rep = lb.prepare_examples([ROW, bad], "all_in_one", lb._zero_shot_prompt("tsez", "all_in_one"), 10_000)
+    assert len(kept) == 2 and rep["dropped_not_word_aligned"] == []   # line format keeps both
+
+
+def test_word_format_joins_detached_affixes_for_alignment():
+    row = {**ROW, "glosses": "then house -LOC outside at"}             # Jejueo-style detached affix
+    make = lb._zero_shot_prompt("jejueo", "all_in_one", "word")
+    assert lb.build_examples([row], "all_in_one", make, "word", affixes_joined=False) == []
+    [ex] = lb.build_examples([row], "all_in_one", make, "word", affixes_joined=True)
+    assert "cise = house-LOC" in ex["target"]
+
+
+def test_word_run_id_and_scoring_scripts_recognise_it():
+    s = lb.run_settings(cfg, "baseline", "all_in_one", "tsez", fmt="word")
+    assert s["run_id"] == "bolmo-1b_tsez_all_in_one_word_r16_lr2e-4_s42" and s["format"] == "word"
+    assert lb.run_settings(cfg, "baseline", "all_in_one", "tsez")["run_id"] == "bolmo-1b_tsez_all_in_one_r16_lr2e-4_s42"
+    sys.path.insert(0, str(lb.ROOT / "evaluation"))
+    import evaluate as ev
+    import rescore_loop_stop as rs
+    assert ev.RUN_RE.match(s["run_id"])["fmt"] == "_word"
+    name = lb.prediction_name(s["run_id"], "loss-selected", 667, 0, "test")
+    assert rs.answer_format(Path(name)) == "word"
+    assert rs.answer_format(Path(lb.prediction_name("bolmo-1b_tsez_all_in_one_r16_lr2e-4_s42", "loss-selected", 667, 0, "test"))) == "line"
+    lora_pattern = [p for p in rs.PATTERNS if p[0].startswith("lora")][0][1]
+    m = lora_pattern.search(name)
+    assert m and m["word"] and m["strategy"] == "all_in_one"
+    assert cfg["generation"]["max_new_bytes_word"] >= 1024
+
+
+def test_cli_rejects_shots_with_word_format():
+    try:
+        lb.main(["predict", "--lang", "tsez", "--strategy", "all_in_one", "--format", "word", "--shots", "3"])
+    except SystemExit as e:
+        assert "word" in str(e)
+    else:
+        raise AssertionError("--shots accepted with --format word")
+
+
 if __name__ == "__main__":
     tests = [v for k, v in dict(globals()).items() if k.startswith("test_")]
     for t in tests:

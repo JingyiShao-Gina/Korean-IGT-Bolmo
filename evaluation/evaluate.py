@@ -39,7 +39,7 @@ from metrics import evaluate, join_detached_affixes  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 # "bolmo-1b_ainu_step_by_step_r16_lr2e-4_s42" (per language) or "bolmo-1b_two_stage_r16_lr2e-4_s42" (earlier Korean runs)
-RUN_RE = re.compile(r"bolmo-1b_(?:(?P<lang>[a-z]+)_)?(?P<strategy>all_in_one|step_by_step|two_stage)"
+RUN_RE = re.compile(r"bolmo-1b_(?:(?P<lang>[a-z]+)_)?(?P<strategy>all_in_one|step_by_step|two_stage)(?P<fmt>_word)?"
                     r"_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)_s(?P<seed>\d+)$")
 # "<run>_loss-selected_step780[_3shot]_test.csv", or "<run>_step650_step650_test.csv" from `predict --step`
 TEST_RE = re.compile(r"_(?:(?P<sel>loss|chrf)-selected|step\d+)_step(?P<step>\d+)(?:_(?P<shots>\d+)shot)?_test\.csv$")
@@ -82,8 +82,10 @@ def zero_shot_strategy(path: Path) -> tuple[str, str]:
     return strategy, version
 
 
-def lora_budgets(generation: dict) -> dict:
-    """Byte budget per n_new column, from the LoRA pipeline's generation config."""
+def lora_budgets(generation: dict, word: bool = False) -> dict:
+    """Byte budget per n_new column, from the LoRA pipeline's generation config (--format word has its own)."""
+    if word:
+        return {"n_new_tokens": generation["max_new_bytes_word"]}
     m = generation["max_new_bytes"]
     if isinstance(m, int):  # per-language runs: one call per row, one budget
         return {"n_new_tokens": m}
@@ -156,12 +158,13 @@ def main():
     dev_rows = []
     for run_dir, info in lora_runs(args.lora_dir):
         run = run_dir.name
-        budgets = lora_budgets(json.loads((run_dir / "run_meta.json").read_text())["generation"])
+        budgets = lora_budgets(json.loads((run_dir / "run_meta.json").read_text())["generation"], bool(info["fmt"]))
         join = affixes_detached(info["lang"])
         for f in sorted((run_dir / "predictions").glob("*_test.csv")):
             m = TEST_RE.search(f.name)
             shots = int(m["shots"] or 0)
             test_rows.append({"system": f"LoRA {info['strategy']} lr{info['lr']} r{info['r']}"
+                                        + (", word-by-word" if info["fmt"] else "")
                                         + (f" + {shots}-shot prompt" if shots else ""),
                               "language": info["lang"], "run_id": run, "strategy": info["strategy"],
                               "adaptation": "lora", "shots": shots,
