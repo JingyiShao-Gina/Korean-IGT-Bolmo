@@ -64,6 +64,15 @@ COMPARISONS = [
     ("tsez", "LoRA vs zero-shot (all-in-one)",
      LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one",
      ZS.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("jejueo", "LoRA vs zero-shot (all-in-one)",
+     LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one",
+     ZS.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    ("jejueo", "LoRA vs 3-shot (all-in-one)",
+     LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one",
+     FS.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    ("jejueo", "LoRA: step-by-step vs all-in-one",
+     LORA.format(l="jejueo", s="step_by_step", sel="loss-selected_step132"), "step_by_step",
+     LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
 ]
 
 
