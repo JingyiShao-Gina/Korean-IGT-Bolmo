@@ -90,6 +90,10 @@ def test_eval_steps_every_half_epoch():
     assert total == 390 and steps == [65, 130, 195, 260, 325, 390]
     total, steps = lb.eval_steps(704, 3, 16, 0.5)
     assert total == 132 and len(steps) == 6 and steps[-1] == 132
+    # the Tsez runs keep their schedules (line: 3,555 examples)...
+    assert lb.eval_steps(3555, 3, 16, 0.5) == (667, [111, 222, 333, 444, 555, 667])
+    # ...and a total that is not a round step no longer adds a near-duplicate last checkpoint (was 664 + 665)
+    assert lb.eval_steps(3544, 3, 16, 0.5) == (665, [111, 222, 332, 443, 554, 665])
 
 
 def test_micro_order_is_deterministic_and_covers_each_epoch():

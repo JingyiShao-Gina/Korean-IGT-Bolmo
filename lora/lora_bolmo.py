@@ -249,9 +249,11 @@ def eval_steps(n_examples: int, epochs: float, accum: int, every_epochs: float) 
     """Total optimizer steps and the steps at which to save + evaluate (every `every_epochs`, plus the last)."""
     total = math.ceil(n_examples * epochs / accum)
     per = n_examples * every_epochs / accum
-    steps = sorted({min(total, max(1, round(k * per))) for k in range(1, math.ceil(epochs / every_epochs) + 1)})
-    if steps[-1] != total:
-        steps.append(total)
+    n_ckpt = math.ceil(epochs / every_epochs)
+    # The last checkpoint is always the final step. (Before 29 Nov the last one was round(n_ckpt * per), which
+    # can fall one step short of `total` - e.g. 664.5 -> 664 for 3,544 examples - and then both 664 and 665
+    # were evaluated. Every run whose last rounded step equalled `total` keeps exactly the same schedule.)
+    steps = sorted({min(total, max(1, round(k * per))) for k in range(1, n_ckpt)} | {total})
     return total, steps
 
 
@@ -484,6 +486,7 @@ class Bolmo:
                 truncated = is_truncated(ended, text, parse_kind)
                 results[j] = (text, n_new, truncated)
             i += len(chunk)
+            print(f"  [generated {i}/{len(order)}]", flush=True)
         return results
 
     def predict_rows(self, rows: list[dict], strategy: str, make_prompt, gen_cfg: dict,
