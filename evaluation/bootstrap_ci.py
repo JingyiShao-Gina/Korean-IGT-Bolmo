@@ -8,7 +8,8 @@ the difference is not distinguishable from sentence sampling noise. (It does not
 training-seed variance, which would need several training runs.)
 
 Scores are computed exactly as in rescore_loop_stop.py: loop-stopped outputs, affixes
-re-joined for Ainu and Jejueo, case-insensitive.
+re-joined for Ainu and Jejueo, case-insensitive. Word-format files (--format word, recognised by
+rescore_loop_stop.answer_format) are cut with the word stop rule and parsed with the word parser.
 
 Usage (from the repository root): python evaluation/bootstrap_ci.py
 Writes results/evaluation/bootstrap_ci.csv.
@@ -32,6 +33,7 @@ N_DRAWS, SEED = 10_000, 42
 ZS, FS, ICL = "results/zero_shot/{l}/bolmo-1b_{s}_test.csv", "results/few_shot/{l}/bolmo-1b_{s}_3shot_test.csv", \
     "results/icl/{l}/bolmo-1b_{s}_icl21_test.csv"
 LORA = "results/lora/{l}/bolmo-1b_{l}_{s}_r16_lr2e-4_s42/predictions/bolmo-1b_{l}_{s}_r16_lr2e-4_s42_{sel}_test.csv"
+ICL_WORD = "results/icl/{l}/bolmo-1b_{s}_icl21_word_test.csv"  # --format word (LoRA: LORA with s="<strategy>_word")
 
 # (language, label, system A file, strategy A, system B file, strategy B)
 COMPARISONS = [
@@ -73,14 +75,24 @@ COMPARISONS = [
     ("jejueo", "LoRA: step-by-step vs all-in-one",
      LORA.format(l="jejueo", s="step_by_step", sel="loss-selected_step132"), "step_by_step",
      LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
+    # word-by-word answer format (appended last, so the draws of the comparisons above are unchanged)
+    ("tsez", "ICL-21 word vs line (all-in-one)", ICL_WORD.format(l="tsez", s="all_in_one"), "all_in_one",
+     ICL.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "LoRA word vs line (all-in-one, loss-selected)",
+     LORA.format(l="tsez", s="all_in_one_word", sel="loss-selected_step665"), "all_in_one",
+     LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one"),
+    ("tsez", "LoRA word vs ICL-21 word (all-in-one)",
+     LORA.format(l="tsez", s="all_in_one_word", sel="loss-selected_step665"), "all_in_one",
+     ICL_WORD.format(l="tsez", s="all_in_one"), "all_in_one"),
 ]
 
 
 def per_sentence(lang: str, path: str, strategy: str) -> dict[str, np.ndarray]:
     """Per test row: positional-correct morphemes, gold morphemes, bag overlap, predicted morphemes."""
     df = pd.read_csv(ROOT / path, dtype=str, keep_default_na=False)
-    kind = "three_step" if strategy == "three_step_seg" else "all_in_one"
-    preds = [rs.parse(strategy, rs.cut(raw, kind)[0])[1] for raw in df.raw_output]
+    fmt = rs.answer_format(Path(path))
+    kind = "three_step" if strategy == "three_step_seg" else (rs.wf.KIND if fmt == "word" else "all_in_one")
+    preds = [rs.parse(strategy, rs.cut(raw, kind)[0], fmt)[1] for raw in df.raw_output]
     golds = list(df.gold_gloss)
     if sz.manifest_for(lang).get("gloss_affixes_detached", False):
         preds = [sz.join_detached_affixes(p) for p in preds]
