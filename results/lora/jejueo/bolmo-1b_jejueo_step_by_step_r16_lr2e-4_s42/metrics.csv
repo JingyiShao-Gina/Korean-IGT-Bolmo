@@ -1,0 +1,7 @@
+step,epoch,val_loss,val_gloss_chrfpp,val_transliteration_chrfpp,parse_failure_rate,truncation_rate,n_dev,eval_seconds,chrf_signature
+22,0.5,1.53909,1.173,4.3835,0.4313,0.9147,211,1389.8,nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0
+44,1.0,1.288344,4.3411,10.2633,0.1517,0.5877,211,1208.9,nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0
+66,1.5,1.1769,5.8894,12.5839,0.1611,0.5166,211,1282.1,nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0
+88,2.0,1.107424,4.6273,11.8724,0.2133,0.654,211,1389.0,nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0
+110,2.5,1.078473,6.407,13.2,0.1848,0.6019,211,1394.4,nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0
+132,3.0,1.064489,7.6782,13.8429,0.1611,0.5118,211,1236.3,nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0
