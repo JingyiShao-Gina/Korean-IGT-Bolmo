@@ -64,6 +64,26 @@ COMPARISONS = [
     ("tsez", "LoRA vs zero-shot (all-in-one)",
      LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one",
      ZS.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "ICL-21: word-by-word vs line format (all-in-one)",
+     "results/icl/tsez/bolmo-1b_all_in_one_icl21_word_test.csv", "all_in_one",
+     ICL.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "ICL-21 word-by-word vs LoRA (all-in-one)",
+     "results/icl/tsez/bolmo-1b_all_in_one_icl21_word_test.csv", "all_in_one",
+     LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one"),
+    ("tsez", "3-shot vs zero-shot (all-in-one)", FS.format(l="tsez", s="all_in_one"), "all_in_one",
+     ZS.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "3-shot: step-by-step vs all-in-one", FS.format(l="tsez", s="step_by_step"), "step_by_step",
+     FS.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("jejueo", "ICL-21 vs 3-shot (all-in-one)", ICL.format(l="jejueo", s="all_in_one"), "all_in_one",
+     FS.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    ("jejueo", "ICL-21: word-by-word vs line format (all-in-one)",
+     "results/icl/jejueo/bolmo-1b_all_in_one_icl21_word_test.csv", "all_in_one",
+     ICL.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    ("jejueo", "ICL-21 word-by-word vs LoRA (all-in-one)",
+     "results/icl/jejueo/bolmo-1b_all_in_one_icl21_word_test.csv", "all_in_one",
+     LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
+    ("jejueo", "ICL-21 (line) vs LoRA (all-in-one)", ICL.format(l="jejueo", s="all_in_one"), "all_in_one",
+     LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
     ("jejueo", "LoRA vs zero-shot (all-in-one)",
      LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one",
      ZS.format(l="jejueo", s="all_in_one"), "all_in_one"),
@@ -79,8 +99,9 @@ COMPARISONS = [
 def per_sentence(lang: str, path: str, strategy: str) -> dict[str, np.ndarray]:
     """Per test row: positional-correct morphemes, gold morphemes, bag overlap, predicted morphemes."""
     df = pd.read_csv(ROOT / path, dtype=str, keep_default_na=False)
-    kind = "three_step" if strategy == "three_step_seg" else "all_in_one"
-    preds = [rs.parse(strategy, rs.cut(raw, kind)[0])[1] for raw in df.raw_output]
+    fmt = rs.answer_format(Path(path))  # "word" for --format word runs: their own stop rule and parser
+    kind = "three_step" if strategy == "three_step_seg" else (rs.wf.KIND if fmt == "word" else "all_in_one")
+    preds = [rs.parse(strategy, rs.cut(raw, kind)[0], fmt)[1] for raw in df.raw_output]
     golds = list(df.gold_gloss)
     if sz.manifest_for(lang).get("gloss_affixes_detached", False):
         preds = [sz.join_detached_affixes(p) for p in preds]
