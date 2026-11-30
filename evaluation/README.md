@@ -37,6 +37,23 @@ python evaluation/rescore_loop_stop.py --lang jejueo
 - Dev scores rise fast until epoch 2 and then flatten: steps 555 and 667 differ by at most 0.3 points on morpheme accuracy, bag F1 and gloss chrF++ (all-in-one: 7.6% / 42.2% / 32.6 vs 7.8% / 42.1% / 32.2). Dev loss still falls a little (0.455 → 0.446).
 - Every rule (lowest loss, highest chrF++, highest accuracy, highest bag F1, lowest MER) picks step 555 or 667, which are also within noise on test. Without the loop stop, lowest MER picks step 333 for step-by-step, because loops inflate MER at some checkpoints.
 
+## LoRA on all three languages, line and word-by-word (test, 30 Nov 2026)
+
+All-in-one, loop-stopped, loss-selected checkpoint. Morpheme accuracy (word accuracy, morpheme bag F1):
+
+| Language | LoRA, one gloss line | LoRA, word-by-word | ICL-21, line | ICL-21, word-by-word |
+|---|---|---|---|---|
+| Ainu | **31.8%** (35.2%, 56.1%) | 5.6% (9.3%, 20.2%) | 24.4% | 15.4% |
+| Tsez | 7.8% (6.6%, 43.9%) | **18.5%** (26.0%, 54.2%) | 7.2% | 11.1% |
+| Jejueo | 4.9% (1.0%, 12.8%) | 5.6% (3.2%, 17.1%) | 5.7% | **6.9%** |
+
+Paired bootstrap (morpheme accuracy, 95% CI; `results/evaluation/bootstrap_ci.csv`):
+
+- Ainu: LoRA vs ICL-21 +7.4 (+4.5 to +10.2). Without near-duplicate examples (similarity < 0.8, 601 rows), LoRA 29.6% vs ICL 13.6%; with them (149 rows), ICL 72.5% vs LoRA 41.7%.
+- Ainu word-by-word hurts: ICL -9.0 (-11.5 to -6.6), LoRA -26.2 (-28.3 to -24.2). Only word-aligned rows can be written in that format (LoRA: 786 training rows instead of 6,724), so it is not a fair Ainu setting.
+- Tsez: LoRA word vs line +10.7 (+9.1 to +12.3); LoRA word vs ICL word +7.4 (+5.7 to +9.2). 371 of 445 word-by-word glosses have the gold word count (line 102).
+- Jejueo: LoRA word vs line +0.7 (+0.1 to +1.4); LoRA word vs ICL word -1.3 (-2.2 to -0.5). 258 of 712 glosses have the gold word count (line 181). 643 training rows give only 121 steps, and dev loss is still falling at the last one.
+
 ## Jejueo ICL, line and word-by-word (test, 29 Nov 2026)
 
 Soyeong's runs (`results/icl/jejueo/`; `icl/word_pilot_bolmo.ipynb`, `MODE = "test_both"`; K = 21 word-overlap retrieval, all-in-one, T4 float32, loop stop). The line-format pool has 316 train rows, the word-format pool the 282 of them that are word-aligned. Test, 712 rows, affixes re-joined:
