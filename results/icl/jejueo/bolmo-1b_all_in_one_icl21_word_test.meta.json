@@ -1,0 +1,101 @@
+{
+  "language": "jejueo",
+  "strategy": "all_in_one",
+  "split": "test",
+  "limit": null,
+  "model_id": "allenai/Bolmo-1B",
+  "model_revision": "452690a8cfab1dd1ec27b74f2667632f17a21b46",
+  "dataset_manifest": {
+    "dataset_id": "lowresource-igt/Jejueo_igt_dataset",
+    "dataset_config": "default",
+    "revision": "c90ef54b75d2d32d2aa73e344e3229290055d1bf",
+    "language": "Jejueo (jeju1234)",
+    "license": "not stated upstream",
+    "cleaned": false,
+    "cleaning_note": "Original upstream data (source: wav2gloss / DoReCo spoken corpus), not cleaned by the team. Known issues: (1) glosses write suffixes as separate tokens ('eat -PST -POL -DECL'), see gloss_affixes_detached; (2) the gold transcription is IPA ('məkəsʰuta'), not a romanization, so transliteration scores are expected to be near zero; (3) spoken data with hesitations and false starts ('찾-'); (4) 113/712 test texts contain archaic Hangul jamo; (5) 25 test texts also appear in train (irrelevant for zero-shot); (6) at least one dev row has the empty placeholder text '[ ]' (no test rows do).",
+    "gloss_affixes_detached": true,
+    "gloss_affixes_note": "Scoring re-attaches tokens that start with '-' or '=' to the previous token (and tokens ending in '-' or '=' to the next one) before word-level metrics; morphemes are unchanged. After joining, 648/712 test rows (91%) have the same number of words in transcription and gloss (14% before).",
+    "field_mapping": {
+      "source": "text",
+      "transliteration": "transcription",
+      "gloss": "glosses"
+    },
+    "split_mapping": {
+      "train": "train",
+      "validation": "eval",
+      "test": "test"
+    },
+    "split_counts": {
+      "train": 704,
+      "validation": 211,
+      "test": 712
+    }
+  },
+  "prompt_version": "v5",
+  "language_name": "Jejueo",
+  "prompt_files": {
+    "all_in_one": "zero_shot/prompts/all_in_one.txt"
+  },
+  "prompt_sha256": {
+    "all_in_one": "2616c07f73637525fb64e491258afe34101557ecc78bdf1dcf1b11a1fde05408"
+  },
+  "prompt_sha256_filled": {
+    "all_in_one": "f30aea2d14a90cc07eb1c4a6b660a000df1c9bcc9e33490711af79afd38ef276"
+  },
+  "icl": {
+    "method": "word overlap on the original script (NFKC, lower-cased, whitespace tokens), ties: English translation word overlap, shorter text, id; most similar last",
+    "k": 21,
+    "pool_size": 282,
+    "pool_filters": {
+      "max_text_chars": 60,
+      "max_gloss_chars": 100,
+      "min_text_words": 3,
+      "word_aligned": true
+    },
+    "answer_format": "word"
+  },
+  "prompt_bytes_mean": 6118.5,
+  "prompt_bytes_max": 8111,
+  "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "max_new_tokens": 768,
+    "max_new_tokens_unit": "bytes (Bolmo is byte-level)",
+    "stop_rule": "single-answer prompts: first complete line; all-in-one and step-by-step: transliteration line + gloss line",
+    "speedup": {
+      "max_bytes": 1000,
+      "loop_stop": true,
+      "loop_min_span": 60,
+      "loop_min_reps": 3,
+      "loop_max_period": 200,
+      "dtype": "float32"
+    }
+  },
+  "stopping_criteria_used": true,
+  "seed": 42,
+  "git_sha": "ff4ef261ffac98ccde879c71b1f025d5c4b439b8",
+  "runtime_seconds": 2733.1,
+  "resumed": true,
+  "rows_from_checkpoint": 357,
+  "versions": {
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.3",
+    "datasets": "4.8.5",
+    "xlstm": "2.0.3",
+    "pandas": "2.2.3",
+    "gpu": "Tesla T4"
+  },
+  "runner": "icl/run_icl.py",
+  "stop_reason_counts": {
+    "complete": 558,
+    "loop": 154
+  },
+  "n_examples": 712,
+  "parse_status_counts": {
+    "ok": 569,
+    "missing_gloss": 143
+  },
+  "truncation_rate": 0.21629213483146068
+}

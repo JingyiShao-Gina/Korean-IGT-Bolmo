@@ -66,6 +66,26 @@ COMPARISONS = [
     ("tsez", "LoRA vs zero-shot (all-in-one)",
      LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one",
      ZS.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "ICL-21: word-by-word vs line format (all-in-one)",
+     "results/icl/tsez/bolmo-1b_all_in_one_icl21_word_test.csv", "all_in_one",
+     ICL.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "ICL-21 word-by-word vs LoRA (all-in-one)",
+     "results/icl/tsez/bolmo-1b_all_in_one_icl21_word_test.csv", "all_in_one",
+     LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one"),
+    ("tsez", "3-shot vs zero-shot (all-in-one)", FS.format(l="tsez", s="all_in_one"), "all_in_one",
+     ZS.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "3-shot: step-by-step vs all-in-one", FS.format(l="tsez", s="step_by_step"), "step_by_step",
+     FS.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("jejueo", "ICL-21 vs 3-shot (all-in-one)", ICL.format(l="jejueo", s="all_in_one"), "all_in_one",
+     FS.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    ("jejueo", "ICL-21: word-by-word vs line format (all-in-one)",
+     "results/icl/jejueo/bolmo-1b_all_in_one_icl21_word_test.csv", "all_in_one",
+     ICL.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    ("jejueo", "ICL-21 word-by-word vs LoRA (all-in-one)",
+     "results/icl/jejueo/bolmo-1b_all_in_one_icl21_word_test.csv", "all_in_one",
+     LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
+    ("jejueo", "ICL-21 (line) vs LoRA (all-in-one)", ICL.format(l="jejueo", s="all_in_one"), "all_in_one",
+     LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
     ("jejueo", "LoRA vs zero-shot (all-in-one)",
      LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one",
      ZS.format(l="jejueo", s="all_in_one"), "all_in_one"),
@@ -76,21 +96,42 @@ COMPARISONS = [
      LORA.format(l="jejueo", s="step_by_step", sel="loss-selected_step132"), "step_by_step",
      LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
     # word-by-word answer format (appended last, so the draws of the comparisons above are unchanged)
-    ("tsez", "ICL-21 word vs line (all-in-one)", ICL_WORD.format(l="tsez", s="all_in_one"), "all_in_one",
-     ICL.format(l="tsez", s="all_in_one"), "all_in_one"),
     ("tsez", "LoRA word vs line (all-in-one, loss-selected)",
      LORA.format(l="tsez", s="all_in_one_word", sel="loss-selected_step665"), "all_in_one",
      LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one"),
     ("tsez", "LoRA word vs ICL-21 word (all-in-one)",
      LORA.format(l="tsez", s="all_in_one_word", sel="loss-selected_step665"), "all_in_one",
      ICL_WORD.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("jejueo", "LoRA word vs line (all-in-one, loss-selected)",
+     LORA.format(l="jejueo", s="all_in_one_word", sel="loss-selected_step121"), "all_in_one",
+     LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
+    ("jejueo", "LoRA word vs ICL-21 word (all-in-one)",
+     LORA.format(l="jejueo", s="all_in_one_word", sel="loss-selected_step121"), "all_in_one",
+     ICL_WORD.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    ("jejueo", "LoRA word vs zero-shot (all-in-one)",
+     LORA.format(l="jejueo", s="all_in_one_word", sel="loss-selected_step121"), "all_in_one",
+     ZS.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    ("ainu", "LoRA vs ICL-21 (all-in-one)",
+     LORA.format(l="ainu", s="all_in_one", sel="loss-selected_step1261"), "all_in_one",
+     ICL.format(l="ainu", s="all_in_one"), "all_in_one"),
+    ("ainu", "LoRA vs zero-shot (all-in-one)",
+     LORA.format(l="ainu", s="all_in_one", sel="loss-selected_step1261"), "all_in_one",
+     ZS.format(l="ainu", s="all_in_one"), "all_in_one"),
+    ("ainu", "ICL-21 word vs line (all-in-one)", ICL_WORD.format(l="ainu", s="all_in_one"), "all_in_one",
+     ICL.format(l="ainu", s="all_in_one"), "all_in_one"),
+    ("ainu", "LoRA vs ICL-21 word (all-in-one)",
+     LORA.format(l="ainu", s="all_in_one", sel="loss-selected_step1261"), "all_in_one",
+     ICL_WORD.format(l="ainu", s="all_in_one"), "all_in_one"),
+    ("ainu", "LoRA word vs line (all-in-one, loss-selected)",
+     LORA.format(l="ainu", s="all_in_one_word", sel="loss-selected_step148"), "all_in_one",
+     LORA.format(l="ainu", s="all_in_one", sel="loss-selected_step1261"), "all_in_one"),
 ]
 
 
 def per_sentence(lang: str, path: str, strategy: str) -> dict[str, np.ndarray]:
     """Per test row: positional-correct morphemes, gold morphemes, bag overlap, predicted morphemes."""
     df = pd.read_csv(ROOT / path, dtype=str, keep_default_na=False)
-    fmt = rs.answer_format(Path(path))
+    fmt = rs.answer_format(Path(path))  # "word" for --format word runs: their own stop rule and parser
     kind = "three_step" if strategy == "three_step_seg" else (rs.wf.KIND if fmt == "word" else "all_in_one")
     preds = [rs.parse(strategy, rs.cut(raw, kind)[0], fmt)[1] for raw in df.raw_output]
     golds = list(df.gold_gloss)
