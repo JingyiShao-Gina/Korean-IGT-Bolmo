@@ -56,9 +56,13 @@
     },
     "lr1e-4": {
       "learning_rate": 0.0001
+    },
+    "ep6": {
+      "num_train_epochs": 6,
+      "eval_every_epochs": 1.0
     }
   },
-  "runs_note": "Agenda 24 Nov: hyperparameter tuning not now, so only 'baseline' (r16, alpha 32, lr 2e-4) is planned. r8 / r32 / lr1e-4 stay available (one factor at a time) for later.",
+  "runs_note": "Agenda 24 Nov: hyperparameter tuning not now, so only 'baseline' (r16, alpha 32, lr 2e-4) is planned. r8 / r32 / lr1e-4 stay available (one factor at a time) for later. 'ep6' (30 Nov): Jejueo has only 643-704 training rows, so 3 epochs are 121-132 steps and dev scores were still improving at the last checkpoint; ep6 trains 6 epochs and evaluates on dev once per epoch (6 checkpoints, about the cost of the baseline's dev evaluation). Its run id gets '_ep6'.",
   "checkpoint_selection": [
     {
       "metric": "val_loss",

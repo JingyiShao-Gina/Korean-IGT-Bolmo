@@ -116,8 +116,11 @@ def run_settings(cfg: dict, run: str, strategy: str, lang: str, seed: int | None
     if seed is not None:
         training["seed"] = seed
     size = cfg["model"]["size"].lower()
+    # runs with a non-default epoch count get "_ep<N>" so they never resume from (or overwrite) a baseline folder
+    ep = training["num_train_epochs"]
+    ep_tag = "" if ep == cfg["training"]["num_train_epochs"] else f"_ep{ep:g}"
     run_id = (f"bolmo-{size}_{lang}_{strategy}{'_word' if fmt == 'word' else ''}_r{adapter['r']}"
-              f"_lr{fmt_lr(training['learning_rate'])}_s{training['seed']}")
+              f"_lr{fmt_lr(training['learning_rate'])}{ep_tag}_s{training['seed']}")
     return {"run": run, "lang": lang, "strategy": strategy, "format": fmt, "run_id": run_id,
             "adapter": adapter, "training": training}
 

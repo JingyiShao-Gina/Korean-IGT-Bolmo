@@ -225,6 +225,19 @@ def test_word_run_id_and_scoring_scripts_recognise_it():
     assert cfg["generation"]["max_new_bytes_word"] >= 1024
 
 
+def test_ep6_run_gets_its_own_run_id_and_is_scored():
+    s = lb.run_settings(cfg, "ep6", "all_in_one", "jejueo", fmt="word")
+    assert s["run_id"] == "bolmo-1b_jejueo_all_in_one_word_r16_lr2e-4_ep6_s42"
+    assert s["training"]["num_train_epochs"] == 6 and s["training"]["eval_every_epochs"] == 1.0
+    sys.path.insert(0, str(lb.ROOT / "evaluation"))
+    import evaluate as ev
+    import rescore_loop_stop as rs
+    assert ev.RUN_RE.match(s["run_id"])["ep"] == "6"
+    name = lb.prediction_name(s["run_id"], "loss-selected", 242, 0, "test")
+    assert rs.answer_format(Path(name)) == "word"
+    glob, pattern, label = [p for p in rs.PATTERNS if p[0].startswith("lora")][0]
+    assert label(pattern.search(name)) == "LoRA r16 lr2e-4, 6 epochs, word-by-word"
+
 def test_cli_rejects_shots_with_word_format():
     try:
         lb.main(["predict", "--lang", "tsez", "--strategy", "all_in_one", "--format", "word", "--shots", "3"])

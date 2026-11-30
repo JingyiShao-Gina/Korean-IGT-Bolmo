@@ -40,7 +40,7 @@ from metrics import evaluate, join_detached_affixes  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 # "bolmo-1b_ainu_step_by_step_r16_lr2e-4_s42" (per language) or "bolmo-1b_two_stage_r16_lr2e-4_s42" (earlier Korean runs)
 RUN_RE = re.compile(r"bolmo-1b_(?:(?P<lang>[a-z]+)_)?(?P<strategy>all_in_one|step_by_step|two_stage)(?P<fmt>_word)?"
-                    r"_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)_s(?P<seed>\d+)$")
+                    r"_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)(?:_ep(?P<ep>\d+))?_s(?P<seed>\d+)$")
 # "<run>_loss-selected_step780[_3shot]_test.csv", or "<run>_step650_step650_test.csv" from `predict --step`
 TEST_RE = re.compile(r"_(?:(?P<sel>loss|chrf)-selected|step\d+)_step(?P<step>\d+)(?:_(?P<shots>\d+)shot)?_test\.csv$")
 
