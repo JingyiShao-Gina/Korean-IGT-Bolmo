@@ -68,9 +68,10 @@ PATTERNS = [
      re.compile(r"bolmo-1b_(?P<strategy>all_in_one|step_by_step)_icl(?P<k>\d+)(?P<word>_word)?_test\.csv$"),
      lambda m: f"ICL-{m['k']}" + (", word-by-word" if m["word"] else "")),
     ("lora/{lang}/*/predictions/*_test.csv",
-     re.compile(r"bolmo-1b_[a-z]+_(?P<strategy>all_in_one|step_by_step)_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)_s\d+"
+     re.compile(r"bolmo-1b_[a-z]+_(?P<strategy>all_in_one|step_by_step)(?P<word>_word)?_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)_s\d+"
                 r"_(?P<sel>loss|chrf)-selected_step(?P<step>\d+)(?:_(?P<k>\d+)shot)?_test\.csv$"),
-     lambda m: f"LoRA r{m['r']} lr{m['lr']}" + (f" + {m['k']}-shot prompt" if m["k"] else "")),
+     lambda m: f"LoRA r{m['r']} lr{m['lr']}" + (", word-by-word" if m["word"] else "")
+     + (f" + {m['k']}-shot prompt" if m["k"] else "")),
 ]
 COLS = ["language", "method", "strategy", "selection", "checkpoint", "rule", "n", "gloss_morpheme_accuracy", "gloss_word_accuracy",
         "gloss_mer", "gloss_wer", "gloss_morpheme_bag_f1", "gloss_chrfpp", "transliteration_chrfpp",
@@ -95,8 +96,9 @@ def cut(raw: str, kind: str) -> tuple[str, str]:
 
 
 def answer_format(path: Path) -> str:
-    """'word' for ICL runs with --format word (file name ..._icl<K>_word_test.csv), else 'line'."""
-    return "word" if re.search(r"_icl\d+_word_", path.name) else "line"
+    """'word' for runs with --format word (ICL: ..._icl<K>_word_test.csv; LoRA: run id ..._<strategy>_word_r<R>_...),
+    else 'line'."""
+    return "word" if re.search(r"_icl\d+_word_|_(?:all_in_one|step_by_step)_word_r\d+_", path.name) else "line"
 
 
 def parse(strategy: str, completion: str, fmt: str = "line") -> tuple[str, str, str]:

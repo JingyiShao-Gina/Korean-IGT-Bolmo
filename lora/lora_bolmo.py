@@ -53,10 +53,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "zero_shot"))
 import run_zero_shot as rz  # noqa: E402  (prompts, few-shot examples, parsing, data loading, versions)
+sys.path.insert(0, str(ROOT / "icl"))
+import word_format as wf  # noqa: E402  (word-by-word answer format of run_icl.py --format word; registers its stop rule)
 
 CONFIG_PATH = ROOT / "configs" / "lora.json"
 STRATEGIES = ("all_in_one", "step_by_step")
 PARSERS = {"all_in_one": rz.parse_all_in_one, "step_by_step": rz.parse_step_by_step}
+FORMATS = ("line", "word")  # answer format: one gloss line (default) or one line per word (icl/word_format.py)
 COLAB_DRIVE = Path("/content/drive/MyDrive")
 
 # ============================================================================ config
@@ -88,8 +91,14 @@ def fmt_lr(lr: float) -> str:
     return f"{lr:.0e}".replace("e-0", "e-")  # 0.0002 -> 2e-4
 
 
-def run_settings(cfg: dict, run: str, strategy: str, lang: str, seed: int | None = None) -> dict:
-    """Baseline adapter/training settings with the run's overrides applied."""
+def run_settings(cfg: dict, run: str, strategy: str, lang: str, seed: int | None = None,
+                 fmt: str = "line") -> dict:
+    """Baseline adapter/training settings with the run's overrides applied.
+
+    fmt = "word" trains and predicts the word-by-word answer format; its run id gets "_word" after the strategy.
+    """
+    if fmt not in FORMATS:
+        raise SystemExit(f"Unknown --format {fmt!r}; choose from {FORMATS}")
     if run not in cfg["runs"]:
         raise SystemExit(f"Unknown --run {run!r}; choose from {list(cfg['runs'])}")
     if strategy not in STRATEGIES:
@@ -107,9 +116,9 @@ def run_settings(cfg: dict, run: str, strategy: str, lang: str, seed: int | None
     if seed is not None:
         training["seed"] = seed
     size = cfg["model"]["size"].lower()
-    run_id = (f"bolmo-{size}_{lang}_{strategy}_r{adapter['r']}"
+    run_id = (f"bolmo-{size}_{lang}_{strategy}{'_word' if fmt == 'word' else ''}_r{adapter['r']}"
               f"_lr{fmt_lr(training['learning_rate'])}_s{training['seed']}")
-    return {"run": run, "lang": lang, "strategy": strategy, "run_id": run_id,
+    return {"run": run, "lang": lang, "strategy": strategy, "format": fmt, "run_id": run_id,
             "adapter": adapter, "training": training}
 
 
@@ -124,10 +133,17 @@ def run_path(args, cfg: dict, s: dict) -> Path:
     return root / s["lang"] / (s["run_id"] + ("_smoke" if args.smoke else ""))
 
 
-def load_templates(lang: str) -> dict[str, str]:
-    """The zero-shot prompt of each strategy with {language} filled in (same files and function as zero-shot)."""
+def load_templates(lang: str, fmt: str = "line") -> dict[str, str]:
+    """The zero-shot prompt of each strategy with {language} filled in (same files and function as zero-shot).
+    fmt = "word": the answer instruction is replaced by the word-by-word one, exactly as run_icl.py --format word."""
     zs, info = load_zs_config(), lang_info(lang)
-    return {k: rz.fill_language(rz.load_prompt(zs["prompts"][k]), info["language_name"]) for k in STRATEGIES}
+    out = {k: rz.fill_language(rz.load_prompt(zs["prompts"][k]), info["language_name"]) for k in STRATEGIES}
+    return {k: wf.word_instructions(t) for k, t in out.items()} if fmt == "word" else out
+
+
+def join_affixes(lang: str) -> bool:
+    """Jejueo-style glosses write affixes as separate tokens; word alignment counts them re-joined (as run_icl.py)."""
+    return bool(json.loads(lang_info(lang)["manifest_path"].read_text(encoding="utf-8")).get("gloss_affixes_detached", False))
 
 
 def few_shot_examples(lang: str, k: int) -> list[dict]:
@@ -164,11 +180,25 @@ def usable(r: dict) -> bool:
     return bool(rz._one_line(r.get("text"))) and bool(rz._one_line(r.get("translation"))) and all(answer_fields(r))
 
 
-def build_examples(rows: list[dict], strategy: str, make_prompt) -> list[dict]:
+def word_target(r: dict, affixes_joined: bool) -> str:
+    """The gold answer in the word-by-word format, exactly as icl/word_format.examples_block writes it after
+    'Transliteration:' (one 'word = gloss' line per transliteration word)."""
+    words = rz._one_line(r["transcription"]).split()
+    glosses = wf.gloss_words(r["glosses"], affixes_joined)
+    if len(words) != len(glosses):
+        raise ValueError(f"row {r['id']} is not word-aligned")
+    lines = "\n".join(f"{w}{wf.SEP}{g}" for w, g in zip(words, glosses))
+    return f" {' '.join(words)}\nGloss:\n{lines}"
+
+
+def build_examples(rows: list[dict], strategy: str, make_prompt, fmt: str = "line",
+                   affixes_joined: bool = False) -> list[dict]:
     """Supervised (prompt, target) pairs, one per usable row, for both strategies.
 
     The prompt (zero-shot prompt of the strategy) ends with 'Transliteration:'; the target continues it with
     the transliteration line and the 'Gloss:' line, which the strategy's zero-shot parser reads back.
+    fmt = "word": the target is the word-by-word answer (parsed back by word_format.parse_word); only
+    word-aligned rows can be written that way, the others are left out.
     Rows with an empty transliteration or gloss are left out (see usable()).
     """
     if strategy not in STRATEGIES:
@@ -177,10 +207,25 @@ def build_examples(rows: list[dict], strategy: str, make_prompt) -> list[dict]:
     for r in rows:
         if not usable(r):
             continue
-        translit, gloss = answer_fields(r)
-        out.append({"row_id": r["id"], "kind": strategy, "prompt": make_prompt(r),
-                    "target": f" {translit}\nGloss: {gloss}"})
+        if fmt == "word":
+            if not wf.aligned(r, affixes_joined):
+                continue
+            target = word_target(r, affixes_joined)
+        else:
+            translit, gloss = answer_fields(r)
+            target = f" {translit}\nGloss: {gloss}"
+        out.append({"row_id": r["id"], "kind": strategy, "prompt": make_prompt(r), "target": target})
     return out
+
+
+def parse_answer(strategy: str, fmt: str, raw: str) -> tuple[str, str, str]:
+    """(transliteration, gloss on one line, parse_status) with the parser the matching ICL / zero-shot run uses."""
+    return wf.parse_word(raw) if fmt == "word" else PARSERS[strategy](raw)
+
+
+def stop_kind(fmt: str) -> str:
+    """Completion rule for rz.is_complete: two answer lines, or one word line per transliteration word."""
+    return wf.KIND if fmt == "word" else "all_in_one"
 
 
 def example_bytes(ex: dict) -> int:
@@ -204,9 +249,11 @@ def eval_steps(n_examples: int, epochs: float, accum: int, every_epochs: float) 
     """Total optimizer steps and the steps at which to save + evaluate (every `every_epochs`, plus the last)."""
     total = math.ceil(n_examples * epochs / accum)
     per = n_examples * every_epochs / accum
-    steps = sorted({min(total, max(1, round(k * per))) for k in range(1, math.ceil(epochs / every_epochs) + 1)})
-    if steps[-1] != total:
-        steps.append(total)
+    n_ckpt = math.ceil(epochs / every_epochs)
+    # The last checkpoint is always the final step. (Before 29 Nov the last one was round(n_ckpt * per), which
+    # can fall one step short of `total` - e.g. 664.5 -> 664 for 3,544 examples - and then both 664 and 665
+    # were evaluated. Every run whose last rounded step equalled `total` keeps exactly the same schedule.)
+    steps = sorted({min(total, max(1, round(k * per))) for k in range(1, n_ckpt)} | {total})
     return total, steps
 
 
@@ -384,7 +431,7 @@ class Bolmo:
         from transformers import StoppingCriteria
 
         gen = self
-        parse_kind = "all_in_one"  # both strategies: transliteration line + gloss line
+        parse_kind = kind  # "all_in_one" (both strategies: transliteration line + gloss line) or "word"
 
         class _Stop(StoppingCriteria):
             # Bolmo calls this per example with [last prompt byte, generated bytes...]
@@ -404,7 +451,7 @@ class Bolmo:
         enc = [encode_prompt(p, bos=self.bos, offset=self.offset) for p in prompts]
         order = sorted(range(len(prompts)), key=lambda i: -len(enc[i]))
         results: list = [None] * len(prompts)
-        parse_kind = "all_in_one"
+        parse_kind = kind
         i, bs = 0, max(1, batch_size)
         while i < len(order):
             chunk = order[i:i + bs]
@@ -439,15 +486,18 @@ class Bolmo:
                 truncated = is_truncated(ended, text, parse_kind)
                 results[j] = (text, n_new, truncated)
             i += len(chunk)
+            print(f"  [generated {i}/{len(order)}]", flush=True)
         return results
 
-    def predict_rows(self, rows: list[dict], strategy: str, make_prompt, gen_cfg: dict) -> list[dict]:
+    def predict_rows(self, rows: list[dict], strategy: str, make_prompt, gen_cfg: dict,
+                     fmt: str = "line") -> list[dict]:
         """One greedy call per row; same columns as the zero-shot CSVs of the strategy."""
         prompts = [make_prompt(r) for r in rows]
-        outs = self.generate(prompts, "all_in_one", gen_cfg["max_new_bytes"], gen_cfg["batch_size"])
+        budget = gen_cfg["max_new_bytes_word"] if fmt == "word" else gen_cfg["max_new_bytes"]
+        outs = self.generate(prompts, stop_kind(fmt), budget, gen_cfg["batch_size"])
         recs = []
         for r, (raw, n_new, trunc) in zip(rows, outs):
-            translit, gloss, status = PARSERS[strategy](raw)
+            translit, gloss, status = parse_answer(strategy, fmt, raw)
             recs.append({**rz._gold(r), "pred_transliteration": translit, "pred_gloss": gloss,
                          "parse_status": status, "truncated": trunc, "raw_output": raw, "n_new_tokens": n_new})
         return recs
@@ -530,15 +580,18 @@ def _rows(lang: str, split: str, limit: int | None) -> list[dict]:
     return rz.load_rows(split, limit, lang_info(lang)["manifest_path"])
 
 
-def prepare_examples(rows: list[dict], strategy: str, make_prompt, max_bytes: int) -> tuple[list[dict], dict]:
+def prepare_examples(rows: list[dict], strategy: str, make_prompt, max_bytes: int, fmt: str = "line",
+                     affixes_joined: bool = False) -> tuple[list[dict], dict]:
     """Training / validation-loss examples that fit max_bytes, and a report of what was left out and why
     (nothing is truncated silently)."""
-    examples = build_examples(rows, strategy, make_prompt)
+    examples = build_examples(rows, strategy, make_prompt, fmt, affixes_joined)
     kept = [ex for ex in examples if example_bytes(ex) <= max_bytes]
     report = {
         "n_rows": len(rows),
         "n_examples": len(kept),
         "dropped_empty_field": [r["id"] for r in rows if not usable(r)],
+        "dropped_not_word_aligned": ([r["id"] for r in rows if usable(r) and not wf.aligned(r, affixes_joined)]
+                                     if fmt == "word" else []),
         "dropped_too_long": [ex["row_id"] for ex in examples if example_bytes(ex) > max_bytes],
         "max_example_bytes": max((example_bytes(ex) for ex in examples), default=0),
         "max_seq_bytes": max_bytes,
@@ -552,8 +605,10 @@ def _encode_all(model: Bolmo, examples: list[dict]) -> list[dict]:
 
 
 def _print_report(name: str, rep: dict) -> None:
+    aligned = (f"{len(rep['dropped_not_word_aligned'])} not word-aligned, "
+               if rep.get("dropped_not_word_aligned") else "")
     print(f"{name}: {rep['n_examples']} examples from {rep['n_rows']} rows; left out "
-          f"{len(rep['dropped_empty_field'])} with an empty script/translation/transliteration/gloss, "
+          f"{len(rep['dropped_empty_field'])} with an empty script/translation/transliteration/gloss, {aligned}"
           f"{len(rep['dropped_too_long'])} longer than {rep['max_seq_bytes']} bytes "
           f"(longest {rep['max_example_bytes']})")
     if rep["n_rows"] and len(rep["dropped_too_long"]) > 0.01 * rep["n_rows"]:
@@ -561,11 +616,11 @@ def _print_report(name: str, rep: dict) -> None:
 
 
 def evaluate_checkpoint(model: Bolmo, run: RunDir, step: int, epoch: float, dev_rows, dev_enc, strategy,
-                        make_prompt, cfg) -> dict:
+                        make_prompt, cfg, fmt: str = "line") -> dict:
     """Validation loss (teacher-forced, usable dev rows) + chrF++ of generated answers (ALL dev rows)."""
     t0 = time.time()
     losses = model.validation_loss(dev_enc)
-    recs = model.predict_rows(dev_rows, strategy, make_prompt, cfg["generation"])
+    recs = model.predict_rows(dev_rows, strategy, make_prompt, cfg["generation"], fmt)
     scores = chrf_scores(recs, cfg["chrf"])
     rz.write_outputs(recs, run.dev_pred / f"step-{step:06d}.csv",
                      {"split": "dev", "step": step, "epoch": epoch, **scores})
@@ -585,8 +640,8 @@ def evaluate_checkpoint(model: Bolmo, run: RunDir, step: int, epoch: float, dev_
     return row
 
 
-def _zero_shot_prompt(lang: str, strategy: str):
-    return prompt_fn(load_templates(lang), strategy, lang_info(lang)["language_name"])
+def _zero_shot_prompt(lang: str, strategy: str, fmt: str = "line"):
+    return prompt_fn(load_templates(lang, fmt), strategy, lang_info(lang)["language_name"])
 
 
 def cmd_train(args, cfg) -> Path:
@@ -595,7 +650,7 @@ def cmd_train(args, cfg) -> Path:
     from safetensors.torch import load_file
     from transformers import get_linear_schedule_with_warmup
 
-    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed)
+    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed, args.format)
     tr = s["training"]
     run = RunDir(run_path(args, cfg, s))
     run_id = run.path.name
@@ -604,11 +659,12 @@ def cmd_train(args, cfg) -> Path:
     seed = tr["seed"]
     random.seed(seed)
     torch.manual_seed(seed)
-    make_prompt = _zero_shot_prompt(args.lang, args.strategy)
+    fmt, aj = args.format, join_affixes(args.lang)
+    make_prompt = _zero_shot_prompt(args.lang, args.strategy, fmt)
     train_rows = _rows(args.lang, "train", 32 if args.smoke else None)
     dev_rows = _rows(args.lang, "dev", 4 if args.smoke else None)
-    train_ex, train_rep = prepare_examples(train_rows, args.strategy, make_prompt, tr["max_seq_bytes"])
-    dev_ex, dev_rep = prepare_examples(dev_rows, args.strategy, make_prompt, tr["max_seq_bytes"])
+    train_ex, train_rep = prepare_examples(train_rows, args.strategy, make_prompt, tr["max_seq_bytes"], fmt, aj)
+    dev_ex, dev_rep = prepare_examples(dev_rows, args.strategy, make_prompt, tr["max_seq_bytes"], fmt, aj)
     _print_report("train", train_rep)
     _print_report("dev (validation loss; chrF++ uses all dev rows)", dev_rep)
 
@@ -636,7 +692,8 @@ def cmd_train(args, cfg) -> Path:
             "language_name": info["language_name"],
             "dataset_manifest": json.loads(info["manifest_path"].read_text(encoding="utf-8")),
             "prompt_version": zs["prompt_version"], "prompt_file": zs["prompts"][args.strategy],
-            "prompt_sha256": rz.prompt_sha256(load_templates(args.lang)[args.strategy]),
+            "answer_format": fmt, "gloss_affixes_joined_for_alignment": aj,
+            "prompt_sha256": rz.prompt_sha256(load_templates(args.lang, fmt)[args.strategy]),
             "lora_modules": model.lora_modules, "trainable_parameters": trainable, "total_parameters": total,
             "dtype": str(model.dtype), "n_train_examples": len(train_enc), "n_dev_examples": len(dev_enc),
             "n_dev_rows_generation": len(dev_rows), "train_data": train_rep, "dev_data": dev_rep,
@@ -682,7 +739,7 @@ def cmd_train(args, cfg) -> Path:
             print(f"Evaluating checkpoint {st}, which has no metrics yet")
             load_adapter(run.ckpt(st))
             evaluate_checkpoint(model, run, st, load_state(run.ckpt(st))["epoch"], dev_rows, dev_enc,
-                                args.strategy, make_prompt, cfg)
+                                args.strategy, make_prompt, cfg, fmt)
     sources = [(st, run.ckpt(st)) for st in run.checkpoints()]
     quick = run.resume_step()
     if quick is not None:
@@ -727,7 +784,7 @@ def cmd_train(args, cfg) -> Path:
                   f"lr {lr_used:.2e}  ({time.time() - t_start:.0f}s)", flush=True)
         if step in ckpt_steps:
             save_state(run.ckpt(step), step, epoch, t_start)  # a checkpoint only counts once it is complete
-            evaluate_checkpoint(model, run, step, epoch, dev_rows, dev_enc, args.strategy, make_prompt, cfg)
+            evaluate_checkpoint(model, run, step, epoch, dev_rows, dev_enc, args.strategy, make_prompt, cfg, fmt)
         elif resume_every and step % resume_every == 0:
             # Quick resume point only (not evaluated, not a selection candidate): limits what a disconnect costs.
             save_state(run.resume_dir, step, epoch, t_start)
@@ -741,11 +798,12 @@ def _load_for_checkpoint(cfg, run: RunDir, step: int) -> Bolmo:
 
 def cmd_eval(args, cfg) -> None:
     """Evaluate saved checkpoints that have no metrics row yet (e.g. after a crash)."""
-    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed)
+    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed, args.format)
     run = RunDir(run_path(args, cfg, s))
-    make_prompt = _zero_shot_prompt(args.lang, args.strategy)
+    make_prompt = _zero_shot_prompt(args.lang, args.strategy, args.format)
     dev_rows = _rows(args.lang, "dev", 4 if args.smoke else None)
-    dev_ex, _ = prepare_examples(dev_rows, args.strategy, make_prompt, s["training"]["max_seq_bytes"])
+    dev_ex, _ = prepare_examples(dev_rows, args.strategy, make_prompt, s["training"]["max_seq_bytes"],
+                                 args.format, join_affixes(args.lang))
     evaluated = {int(m["step"]) for m in run.metrics()}
     todo = [st for st in run.checkpoints() if st not in evaluated]
     print(f"Checkpoints without metrics: {todo}")
@@ -754,13 +812,13 @@ def cmd_eval(args, cfg) -> None:
         model = _load_for_checkpoint(cfg, run, step)
         state = torch.load(run.ckpt(step) / "trainer_state.pt", map_location="cpu", weights_only=False)
         evaluate_checkpoint(model, run, step, state["epoch"], dev_rows, _encode_all(model, dev_ex),
-                            args.strategy, make_prompt, cfg)
+                            args.strategy, make_prompt, cfg, args.format)
         del model
         torch.cuda.empty_cache() if torch.cuda.is_available() else None
 
 
 def cmd_select(args, cfg) -> dict:
-    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed)
+    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed, args.format)
     run = RunDir(run_path(args, cfg, s))
     sel = select_checkpoints(run.metrics())
     (run.path / "selection.json").write_text(json.dumps(sel, indent=2), encoding="utf-8")
@@ -776,7 +834,7 @@ def prediction_name(run_id: str, label: str, step: int, shots: int, split: str) 
 def cmd_predict(args, cfg) -> list[Path]:
     import torch
 
-    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed)
+    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed, args.format)
     run = RunDir(run_path(args, cfg, s))
     run_id = run.path.name
     sel_path = run.path / "selection.json"
@@ -791,7 +849,7 @@ def cmd_predict(args, cfg) -> list[Path]:
     examples = few_shot_examples(args.lang, args.shots) if args.shots else []
     if examples:
         print(f"{args.shots}-shot prompt: train examples {[e['id'] for e in examples]}")
-    make_prompt = prompt_fn(load_templates(args.lang), args.strategy, info["language_name"], examples)
+    make_prompt = prompt_fn(load_templates(args.lang, args.format), args.strategy, info["language_name"], examples)
     rows = _rows(args.lang, args.split, 4 if args.smoke else args.limit)
     written = []
     cache: dict[int, Path] = {}
@@ -804,8 +862,9 @@ def cmd_predict(args, cfg) -> list[Path]:
             continue
         model = _load_for_checkpoint(cfg, run, step)
         t0 = time.time()
-        recs = model.predict_rows(rows, args.strategy, make_prompt, cfg["generation"])
-        meta = {"run_id": run_id, "language": args.lang, "strategy": args.strategy, "selection": label,
+        recs = model.predict_rows(rows, args.strategy, make_prompt, cfg["generation"], args.format)
+        meta = {"run_id": run_id, "language": args.lang, "strategy": args.strategy, "answer_format": args.format,
+                "selection": label,
                 "step": step, "split": args.split, "limit": args.limit, "model": cfg["model"],
                 "shots": args.shots, "few_shot_examples": [e["id"] for e in examples],
                 "few_shot_seed": load_zs_config()["few_shot"]["seed"] if args.shots else None,
@@ -823,7 +882,7 @@ def cmd_predict(args, cfg) -> list[Path]:
 
 def cmd_export(args, cfg) -> Path:
     """Copy the small, shareable files of a run into results/lora/<lang>/<run_id>/ (no adapters)."""
-    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed)
+    s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed, args.format)
     src = run_path(args, cfg, s)
     dst = ROOT / "results" / "lora" / args.lang / src.name
     dst.mkdir(parents=True, exist_ok=True)
@@ -842,6 +901,8 @@ def main(argv: list[str] | None = None):
     ap.add_argument("command", choices=["train", "eval", "select", "predict", "export"])
     ap.add_argument("--lang", required=True, help=f"a key of 'languages' in configs/zero_shot.json: {languages()}")
     ap.add_argument("--strategy", required=True, choices=STRATEGIES)
+    ap.add_argument("--format", default="line", choices=FORMATS,
+                    help="answer format: one gloss line (default) or one 'word = gloss' line per word (icl/word_format.py)")
     ap.add_argument("--run", default="baseline", help="key of 'runs' in configs/lora.json")
     ap.add_argument("--seed", type=int, default=None, help="override the config seed (repeat runs: 43, 44)")
     ap.add_argument("--out-root", default=None, help="default: Google Drive on Colab, else outputs/lora/")
@@ -857,6 +918,8 @@ def main(argv: list[str] | None = None):
         raise SystemExit("--shots must be 0 or more")
     if args.shots and args.command != "predict":
         raise SystemExit("--shots is only for predict: training and checkpoint selection use the zero-shot prompt")
+    if args.shots and args.format == "word":
+        raise SystemExit("--shots is not implemented for --format word")
     cfg = load_config()
     return {"train": cmd_train, "eval": cmd_eval, "select": cmd_select,
             "predict": cmd_predict, "export": cmd_export}[args.command](args, cfg)

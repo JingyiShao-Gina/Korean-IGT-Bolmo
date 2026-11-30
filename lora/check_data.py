@@ -21,26 +21,33 @@ import lora_bolmo as lb  # noqa: E402
 rz = lb.rz
 
 
-def check(lang: str, shots: list[int]) -> dict:
+def check(lang: str, shots: list[int], fmt: str = "line") -> dict:
     cfg = lb.load_config()
-    max_seq, max_new = cfg["training"]["max_seq_bytes"], cfg["generation"]["max_new_bytes"]
+    max_seq = cfg["training"]["max_seq_bytes"]
+    max_new = cfg["generation"]["max_new_bytes_word" if fmt == "word" else "max_new_bytes"]
     info = lb.lang_info(lang)
-    templates = lb.load_templates(lang)
-    print(f"\n=== {lang} ({info['language_name']})  max_seq_bytes={max_seq}  max_new_bytes={max_new}")
+    templates = lb.load_templates(lang, fmt)
+    aj = lb.join_affixes(lang)
+    print(f"\n=== {lang} ({info['language_name']}, format {fmt})  max_seq_bytes={max_seq}  max_new_bytes={max_new}")
     out = {}
     for split in ("train", "dev", "test"):
         rows = lb._rows(lang, split, None)
-        answers = [len(lb.answer_fields(r)[0].encode()) + len(lb.answer_fields(r)[1].encode()) + 8
-                   for r in rows]  # ' ' + translit + '\nGloss: ' + gloss
+        if fmt == "word":
+            answers = [len(lb.word_target(r, aj).encode()) for r in rows if lb.usable(r) and lb.wf.aligned(r, aj)]
+        else:
+            answers = [len(lb.answer_fields(r)[0].encode()) + len(lb.answer_fields(r)[1].encode()) + 8
+                       for r in rows]  # ' ' + translit + '\nGloss: ' + gloss
         line = f"{split:5s} rows {len(rows):5d}  empty field {sum(not lb.usable(r) for r in rows):4d}  " \
-               f"longest answer {max(answers)} bytes ({sum(a >= max_new for a in answers)} >= budget)"
+               f"longest answer {max(answers, default=0)} bytes ({sum(a >= max_new for a in answers)} >= budget)"
         for strategy in lb.STRATEGIES:
             make_prompt = lb.prompt_fn(templates, strategy, info["language_name"])
-            _, rep = lb.prepare_examples(rows, strategy, make_prompt, max_seq)
+            _, rep = lb.prepare_examples(rows, strategy, make_prompt, max_seq, fmt, aj)
             line += f"  | {strategy}: longest {rep['max_example_bytes']}, too long {len(rep['dropped_too_long'])}"
+            if fmt == "word":
+                line += f", not word-aligned {len(rep['dropped_not_word_aligned'])}"
             out[(split, strategy)] = rep
         print(line)
-    for k in shots:
+    for k in (shots if fmt == "line" else []):
         try:
             ex = lb.few_shot_examples(lang, k)
         except ValueError as err:
@@ -56,10 +63,11 @@ def check(lang: str, shots: list[int]) -> dict:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--lang", nargs="*", default=None, help=f"default: all of {lb.languages()}")
-    ap.add_argument("--shots", nargs="*", type=int, default=[], help="also measure K-shot prompts")
+    ap.add_argument("--shots", nargs="*", type=int, default=[], help="also measure K-shot prompts (line format)")
+    ap.add_argument("--format", default="line", choices=lb.FORMATS, help="answer format (word: icl/word_format.py)")
     args = ap.parse_args(argv)
     for lang in args.lang or lb.languages():
-        check(lang, args.shots)
+        check(lang, args.shots, args.format)
 
 
 if __name__ == "__main__":

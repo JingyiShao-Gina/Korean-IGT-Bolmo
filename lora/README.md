@@ -50,6 +50,24 @@ python lora/lora_bolmo.py export  --lang ainu --strategy step_by_step
 - **Precision.** float32 on T4 (no native bf16), bf16 on L4 / A100. Recorded in `run_meta.json`.
 - **Resume.** A quick resume save (`resume/`, overwritten every 20 optimizer steps) limits what a Colab disconnect costs. On restart, `train` first evaluates any checkpoint whose evaluation was cut off, then continues from the newest save.
 
+## Word-by-word answer format (`--format word`, 28 Nov)
+
+The ICL pilot showed that most of the gloss accuracy is lost to misalignment (an added or dropped word shifts every later gloss). With one `word = gloss` line per transliteration word, Tsez ICL-21 all-in-one went from 7.2% to 11.1% morpheme accuracy and from 6.9% to 13.9% word accuracy. `--format word` trains and predicts LoRA in exactly that format, reusing `icl/word_format.py` (prompt instruction, answer layout, stop rule and parser), so LoRA and ICL word runs are directly comparable.
+
+```bash
+python lora/check_data.py --lang tsez --format word
+python lora/lora_bolmo.py train   --lang tsez --strategy all_in_one --format word --smoke
+python lora/lora_bolmo.py train   --lang tsez --strategy all_in_one --format word
+python lora/lora_bolmo.py select  --lang tsez --strategy all_in_one --format word
+python lora/lora_bolmo.py predict --lang tsez --strategy all_in_one --format word --split test
+python lora/lora_bolmo.py export  --lang tsez --strategy all_in_one --format word
+```
+
+- Target: ` <transliteration words>\nGloss:\n<word> = <gloss>\n...` + `<eos>`, byte-identical to a solved ICL example after `Transliteration:` (tested). Only word-aligned training rows can be written this way; the others are left out and listed in `run_meta.json` (`dropped_not_word_aligned`). Tsez: all 3,557 usable train rows are aligned; 13 (0.4%) exceed `max_seq_bytes` 2048 because the answers are about twice as long.
+- Generation budget `max_new_bytes_word` = 1536 (longest Tsez dev/test word-format answer: 978 bytes). For scoring, the word glosses are joined back into one gloss line, so all metrics and scripts stay the same.
+- Run id: `bolmo-1b_<lang>_<strategy>_word_r16_lr2e-4_s42`; `evaluation/rescore_loop_stop.py` and `evaluation/evaluate.py` recognise it (rescored with the word stop rule).
+- Everything else (adapter, optimiser, schedule, evaluation every 0.5 epoch, checkpoint selection) is unchanged. Use an A100 or L4 (bf16), not a T4. `--shots` is not supported with `--format word`.
+
 ## Outputs
 
 Each run writes to `MyDrive/igt-lora/<lang>/<run_id>/`, for example `ainu/bolmo-1b_ainu_step_by_step_r16_lr2e-4_s42/`:
