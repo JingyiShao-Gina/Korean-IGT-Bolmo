@@ -40,7 +40,7 @@ from metrics import evaluate, join_detached_affixes  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 # "bolmo-1b_ainu_step_by_step_r16_lr2e-4_s42" (per language) or "bolmo-1b_two_stage_r16_lr2e-4_s42" (earlier Korean runs)
 RUN_RE = re.compile(r"bolmo-1b_(?:(?P<lang>[a-z]+)_)?(?P<strategy>all_in_one|step_by_step|two_stage)(?P<fmt>_word)?"
-                    r"_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)(?:_ep(?P<ep>\d+))?_s(?P<seed>\d+)$")
+                    r"_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)(?:_ep(?P<ep>\d+))?(?:_train(?P<train_shots>\d+)shot)?_s(?P<seed>\d+)$")
 # "<run>_loss-selected_step780[_3shot]_test.csv", or "<run>_step650_step650_test.csv" from `predict --step`
 TEST_RE = re.compile(r"_(?:(?P<sel>loss|chrf)-selected|step\d+)_step(?P<step>\d+)(?:_(?P<shots>\d+)shot)?_test\.csv$")
 
@@ -151,7 +151,7 @@ def main():
         lang = "korean" if f.parent == args.zero_shot_dir else f.parent.name
         test_rows.append({"system": f"Zero-shot {strategy} (prompt {version})" if version else f"Zero-shot {strategy}",
                           "language": lang, "run_id": f.stem, "prompt_version": version,
-                          "strategy": strategy, "adaptation": "none", "shots": 0, "seed": "",
+                          "strategy": strategy, "adaptation": "none", "shots": 0, "train_shots": 0, "seed": "",
                           "selection": "", "step": "", "file": f.name,
                           **score_file(f, join_affixes=affixes_detached(lang))})
 
@@ -164,10 +164,12 @@ def main():
             m = TEST_RE.search(f.name)
             shots = int(m["shots"] or 0)
             test_rows.append({"system": f"LoRA {info['strategy']} lr{info['lr']} r{info['r']}"
+                                        + (f", {info['ep']} epochs" if info["ep"] else "")
+                                        + (f", trained with {info['train_shots']}-shot prompt" if info["train_shots"] else "")
                                         + (", word-by-word" if info["fmt"] else "")
                                         + (f" + {shots}-shot prompt" if shots else ""),
                               "language": info["lang"], "run_id": run, "strategy": info["strategy"],
-                              "adaptation": "lora", "shots": shots,
+                              "adaptation": "lora", "shots": shots, "train_shots": int(info["train_shots"] or 0),
                               "seed": info["seed"], "selection": m["sel"] or "manual",
                               "step": int(m["step"]),
                               "file": f.name, **score_file(f, budgets, join)})
@@ -200,7 +202,8 @@ def main():
         g = g.sort_values("step")  # ties -> earlier step
         for crit, (col, how) in CRITERIA.items():
             best = g.loc[g[col].idxmin() if how == "min" else g[col].idxmax()]
-            hit = test[(test["run_id"] == run) & (test["step"] == best["step"]) & (test["shots"] == 0)]
+            # the test file with the prompt the run was trained (and selected on dev) with
+            hit = test[(test["run_id"] == run) & (test["step"] == best["step"]) & (test["shots"] == test["train_shots"])]
             row = {"run_id": run, "criterion": crit, "selected_step": int(best["step"]),
                    "selected_epoch": best["epoch"], "dev_value": best[col],
                    "test_predictions_available": not hit.empty}
