@@ -34,6 +34,9 @@ ZS, FS, ICL = "results/zero_shot/{l}/bolmo-1b_{s}_test.csv", "results/few_shot/{
     "results/icl/{l}/bolmo-1b_{s}_icl21_test.csv"
 LORA = "results/lora/{l}/bolmo-1b_{l}_{s}_r16_lr2e-4_s42/predictions/bolmo-1b_{l}_{s}_r16_lr2e-4_s42_{sel}_test.csv"
 ICL_WORD = "results/icl/{l}/bolmo-1b_{s}_icl21_word_test.csv"  # --format word (LoRA: LORA with s="<strategy>_word")
+# --run 3shot: trained, validated and tested with 3 retrieved examples (run id gets "_train3shotret")
+LORA3 = ("results/lora/{l}/bolmo-1b_{l}_{s}_r16_lr2e-4_train3shotret_s42/predictions/"
+         "bolmo-1b_{l}_{s}_r16_lr2e-4_train3shotret_s42_{sel}_3shot_test.csv")
 
 # (language, label, system A file, strategy A, system B file, strategy B)
 COMPARISONS = [
@@ -125,6 +128,16 @@ COMPARISONS = [
     ("ainu", "LoRA word vs line (all-in-one, loss-selected)",
      LORA.format(l="ainu", s="all_in_one_word", sel="loss-selected_step148"), "all_in_one",
      LORA.format(l="ainu", s="all_in_one", sel="loss-selected_step1261"), "all_in_one"),
+    # LoRA trained and tested with 3 retrieved examples (--run 3shot), loss-selected
+    ("ainu", "LoRA 3-shot trained vs LoRA (all-in-one, loss-selected)",
+     LORA3.format(l="ainu", s="all_in_one", sel="loss-selected_step1255"), "all_in_one",
+     LORA.format(l="ainu", s="all_in_one", sel="loss-selected_step1261"), "all_in_one"),
+    ("ainu", "LoRA 3-shot trained vs LoRA + 3-shot prompt at test only",
+     LORA3.format(l="ainu", s="all_in_one", sel="loss-selected_step1255"), "all_in_one",
+     LORA.format(l="ainu", s="all_in_one", sel="loss-selected_step1261_3shot"), "all_in_one"),
+    ("ainu", "LoRA 3-shot trained vs ICL-21 (all-in-one)",
+     LORA3.format(l="ainu", s="all_in_one", sel="loss-selected_step1255"), "all_in_one",
+     ICL.format(l="ainu", s="all_in_one"), "all_in_one"),
 ]
 
 
