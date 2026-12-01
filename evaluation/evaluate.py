@@ -40,7 +40,7 @@ from metrics import evaluate, join_detached_affixes  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 # "bolmo-1b_ainu_step_by_step_r16_lr2e-4_s42" (per language) or "bolmo-1b_two_stage_r16_lr2e-4_s42" (earlier Korean runs)
 RUN_RE = re.compile(r"bolmo-1b_(?:(?P<lang>[a-z]+)_)?(?P<strategy>all_in_one|step_by_step|two_stage)(?P<fmt>_word)?"
-                    r"_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)(?:_ep(?P<ep>\d+))?(?:_train(?P<train_shots>\d+)shot)?_s(?P<seed>\d+)$")
+                    r"_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)(?:_ep(?P<ep>\d+))?(?:_train(?P<train_shots>\d+)shot(?P<retrieved>ret)?)?_s(?P<seed>\d+)$")
 # "<run>_loss-selected_step780[_3shot]_test.csv", or "<run>_step650_step650_test.csv" from `predict --step`
 TEST_RE = re.compile(r"_(?:(?P<sel>loss|chrf)-selected|step\d+)_step(?P<step>\d+)(?:_(?P<shots>\d+)shot)?_test\.csv$")
 
@@ -165,9 +165,10 @@ def main():
             shots = int(m["shots"] or 0)
             test_rows.append({"system": f"LoRA {info['strategy']} lr{info['lr']} r{info['r']}"
                                         + (f", {info['ep']} epochs" if info["ep"] else "")
-                                        + (f", trained with {info['train_shots']}-shot prompt" if info["train_shots"] else "")
+                                        + (f", trained with {info['train_shots']} {'retrieved' if info['retrieved'] else 'fixed'} examples"
+                                           if info["train_shots"] else "")
                                         + (", word-by-word" if info["fmt"] else "")
-                                        + (f" + {shots}-shot prompt" if shots else ""),
+                                        + (f" + {shots} retrieved examples" if shots and info["retrieved"] else f" + {shots}-shot prompt" if shots else ""),
                               "language": info["lang"], "run_id": run, "strategy": info["strategy"],
                               "adaptation": "lora", "shots": shots, "train_shots": int(info["train_shots"] or 0),
                               "seed": info["seed"], "selection": m["sel"] or "manual",

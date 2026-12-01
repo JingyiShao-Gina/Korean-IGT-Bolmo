@@ -240,11 +240,13 @@ def test_ep6_run_gets_its_own_run_id_and_is_scored():
 
 def test_3shot_run_settings_and_run_id():
     for lang in LANGS:
-        s = lb.run_settings(cfg, "3shot", "all_in_one", lang)
-        assert s["run_id"] == f"bolmo-1b_{lang}_all_in_one_r16_lr2e-4_train3shot_s42"
-        t = s["training"]
-        assert (t["train_shots"], t["max_seq_bytes"], t["num_train_epochs"], t["eval_every_epochs"]) == (3, 4096, 3, 0.5)
-        assert s["adapter"]["r"] == 16 and t["learning_rate"] == 2e-4 and t["seed"] == 42
+        for run, tag, selection in (("3shot", "_train3shotret", "retrieved"), ("3shot_fixed", "_train3shot", "fixed")):
+            s = lb.run_settings(cfg, run, "all_in_one", lang)
+            assert s["run_id"] == f"bolmo-1b_{lang}_all_in_one_r16_lr2e-4{tag}_s42"
+            t = s["training"]
+            assert (t["train_shots"], t["train_example_selection"], t["max_seq_bytes"]) == (3, selection, 4096)
+            assert (t["num_train_epochs"], t["eval_every_epochs"]) == (3, 0.5)
+            assert s["adapter"]["r"] == 16 and t["learning_rate"] == 2e-4 and t["seed"] == 42
         # the zero-shot runs keep their run ids, settings and folders
         b = lb.run_settings(cfg, "baseline", "all_in_one", lang)
         assert b["run_id"] == f"bolmo-1b_{lang}_all_in_one_r16_lr2e-4_s42"
@@ -253,21 +255,22 @@ def test_3shot_run_settings_and_run_id():
     # 6 checkpoints, as in the baseline (Tsez: 3,557 rows -> same schedule as the zero-shot run)
     total, steps = lb.eval_steps(3557 - 3, 3, 16, 0.5)
     assert len(steps) == 6 and steps[-1] == total
-    try:
-        lb.run_settings(cfg, "3shot", "all_in_one", "tsez", fmt="word")
-    except SystemExit as e:
-        assert "word" in str(e)
-    else:
-        raise AssertionError("3-shot training accepted with --format word")
+    for run in ("3shot", "3shot_fixed"):
+        try:
+            lb.run_settings(cfg, run, "all_in_one", "tsez", fmt="word")
+        except SystemExit as e:
+            assert "word" in str(e)
+        else:
+            raise AssertionError(f"{run} accepted with --format word")
 
 
-def test_3shot_training_prompt_equals_predict_prompt_and_leaves_out_example_rows():
+def test_fixed_3shot_training_prompt_equals_predict_prompt_and_leaves_out_example_rows():
     for lang in LANGS:
         name = lb.lang_info(lang)["language_name"]
         for strategy in lb.STRATEGIES:
             zero, ex0 = lb.train_prompt(lang, strategy, "line", 0)
             assert ex0 == [] and zero(ROW) == _prompt(lang, strategy)(ROW)
-            make, ex = lb.train_prompt(lang, strategy, "line", 3)
+            make, ex = lb.train_prompt(lang, strategy, "line", 3, "fixed")
             fixed = lb.few_shot_examples(lang, 3)
             assert [e["id"] for e in ex] == [e["id"] for e in fixed]
             # the training prompt is exactly what `predict --shots 3` sends (and the 3-shot baseline)
@@ -284,29 +287,82 @@ def test_3shot_training_prompt_equals_predict_prompt_and_leaves_out_example_rows
         kept = lb.without_example_rows(train, ex)
         assert len(kept) == len(train) - 3 and not {e["id"] for e in ex} & {r["id"] for r in kept}
         # with max_seq_bytes 4096 no training row is too long
-        _, rep = lb.prepare_examples(kept, "step_by_step", lb.train_prompt(lang, "step_by_step", "line", 3)[0], 4096)
+        _, rep = lb.prepare_examples(kept, "step_by_step", lb.train_prompt(lang, "step_by_step", "line", 3, "fixed")[0], 4096)
         assert rep["dropped_too_long"] == [], (lang, len(rep["dropped_too_long"]))
 
 
-def test_3shot_run_is_scored_with_the_right_labels():
+def test_3shot_runs_are_scored_with_the_right_labels():
     sys.path.insert(0, str(lb.ROOT / "evaluation"))
     import evaluate as ev
     import rescore_loop_stop as rs
-    s = lb.run_settings(cfg, "3shot", "all_in_one", "tsez")
-    m = ev.RUN_RE.match(s["run_id"])
-    assert m and m["train_shots"] == "3" and m["lang"] == "tsez" and not m["fmt"] and not m["ep"]
     assert ev.RUN_RE.match("bolmo-1b_tsez_all_in_one_r16_lr2e-4_s42")["train_shots"] is None
     glob, pattern, label = [p for p in rs.PATTERNS if p[0].startswith("lora")][0]
-    with3 = lb.prediction_name(s["run_id"], "loss-selected", 664, 3, "test")
-    without = lb.prediction_name(s["run_id"], "loss-selected", 664, 0, "test")
-    assert with3 == "bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shot_s42_loss-selected_step664_3shot_test.csv"
-    assert label(pattern.search(with3)) == "LoRA r16 lr2e-4, trained with 3-shot prompt + 3-shot prompt"
-    assert label(pattern.search(without)) == "LoRA r16 lr2e-4, trained with 3-shot prompt"
-    assert ev.TEST_RE.search(with3)["shots"] == "3" and ev.TEST_RE.search(without)["shots"] is None
-    assert rs.answer_format(Path(with3)) == "line"
+    for run, kind, tag in (("3shot", "retrieved", "_train3shotret"), ("3shot_fixed", "fixed", "_train3shot")):
+        s = lb.run_settings(cfg, run, "all_in_one", "tsez")
+        m = ev.RUN_RE.match(s["run_id"])
+        assert m and m["train_shots"] == "3" and bool(m["retrieved"]) == (kind == "retrieved")
+        assert m["lang"] == "tsez" and not m["fmt"] and not m["ep"]
+        with3 = lb.prediction_name(s["run_id"], "loss-selected", 664, 3, "test")
+        without = lb.prediction_name(s["run_id"], "loss-selected", 664, 0, "test")
+        assert with3 == f"bolmo-1b_tsez_all_in_one_r16_lr2e-4{tag}_s42_loss-selected_step664_3shot_test.csv"
+        test_prompt = "3 retrieved examples" if kind == "retrieved" else "3-shot prompt"
+        assert label(pattern.search(with3)) == f"LoRA r16 lr2e-4, trained with 3 {kind} examples + {test_prompt}"
+        assert label(pattern.search(without)) == f"LoRA r16 lr2e-4, trained with 3 {kind} examples"
+        assert ev.TEST_RE.search(with3)["shots"] == "3" and ev.TEST_RE.search(without)["shots"] is None
+        assert rs.answer_format(Path(with3)) == "line"
     # the zero-shot runs keep their labels
     old = "bolmo-1b_tsez_all_in_one_r16_lr2e-4_s42_loss-selected_step667_test.csv"
     assert label(pattern.search(old)) == "LoRA r16 lr2e-4"
+
+
+def test_retrieved_3shot_prompt_equals_icl_prompt_and_never_shows_the_row_itself():
+    sys.path.insert(0, str(lb.ROOT / "icl"))
+    import run_icl as icl
+    for lang in LANGS:
+        name = lb.lang_info(lang)["language_name"]
+        pool = lb.example_pool(lang)
+        # same pool as the ICL runs
+        info, zs = lb.lang_info(lang), lb.load_zs_config()
+        eval_texts = [r["text"] for sp in ("dev", "test") for r in rz.load_rows(sp, None, info["manifest_path"])]
+        assert [r["id"] for r in pool] == [r["id"] for r in icl._filtered(lb._rows(lang, "train", None), eval_texts, zs["few_shot"])]
+        for strategy in lb.STRATEGIES:
+            make, leave_out = lb.train_prompt(lang, strategy, "line", 3, "retrieved")
+            assert leave_out == [] and isinstance(make, lb.RetrievedPrompt)
+            template = lb.load_templates(lang)[strategy]
+            # a test row: byte-identical to the prompt icl/run_icl.py builds (examples, order, format)
+            for r in lb._rows(lang, "test", 5):
+                ex, _ = icl.Retriever(pool).select(r, 3)
+                want = rz.render(rz.add_examples(template, rz.examples_block(ex, name), name),
+                                 original_script=r["text"], translation=r["translation"])
+                assert make(r) == want and [e["id"] for e in make.examples(r)] == [e["id"] for e in ex]
+            # a training row that is in the pool: never its own example, nor a row with the same text
+            for r in pool[:20]:
+                ex = make.examples(r)
+                assert len(ex) == 3 and r["id"] not in [e["id"] for e in ex]
+                assert all(rz._one_line(e["text"]) != rz._one_line(r["text"]) for e in ex)
+                # (near-duplicates, e.g. Ainu rows that differ only in final punctuation, stay allowed, exactly as
+                # for the ICL test rows; their gloss can be almost the row's own gloss)
+                assert make(r).endswith("Transliteration:")
+        # the default ICL behaviour is unchanged: without exclude_self a pool row is among its own examples
+        r = pool[0]
+        assert r["id"] in [e["id"] for e in icl.Retriever(pool).select(r, 3)[0]]
+
+
+def test_3shot_runs_leave_out_train_rows_with_dev_or_test_text():
+    expected = {"jejueo": 18, "tsez": 11, "ainu": 34}
+    for lang in LANGS:
+        assert lb.run_settings(cfg, "3shot", "all_in_one", lang)["training"]["drop_train_rows_with_dev_test_text"] is True
+        assert lb.run_settings(cfg, "3shot_fixed", "all_in_one", lang)["training"]["drop_train_rows_with_dev_test_text"] is True
+        # earlier runs keep their training rows (results and resumes unchanged)
+        assert lb.run_settings(cfg, "baseline", "all_in_one", lang)["training"]["drop_train_rows_with_dev_test_text"] is False
+        assert lb.run_settings(cfg, "ep6", "all_in_one", lang)["training"]["drop_train_rows_with_dev_test_text"] is False
+        train = lb._rows(lang, "train", None)
+        kept = lb.without_dev_test_texts(train, lang)
+        assert len(train) - len(kept) == expected[lang], (lang, len(train) - len(kept))
+        eval_texts = {rz._one_line(r["text"]) for sp in ("dev", "test") for r in lb._rows(lang, sp, None)}
+        assert not any(rz._one_line(r["text"]) in eval_texts for r in kept)
+        # and no retrieved example is a dev/test sentence either (the ICL pool already excludes them)
+        assert not any(rz._one_line(r["text"]) in eval_texts for r in lb.example_pool(lang))
 
 
 def test_cli_shots_defaults_and_errors():

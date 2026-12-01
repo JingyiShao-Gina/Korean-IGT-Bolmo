@@ -30,9 +30,12 @@ How the model is trained (see lora/README.md for the reasoning):
 - Bolmo is byte-level. Each example = <bos> + prompt bytes + target bytes + <eos>; loss only on target bytes + <eos>.
 - The prompt is the zero-shot prompt (no examples); it ends with 'Transliteration:'. The target is
   ' <transliteration>\nGloss: <gloss>', which the zero-shot parsers read back.
-- A run with train_shots = K (configs/lora.json, e.g. --run 3shot) trains, validates and tests with the K-shot prompt
-  instead (the K fixed train examples of `run_zero_shot.py --shots K`; those K rows are left out of training).
-  Its run id gets '_train<K>shot'; `predict` then uses the K-shot prompt by default (--shots 0: without examples).
+- A run with train_shots = K (configs/lora.json) trains, validates and tests with a K-shot prompt instead:
+  --run 3shot: per row, the K most similar train examples by word overlap (exactly as icl/run_icl.py; a training
+  row never sees itself); run id '_train<K>shotret'.
+  --run 3shot_fixed: the K fixed examples of `run_zero_shot.py --shots K` (the 3-shot baseline; those K rows are
+  left out of training); run id '_train<K>shot'.
+  `predict` then uses that K-shot prompt by default (--shots 0: the same adapter without examples).
 - Bolmo's output vocabulary has two entries per byte: "byte" and "byte, then patch boundary". The target for each
   position is the next byte, shifted to its boundary variant where the model's own boundary predictor puts a
   boundary (the same patching the model uses at inference).
@@ -58,10 +61,12 @@ sys.path.insert(0, str(ROOT / "zero_shot"))
 import run_zero_shot as rz  # noqa: E402  (prompts, few-shot examples, parsing, data loading, versions)
 sys.path.insert(0, str(ROOT / "icl"))
 import word_format as wf  # noqa: E402  (word-by-word answer format of run_icl.py --format word; registers its stop rule)
+import run_icl as icl  # noqa: E402  (word-overlap retrieval of the ICL runs: example pool and Retriever)
 
 CONFIG_PATH = ROOT / "configs" / "lora.json"
 STRATEGIES = ("all_in_one", "step_by_step")
 PARSERS = {"all_in_one": rz.parse_all_in_one, "step_by_step": rz.parse_step_by_step}
+EXAMPLE_SELECTIONS = ("retrieved", "fixed")  # how a run with train_shots > 0 picks its in-context examples
 FORMATS = ("line", "word")  # answer format: one gloss line (default) or one line per word (icl/word_format.py)
 COLAB_DRIVE = Path("/content/drive/MyDrive")
 
@@ -121,15 +126,19 @@ def run_settings(cfg: dict, run: str, strategy: str, lang: str, seed: int | None
     shots = training.get("train_shots", 0)
     if not isinstance(shots, int) or isinstance(shots, bool) or shots < 0:
         raise SystemExit(f"Run {run!r}: train_shots must be an integer >= 0, got {shots!r}")
+    selection = training.get("train_example_selection", "fixed")
+    if selection not in EXAMPLE_SELECTIONS:
+        raise SystemExit(f"Run {run!r}: train_example_selection must be one of {EXAMPLE_SELECTIONS}, got {selection!r}")
     if shots and fmt == "word":
         raise SystemExit(f"Run {run!r} trains with a {shots}-shot prompt, which is not implemented for --format word "
                          "(the fixed few-shot examples are not word-aligned for Jejueo and Ainu); use --format line")
     size = cfg["model"]["size"].lower()
-    # runs with a non-default epoch count get "_ep<N>", runs trained with a K-shot prompt "_train<K>shot",
-    # so they never resume from (or overwrite) a baseline folder
+    # runs with a non-default epoch count get "_ep<N>", runs trained with a K-shot prompt "_train<K>shot"
+    # (fixed examples) or "_train<K>shotret" (examples retrieved per row), so they never resume from (or
+    # overwrite) another run's folder
     ep = training["num_train_epochs"]
     ep_tag = "" if ep == cfg["training"]["num_train_epochs"] else f"_ep{ep:g}"
-    shot_tag = f"_train{shots}shot" if shots else ""
+    shot_tag = (f"_train{shots}shot" + ("ret" if selection == "retrieved" else "")) if shots else ""
     run_id = (f"bolmo-{size}_{lang}_{strategy}{'_word' if fmt == 'word' else ''}_r{adapter['r']}"
               f"_lr{fmt_lr(training['learning_rate'])}{ep_tag}{shot_tag}_s{training['seed']}")
     return {"run": run, "lang": lang, "strategy": strategy, "format": fmt, "run_id": run_id,
@@ -179,14 +188,54 @@ def prompt_fn(templates: dict[str, str], strategy: str, language_name: str, exam
     return lambda r: rz.render(template, original_script=r["text"] or "", translation=r["translation"] or "")
 
 
-def train_prompt(lang: str, strategy: str, fmt: str, shots: int):
-    """(row -> prompt, examples) for training, validation loss and dev generation of a run.
+def example_pool(lang: str) -> list[dict]:
+    """The ICL example pool (icl/run_icl.py): train rows with the few-shot filters and no dev or test text."""
+    zs, info = load_zs_config(), lang_info(lang)
+    eval_texts = [r["text"] for sp in ("dev", "test") for r in rz.load_rows(sp, None, info["manifest_path"])]
+    return icl._filtered(rz.load_rows("train", None, info["manifest_path"]), eval_texts, zs["few_shot"])
 
-    shots = 0: the zero-shot prompt (all runs up to 1 Dec). shots = K > 0: the K-shot prompt with the K fixed
-    train examples of `run_zero_shot.py --shots K` (same as `predict --shots K`), so training, dev and test see
-    the same prompt. Use without_example_rows() on the train rows, so no row is trained with its own answer shown."""
-    examples = few_shot_examples(lang, shots) if shots else []
-    return prompt_fn(load_templates(lang, fmt), strategy, lang_info(lang)["language_name"], examples), examples
+
+class RetrievedPrompt:
+    """row -> K-shot prompt whose K examples are retrieved for that row by word overlap, exactly as
+    icl/run_icl.py builds its prompts (same pool, Retriever, example block and order: most similar last).
+    The row itself (same id or same text) is never one of its examples; for dev/test rows this changes
+    nothing, because the pool holds no dev or test text."""
+
+    def __init__(self, template: str, language_name: str, pool: list[dict], k: int):
+        self.template, self.language_name, self.k = template, language_name, k
+        self.retriever = icl.Retriever(pool)
+
+    def examples(self, r: dict) -> list[dict]:
+        return self.retriever.select(r, self.k, exclude_self=True)[0]
+
+    def __call__(self, r: dict) -> str:
+        filled = rz.add_examples(self.template, rz.examples_block(self.examples(r), self.language_name),
+                                 self.language_name)
+        return rz.render(filled, original_script=r["text"] or "", translation=r["translation"] or "")
+
+
+def train_prompt(lang: str, strategy: str, fmt: str, shots: int, selection: str = "fixed"):
+    """(row -> prompt, rows to leave out of training) for training, validation loss, dev and test generation.
+
+    shots = 0: the zero-shot prompt (all runs up to 1 Dec).
+    shots = K > 0, selection "retrieved": per row, the K most similar pool rows (RetrievedPrompt, as the ICL runs).
+    shots = K > 0, selection "fixed": the K fixed train examples of `run_zero_shot.py --shots K` (the 3-shot
+    baseline); those K rows are returned so that without_example_rows() leaves them out of training."""
+    templates, name = load_templates(lang, fmt), lang_info(lang)["language_name"]
+    if not shots:
+        return prompt_fn(templates, strategy, name), []
+    if selection == "retrieved":
+        return RetrievedPrompt(templates[strategy], name, example_pool(lang), shots), []
+    if selection != "fixed":
+        raise ValueError(selection)
+    examples = few_shot_examples(lang, shots)
+    return prompt_fn(templates, strategy, name, examples), examples
+
+
+def without_dev_test_texts(rows: list[dict], lang: str) -> list[dict]:
+    """Train rows minus those whose text (whitespace-normalised) also occurs in the dev or test split."""
+    eval_texts = {rz._one_line(r["text"]) for sp in ("dev", "test") for r in _rows(lang, sp, None)}
+    return [r for r in rows if rz._one_line(r.get("text")) not in eval_texts]
 
 
 def without_example_rows(rows: list[dict], examples: list[dict]) -> list[dict]:
@@ -690,13 +739,20 @@ def cmd_train(args, cfg) -> Path:
     random.seed(seed)
     torch.manual_seed(seed)
     fmt, aj = args.format, join_affixes(args.lang)
-    shots = tr.get("train_shots", 0)
-    make_prompt, prompt_examples = train_prompt(args.lang, args.strategy, fmt, shots)
+    shots, selection = tr.get("train_shots", 0), tr.get("train_example_selection", "fixed")
+    make_prompt, prompt_examples = train_prompt(args.lang, args.strategy, fmt, shots, selection)
     if prompt_examples:
         print(f"Training prompt: {shots}-shot, train examples {[e['id'] for e in prompt_examples]} "
               "(left out of the training rows)")
+    elif shots:
+        print(f"Training prompt: {shots}-shot, examples retrieved per row by word overlap from "
+              f"{len(make_prompt.retriever.pool)} pool rows (as icl/run_icl.py; a row never sees itself)")
     all_train_rows = _rows(args.lang, "train", 32 if args.smoke else None)
     train_rows = without_example_rows(all_train_rows, prompt_examples)
+    n_before = len(train_rows)
+    if tr.get("drop_train_rows_with_dev_test_text", False):
+        train_rows = without_dev_test_texts(train_rows, args.lang)
+        print(f"Left out {n_before - len(train_rows)} train rows whose text also occurs in dev or test")
     dev_rows = _rows(args.lang, "dev", 4 if args.smoke else None)
     train_ex, train_rep = prepare_examples(train_rows, args.strategy, make_prompt, tr["max_seq_bytes"], fmt, aj)
     dev_ex, dev_rep = prepare_examples(dev_rows, args.strategy, make_prompt, tr["max_seq_bytes"], fmt, aj)
@@ -729,9 +785,14 @@ def cmd_train(args, cfg) -> Path:
             "prompt_version": zs["prompt_version"], "prompt_file": zs["prompts"][args.strategy],
             "answer_format": fmt, "gloss_affixes_joined_for_alignment": aj,
             "prompt_sha256": rz.prompt_sha256(load_templates(args.lang, fmt)[args.strategy]),
-            "train_shots": shots, "train_few_shot_examples": [e["id"] for e in prompt_examples],
-            "few_shot_seed": load_zs_config()["few_shot"]["seed"] if shots else None,
-            "train_rows_left_out_as_examples": sorted({r["id"] for r in all_train_rows} - {r["id"] for r in train_rows}),
+            "train_shots": shots, "train_example_selection": selection if shots else None,
+            "train_few_shot_examples": [e["id"] for e in prompt_examples],
+            "few_shot_seed": load_zs_config()["few_shot"]["seed"] if shots and selection == "fixed" else None,
+            "retrieval_pool_size": len(make_prompt.retriever.pool) if isinstance(make_prompt, RetrievedPrompt) else None,
+            "train_rows_left_out_as_examples": sorted({e["id"] for e in prompt_examples}),
+            "drop_train_rows_with_dev_test_text": tr.get("drop_train_rows_with_dev_test_text", False),
+            "train_rows_left_out_dev_test_text": sorted({r["id"] for r in without_example_rows(all_train_rows, prompt_examples)}
+                                                        - {r["id"] for r in train_rows}, key=str),
             "lora_modules": model.lora_modules, "trainable_parameters": trainable, "total_parameters": total,
             "dtype": str(model.dtype), "n_train_examples": len(train_enc), "n_dev_examples": len(dev_enc),
             "n_dev_rows_generation": len(dev_rows), "train_data": train_rep, "dev_data": dev_rep,
@@ -838,7 +899,8 @@ def cmd_eval(args, cfg) -> None:
     """Evaluate saved checkpoints that have no metrics row yet (e.g. after a crash)."""
     s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed, args.format)
     run = RunDir(run_path(args, cfg, s))
-    make_prompt, _ = train_prompt(args.lang, args.strategy, args.format, s["training"].get("train_shots", 0))
+    make_prompt, _ = train_prompt(args.lang, args.strategy, args.format, s["training"].get("train_shots", 0),
+                                  s["training"].get("train_example_selection", "fixed"))
     dev_rows = _rows(args.lang, "dev", 4 if args.smoke else None)
     dev_ex, _ = prepare_examples(dev_rows, args.strategy, make_prompt, s["training"]["max_seq_bytes"],
                                  args.format, join_affixes(args.lang))
@@ -887,10 +949,16 @@ def cmd_predict(args, cfg) -> list[Path]:
     train_shots = s["training"].get("train_shots", 0)
     if args.shots is None:
         args.shots = train_shots  # default: the prompt the run was trained with
-    examples = few_shot_examples(args.lang, args.shots) if args.shots else []
+    # K-shot test prompt: a run trained with retrieved examples is tested with retrieved examples; every other
+    # run (zero-shot or fixed-example training) with the fixed examples of the 3-shot baseline
+    selection = s["training"].get("train_example_selection", "fixed") if train_shots else "fixed"
+    make_prompt, examples = train_prompt(args.lang, args.strategy, args.format, args.shots, selection)
+    retrieved = isinstance(make_prompt, RetrievedPrompt)
     if examples:
         print(f"{args.shots}-shot prompt: train examples {[e['id'] for e in examples]}")
-    make_prompt = prompt_fn(load_templates(args.lang, args.format), args.strategy, info["language_name"], examples)
+    elif retrieved:
+        print(f"{args.shots}-shot prompt: examples retrieved per row by word overlap "
+              f"({len(make_prompt.retriever.pool)} pool rows)")
     rows = _rows(args.lang, args.split, 4 if args.smoke else args.limit)
     written = []
     cache: dict[int, Path] = {}
@@ -904,11 +972,15 @@ def cmd_predict(args, cfg) -> list[Path]:
         model = _load_for_checkpoint(cfg, run, step)
         t0 = time.time()
         recs = model.predict_rows(rows, args.strategy, make_prompt, cfg["generation"], args.format)
+        if retrieved:  # which examples each row saw (most similar last), as in the ICL output files
+            for rec, r in zip(recs, rows):
+                rec["icl_example_ids"] = " ".join(str(e["id"]) for e in make_prompt.examples(r))
         meta = {"run_id": run_id, "language": args.lang, "strategy": args.strategy, "answer_format": args.format,
                 "selection": label,
                 "step": step, "split": args.split, "limit": args.limit, "model": cfg["model"],
                 "shots": args.shots, "train_shots": train_shots, "few_shot_examples": [e["id"] for e in examples],
-                "few_shot_seed": load_zs_config()["few_shot"]["seed"] if args.shots else None,
+                "few_shot_seed": load_zs_config()["few_shot"]["seed"] if examples else None,
+                "example_selection": ("retrieved" if retrieved else "fixed") if args.shots else None,
                 "adapter": s["adapter"], "training": s["training"], "generation": cfg["generation"],
                 "prompt_version": load_zs_config()["prompt_version"], **chrf_scores(recs, cfg["chrf"]),
                 "git_sha": rz._git_sha(), "runtime_seconds": round(time.time() - t0, 1), "versions": rz._versions()}
