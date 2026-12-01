@@ -68,12 +68,12 @@ PATTERNS = [
      re.compile(r"bolmo-1b_(?P<strategy>all_in_one|step_by_step)_icl(?P<k>\d+)(?P<word>_word)?_test\.csv$"),
      lambda m: f"ICL-{m['k']}" + (", word-by-word" if m["word"] else "")),
     ("lora/{lang}/*/predictions/*_test.csv",
-     re.compile(r"bolmo-1b_[a-z]+_(?P<strategy>all_in_one|step_by_step)(?P<word>_word)?_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)(?:_ep(?P<ep>\d+))?(?:_train(?P<ts>\d+)shot)?_s\d+"
+     re.compile(r"bolmo-1b_[a-z]+_(?P<strategy>all_in_one|step_by_step)(?P<word>_word)?_r(?P<r>\d+)_lr(?P<lr>[\de.-]+)(?:_ep(?P<ep>\d+))?(?:_train(?P<ts>\d+)shot(?P<ret>ret)?)?_s\d+"
                 r"_(?P<sel>loss|chrf)-selected_step(?P<step>\d+)(?:_(?P<k>\d+)shot)?_test\.csv$"),
      lambda m: f"LoRA r{m['r']} lr{m['lr']}" + (f", {m['ep']} epochs" if m["ep"] else "")
-     + (f", trained with {m['ts']}-shot prompt" if m["ts"] else "")
+     + (f", trained with {m['ts']} {'retrieved' if m['ret'] else 'fixed'} examples" if m["ts"] else "")
      + (", word-by-word" if m["word"] else "")
-     + (f" + {m['k']}-shot prompt" if m["k"] else "")),
+     + ((f" + {m['k']} retrieved examples" if m["ret"] else f" + {m['k']}-shot prompt") if m["k"] else "")),
 ]
 COLS = ["language", "method", "strategy", "selection", "checkpoint", "rule", "n", "gloss_morpheme_accuracy", "gloss_word_accuracy",
         "gloss_mer", "gloss_wer", "gloss_morpheme_bag_f1", "gloss_chrfpp", "transliteration_chrfpp",

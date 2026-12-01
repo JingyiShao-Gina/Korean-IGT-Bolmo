@@ -88,11 +88,18 @@ class Retriever:
         self.src = [_tokens(r["text"]) for r in pool]
         self.en = [_en_tokens(r["translation"]) for r in pool]
 
-    def select(self, row: dict, k: int) -> tuple[list[dict], list[int]]:
-        """K most similar pool rows, least similar first (the most similar ends up last)."""
+    def select(self, row: dict, k: int, exclude_self: bool = False) -> tuple[list[dict], list[int]]:
+        """K most similar pool rows, least similar first (the most similar ends up last).
+
+        exclude_self=True (LoRA training on train rows): pool rows with the row's own id or the same text are
+        skipped, so a training row never sees its own answer. For dev/test rows it changes nothing, because
+        the pool holds no dev or test text."""
         src, en = _tokens(row["text"]), _en_tokens(row["translation"])
+        own_text = rz._one_line(row.get("text"))
         keyed = []
         for i, r in enumerate(self.pool):
+            if exclude_self and (str(r["id"]) == str(row["id"]) or rz._one_line(r.get("text")) == own_text):
+                continue
             keyed.append((-len(src & self.src[i]), -len(en & self.en[i]), len(r["text"]), str(r["id"]), i))
         keyed.sort()
         top = keyed[:k][::-1]

@@ -68,25 +68,27 @@ python lora/lora_bolmo.py export  --lang tsez --strategy all_in_one --format wor
 - Run id: `bolmo-1b_<lang>_<strategy>_word_r16_lr2e-4_s42`; `evaluation/rescore_loop_stop.py` and `evaluation/evaluate.py` recognise it (rescored with the word stop rule).
 - Everything else (adapter, optimiser, schedule, evaluation every 0.5 epoch, checkpoint selection) is unchanged. Use an A100 or L4 (bf16), not a T4. `--shots` is not supported with `--format word`.
 
-## Training with the 3-shot prompt (`--run 3shot`, 1 Dec)
+## Training with a 3-shot prompt (`--run 3shot`, 1 Dec)
 
-The adapters above are trained with the zero-shot prompt, so adding examples only at test time (`predict --shots 3`) is a prompt the model never saw, and it collapses (Tsez 7.8% → 0.5%, Ainu 31.8% → 0.0%, Jejueo 4.9% → 3.5% morpheme accuracy). `--run 3shot` trains with the 3-shot prompt instead, so training, dev evaluation and test use the same prompt.
+Question: **do in-context examples help LoRA?** The adapters above are trained with the zero-shot prompt, so adding examples only at test time (`predict --shots 3`) is a prompt the model never saw, and it collapses (Tsez 7.8% → 0.5%, Ainu 31.8% → 0.0%, Jejueo 4.9% → 3.5% morpheme accuracy). `--run 3shot` puts 3 examples into every training, dev and test prompt, retrieved per sentence exactly as in the ICL runs.
 
 ```bash
 python lora/check_data.py --lang tsez --run 3shot                                   # every row fits 4096 bytes
 python lora/lora_bolmo.py train   --lang tsez --strategy all_in_one --run 3shot --smoke
 python lora/lora_bolmo.py train   --lang tsez --strategy all_in_one --run 3shot
 python lora/lora_bolmo.py select  --lang tsez --strategy all_in_one --run 3shot
-python lora/lora_bolmo.py predict --lang tsez --strategy all_in_one --run 3shot --split test             # 3-shot prompt (main result)
+python lora/lora_bolmo.py predict --lang tsez --strategy all_in_one --run 3shot --split test             # 3 retrieved examples (main result)
 python lora/lora_bolmo.py predict --lang tsez --strategy all_in_one --run 3shot --split test --shots 0   # same adapter, no examples
 python lora/lora_bolmo.py export  --lang tsez --strategy all_in_one --run 3shot
 ```
 
-- **Examples.** The same 3 fixed train examples as the 3-shot baseline and `predict --shots 3` (`run_zero_shot.select_examples`, seed 42, short rows, never a dev/test text), in every training, dev and test prompt. Those 3 rows are left out of the training rows, so no row is trained with its own answer in the prompt (`run_meta.json`: `train_few_shot_examples`, `train_rows_left_out_as_examples`).
-- **Settings.** The baseline (r16, lr 2e-4, 3 epochs, a checkpoint every 0.5 epoch = 6 checkpoints, both selection rules) with `train_shots` 3 and `max_seq_bytes` 4096: the 3-shot prompt roughly doubles each example, and 2048 would leave out 407 Tsez rows. With 4096 no row is left out (longest: Tsez 3,740, Ainu 3,526, Jejueo 2,104 bytes). Checkpoint selection uses the 3-shot dev prompt.
-- **Line format only.** The fixed examples are not word-aligned for Jejueo and Ainu, so `--format word` with this run stops with an error.
-- **Run id** `bolmo-1b_<lang>_<strategy>_r16_lr2e-4_train3shot_s42`, so it never resumes from a zero-shot run's Drive folder. `predict` uses the 3-shot prompt by default for this run (files `..._3shot_test.csv`); `--shots 0` writes `..._test.csv`. `evaluation/rescore_loop_stop.py` labels them "LoRA r16 lr2e-4, trained with 3-shot prompt + 3-shot prompt" and "LoRA r16 lr2e-4, trained with 3-shot prompt".
-- Sequences are about twice as long, so training and dev evaluation take about twice as long. Use an A100 or L4.
+- **Examples (`3shot`).** For every sentence, the 3 train sentences with the largest word overlap (`icl/run_icl.py`: same pool, `Retriever`, example format and order, most similar last; the test prompts are byte-identical to an ICL-3 run). Pool: train rows with the few-shot filters and no dev or test text (Tsez 1,177, Ainu 5,388, Jejueo 316 rows). A training row never gets itself, or a row with the same text, as an example. Near-duplicates stay allowed, exactly as for the ICL test rows (Ainu: rows that differ only in final punctuation), so report Ainu by similarity band as for ICL. Test files get a column `icl_example_ids`.
+- **No dev/test sentence is trained on.** Train rows whose text also occurs in dev or test are left out (Jejueo 18, Tsez 11, Ainu 34 rows; `run_meta.json`: `train_rows_left_out_dev_test_text`). The earlier runs (`baseline`, `ep6`) keep them, so their results and resumed runs do not change.
+- **Settings.** The baseline (r16, lr 2e-4, 3 epochs, a checkpoint every 0.5 epoch = 6 checkpoints, both selection rules; selection uses the 3-shot dev prompt) with `train_shots` 3 and `max_seq_bytes` 4096. With 4096 no row is too long (longest: Tsez 3,842, Ainu 3,782, Jejueo 2,210 bytes). Training rows: Tsez 3,546, Ainu 6,692, Jejueo 686.
+- **`3shot_fixed`** is the same with the 3 fixed examples of the 3-shot baseline in every prompt (those 3 rows are left out of training). It only shows whether matching the training and test prompt is enough; fixed examples carry no information about the sentence.
+- **Line format only.** Both runs stop with an error for `--format word`.
+- **Run ids** `..._r16_lr2e-4_train3shotret_s42` (`3shot`) and `..._train3shot_s42` (`3shot_fixed`), so neither resumes from another run's Drive folder. `predict` uses the run's 3-shot prompt by default (files `..._3shot_test.csv`); `--shots 0` writes `..._test.csv`. `evaluation/rescore_loop_stop.py` labels them e.g. "LoRA r16 lr2e-4, trained with 3 retrieved examples + 3 retrieved examples".
+- Retrieval for all training rows takes about 1 minute for Ainu (pool of 5,388), seconds for Tsez and Jejueo. Sequences are about twice as long, so training and dev evaluation take about twice as long. Use an A100 or L4.
 
 ## Outputs
 
