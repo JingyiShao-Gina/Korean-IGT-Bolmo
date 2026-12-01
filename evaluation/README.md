@@ -37,6 +37,25 @@ python evaluation/rescore_loop_stop.py --lang jejueo
 - Dev scores rise fast until epoch 2 and then flatten: steps 555 and 667 differ by at most 0.3 points on morpheme accuracy, bag F1 and gloss chrF++ (all-in-one: 7.6% / 42.2% / 32.6 vs 7.8% / 42.1% / 32.2). Dev loss still falls a little (0.455 → 0.446).
 - Every rule (lowest loss, highest chrF++, highest accuracy, highest bag F1, lowest MER) picks step 555 or 667, which are also within noise on test. Without the loop stop, lowest MER picks step 333 for step-by-step, because loops inflate MER at some checkpoints.
 
+## Dev curves of all LoRA runs (1 Dec 2026)
+
+Every LoRA run so far: r16, lr 2e-4, 3 epochs, seed 42, dev checked every 0.5 epoch. The numbers come from each run's `metrics.csv` (`results/lora/<lang>/<run>/`), written by the training pipeline. They are not loop-stopped, so they are lower than the loop-stopped dev scores above, but the trend is the same.
+
+| Run | Steps | Dev gloss chrF++, epoch 1 / 2 / 2.5 / 3 | Dev loss, epoch 2.5 → 3 | Picked by loss / by chrF++ | At the end |
+|---|---|---|---|---|---|
+| Tsez, line | 667 | 25.1 / 30.7 / 31.3 / 31.4 | 0.455 → 0.446 | 667 / 667 | flat |
+| Tsez, step-by-step | 667 | 25.1 / 29.1 / 30.8 / 30.6 | 0.457 → 0.449 | 667 / 555 | flat |
+| Tsez, word-by-word | 665 | 32.4 / 38.5 / 40.5 / 42.8 | 0.263 → 0.256 | 665 / 665 | still rising |
+| Ainu, line | 1261 | 24.6 / 32.7 / 35.1 / 36.0 | 0.478 → 0.463 | 1261 / 1261 | rising slowly |
+| Ainu, word-by-word | 148 | 11.3 / 16.0 / 16.9 / 18.1 | 0.621 → 0.605 | 148 / 148 | still rising |
+| Jejueo, line | 132 | 3.8 / 4.9 / 5.8 / 6.9 | 1.078 → 1.064 | 132 / 132 | still rising |
+| Jejueo, step-by-step | 132 | 4.3 / 4.6 / 6.4 / 7.7 | 1.078 → 1.064 | 132 / 132 | still rising |
+| Jejueo, word-by-word | 121 | 6.2 / 11.0 / 11.3 / 10.7 | 0.747 → 0.737 | 121 / 100 | flat (peak at epoch 2.5) |
+
+- Dev loss falls until the last checkpoint in every run. The two selection rules pick the same checkpoint in 6 of 8 runs. They differ only for Tsez step-by-step (555 vs 667, within noise on test) and Jejueo word-by-word (100 vs 121).
+- Only the Tsez line and step-by-step runs flatten after epoch 2. The runs with few steps (Jejueo, both formats; Ainu word-by-word, 148 steps) and Tsez word-by-word are still rising at epoch 3, so 3 epochs may be too short for them.
+- Jejueo word-by-word is the exception among the small runs: dev chrF++ stops at about 11 after epoch 2. On test, the two checkpoints are close: step 121 gets 5.6% morpheme accuracy and step 100 gets 5.2%. A 6-epoch run (`RUN="ep6"`, branch `soyeong/lora-ep6`) checks whether longer training still helps.
+
 ## LoRA on all three languages, line and word-by-word (test, 30 Nov 2026)
 
 All-in-one, loop-stopped, loss-selected checkpoint. Morpheme accuracy (word accuracy, morpheme bag F1):
