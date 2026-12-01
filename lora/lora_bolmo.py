@@ -30,6 +30,9 @@ How the model is trained (see lora/README.md for the reasoning):
 - Bolmo is byte-level. Each example = <bos> + prompt bytes + target bytes + <eos>; loss only on target bytes + <eos>.
 - The prompt is the zero-shot prompt (no examples); it ends with 'Transliteration:'. The target is
   ' <transliteration>\nGloss: <gloss>', which the zero-shot parsers read back.
+- A run with train_shots = K (configs/lora.json, e.g. --run 3shot) trains, validates and tests with the K-shot prompt
+  instead (the K fixed train examples of `run_zero_shot.py --shots K`; those K rows are left out of training).
+  Its run id gets '_train<K>shot'; `predict` then uses the K-shot prompt by default (--shots 0: without examples).
 - Bolmo's output vocabulary has two entries per byte: "byte" and "byte, then patch boundary". The target for each
   position is the next byte, shifted to its boundary variant where the model's own boundary predictor puts a
   boundary (the same patching the model uses at inference).
@@ -115,9 +118,20 @@ def run_settings(cfg: dict, run: str, strategy: str, lang: str, seed: int | None
             raise SystemExit(f"Run {run!r} overrides unknown setting {key!r}")
     if seed is not None:
         training["seed"] = seed
+    shots = training.get("train_shots", 0)
+    if not isinstance(shots, int) or isinstance(shots, bool) or shots < 0:
+        raise SystemExit(f"Run {run!r}: train_shots must be an integer >= 0, got {shots!r}")
+    if shots and fmt == "word":
+        raise SystemExit(f"Run {run!r} trains with a {shots}-shot prompt, which is not implemented for --format word "
+                         "(the fixed few-shot examples are not word-aligned for Jejueo and Ainu); use --format line")
     size = cfg["model"]["size"].lower()
+    # runs with a non-default epoch count get "_ep<N>", runs trained with a K-shot prompt "_train<K>shot",
+    # so they never resume from (or overwrite) a baseline folder
+    ep = training["num_train_epochs"]
+    ep_tag = "" if ep == cfg["training"]["num_train_epochs"] else f"_ep{ep:g}"
+    shot_tag = f"_train{shots}shot" if shots else ""
     run_id = (f"bolmo-{size}_{lang}_{strategy}{'_word' if fmt == 'word' else ''}_r{adapter['r']}"
-              f"_lr{fmt_lr(training['learning_rate'])}_s{training['seed']}")
+              f"_lr{fmt_lr(training['learning_rate'])}{ep_tag}{shot_tag}_s{training['seed']}")
     return {"run": run, "lang": lang, "strategy": strategy, "format": fmt, "run_id": run_id,
             "adapter": adapter, "training": training}
 
@@ -163,6 +177,22 @@ def prompt_fn(templates: dict[str, str], strategy: str, language_name: str, exam
         template = rz.add_examples(template, rz.examples_block(examples, language_name), language_name)
     # a missing field (None in some datasets) becomes an empty string, as in the zero-shot CSVs
     return lambda r: rz.render(template, original_script=r["text"] or "", translation=r["translation"] or "")
+
+
+def train_prompt(lang: str, strategy: str, fmt: str, shots: int):
+    """(row -> prompt, examples) for training, validation loss and dev generation of a run.
+
+    shots = 0: the zero-shot prompt (all runs up to 1 Dec). shots = K > 0: the K-shot prompt with the K fixed
+    train examples of `run_zero_shot.py --shots K` (same as `predict --shots K`), so training, dev and test see
+    the same prompt. Use without_example_rows() on the train rows, so no row is trained with its own answer shown."""
+    examples = few_shot_examples(lang, shots) if shots else []
+    return prompt_fn(load_templates(lang, fmt), strategy, lang_info(lang)["language_name"], examples), examples
+
+
+def without_example_rows(rows: list[dict], examples: list[dict]) -> list[dict]:
+    """Train rows minus the rows used as in-context examples (their answer would be in their own prompt)."""
+    ids = {e["id"] for e in examples}
+    return [r for r in rows if r["id"] not in ids]
 
 
 # ============================================================================ examples (no torch)
@@ -660,8 +690,13 @@ def cmd_train(args, cfg) -> Path:
     random.seed(seed)
     torch.manual_seed(seed)
     fmt, aj = args.format, join_affixes(args.lang)
-    make_prompt = _zero_shot_prompt(args.lang, args.strategy, fmt)
-    train_rows = _rows(args.lang, "train", 32 if args.smoke else None)
+    shots = tr.get("train_shots", 0)
+    make_prompt, prompt_examples = train_prompt(args.lang, args.strategy, fmt, shots)
+    if prompt_examples:
+        print(f"Training prompt: {shots}-shot, train examples {[e['id'] for e in prompt_examples]} "
+              "(left out of the training rows)")
+    all_train_rows = _rows(args.lang, "train", 32 if args.smoke else None)
+    train_rows = without_example_rows(all_train_rows, prompt_examples)
     dev_rows = _rows(args.lang, "dev", 4 if args.smoke else None)
     train_ex, train_rep = prepare_examples(train_rows, args.strategy, make_prompt, tr["max_seq_bytes"], fmt, aj)
     dev_ex, dev_rep = prepare_examples(dev_rows, args.strategy, make_prompt, tr["max_seq_bytes"], fmt, aj)
@@ -694,6 +729,9 @@ def cmd_train(args, cfg) -> Path:
             "prompt_version": zs["prompt_version"], "prompt_file": zs["prompts"][args.strategy],
             "answer_format": fmt, "gloss_affixes_joined_for_alignment": aj,
             "prompt_sha256": rz.prompt_sha256(load_templates(args.lang, fmt)[args.strategy]),
+            "train_shots": shots, "train_few_shot_examples": [e["id"] for e in prompt_examples],
+            "few_shot_seed": load_zs_config()["few_shot"]["seed"] if shots else None,
+            "train_rows_left_out_as_examples": sorted({r["id"] for r in all_train_rows} - {r["id"] for r in train_rows}),
             "lora_modules": model.lora_modules, "trainable_parameters": trainable, "total_parameters": total,
             "dtype": str(model.dtype), "n_train_examples": len(train_enc), "n_dev_examples": len(dev_enc),
             "n_dev_rows_generation": len(dev_rows), "train_data": train_rep, "dev_data": dev_rep,
@@ -800,7 +838,7 @@ def cmd_eval(args, cfg) -> None:
     """Evaluate saved checkpoints that have no metrics row yet (e.g. after a crash)."""
     s = run_settings(cfg, args.run, args.strategy, args.lang, args.seed, args.format)
     run = RunDir(run_path(args, cfg, s))
-    make_prompt = _zero_shot_prompt(args.lang, args.strategy, args.format)
+    make_prompt, _ = train_prompt(args.lang, args.strategy, args.format, s["training"].get("train_shots", 0))
     dev_rows = _rows(args.lang, "dev", 4 if args.smoke else None)
     dev_ex, _ = prepare_examples(dev_rows, args.strategy, make_prompt, s["training"]["max_seq_bytes"],
                                  args.format, join_affixes(args.lang))
@@ -846,6 +884,9 @@ def cmd_predict(args, cfg) -> list[Path]:
         targets = [(f"{rule}-selected", int(sel[rule]["step"])) for rule in rules]
 
     info = lang_info(args.lang)
+    train_shots = s["training"].get("train_shots", 0)
+    if args.shots is None:
+        args.shots = train_shots  # default: the prompt the run was trained with
     examples = few_shot_examples(args.lang, args.shots) if args.shots else []
     if examples:
         print(f"{args.shots}-shot prompt: train examples {[e['id'] for e in examples]}")
@@ -866,7 +907,7 @@ def cmd_predict(args, cfg) -> list[Path]:
         meta = {"run_id": run_id, "language": args.lang, "strategy": args.strategy, "answer_format": args.format,
                 "selection": label,
                 "step": step, "split": args.split, "limit": args.limit, "model": cfg["model"],
-                "shots": args.shots, "few_shot_examples": [e["id"] for e in examples],
+                "shots": args.shots, "train_shots": train_shots, "few_shot_examples": [e["id"] for e in examples],
                 "few_shot_seed": load_zs_config()["few_shot"]["seed"] if args.shots else None,
                 "adapter": s["adapter"], "training": s["training"], "generation": cfg["generation"],
                 "prompt_version": load_zs_config()["prompt_version"], **chrf_scores(recs, cfg["chrf"]),
@@ -911,13 +952,15 @@ def main(argv: list[str] | None = None):
     ap.add_argument("--rule", default="both", choices=["loss", "chrf", "both"], help="predict: selected checkpoint(s)")
     ap.add_argument("--step", type=int, default=None, help="predict: a specific checkpoint step instead of --rule")
     ap.add_argument("--limit", type=int, default=None, help="predict: only the first N rows")
-    ap.add_argument("--shots", type=int, default=0,
-                    help="predict: test with the K-shot prompt of run_zero_shot.py (default 0 = zero-shot prompt)")
+    ap.add_argument("--shots", type=int, default=None,
+                    help="predict: test with the K-shot prompt of run_zero_shot.py (0 = zero-shot prompt; "
+                         "default: the run's train_shots, i.e. the prompt it was trained with)")
     args = ap.parse_args(argv)
-    if args.shots < 0:
+    if args.shots is not None and args.shots < 0:
         raise SystemExit("--shots must be 0 or more")
-    if args.shots and args.command != "predict":
-        raise SystemExit("--shots is only for predict: training and checkpoint selection use the zero-shot prompt")
+    if args.shots is not None and args.command != "predict":
+        raise SystemExit("--shots is only for predict: training and checkpoint selection use the run's train_shots "
+                         "prompt (configs/lora.json, e.g. --run 3shot)")
     if args.shots and args.format == "word":
         raise SystemExit("--shots is not implemented for --format word")
     cfg = load_config()

@@ -225,6 +225,101 @@ def test_word_run_id_and_scoring_scripts_recognise_it():
     assert cfg["generation"]["max_new_bytes_word"] >= 1024
 
 
+def test_ep6_run_gets_its_own_run_id_and_is_scored():
+    s = lb.run_settings(cfg, "ep6", "all_in_one", "jejueo", fmt="word")
+    assert s["run_id"] == "bolmo-1b_jejueo_all_in_one_word_r16_lr2e-4_ep6_s42"
+    assert s["training"]["num_train_epochs"] == 6 and s["training"]["eval_every_epochs"] == 1.0
+    sys.path.insert(0, str(lb.ROOT / "evaluation"))
+    import evaluate as ev
+    import rescore_loop_stop as rs
+    assert ev.RUN_RE.match(s["run_id"])["ep"] == "6"
+    name = lb.prediction_name(s["run_id"], "loss-selected", 242, 0, "test")
+    assert rs.answer_format(Path(name)) == "word"
+    glob, pattern, label = [p for p in rs.PATTERNS if p[0].startswith("lora")][0]
+    assert label(pattern.search(name)) == "LoRA r16 lr2e-4, 6 epochs, word-by-word"
+
+def test_3shot_run_settings_and_run_id():
+    for lang in LANGS:
+        s = lb.run_settings(cfg, "3shot", "all_in_one", lang)
+        assert s["run_id"] == f"bolmo-1b_{lang}_all_in_one_r16_lr2e-4_train3shot_s42"
+        t = s["training"]
+        assert (t["train_shots"], t["max_seq_bytes"], t["num_train_epochs"], t["eval_every_epochs"]) == (3, 4096, 3, 0.5)
+        assert s["adapter"]["r"] == 16 and t["learning_rate"] == 2e-4 and t["seed"] == 42
+        # the zero-shot runs keep their run ids, settings and folders
+        b = lb.run_settings(cfg, "baseline", "all_in_one", lang)
+        assert b["run_id"] == f"bolmo-1b_{lang}_all_in_one_r16_lr2e-4_s42"
+        assert (b["training"]["train_shots"], b["training"]["max_seq_bytes"]) == (0, 2048)
+    assert lb.run_settings(cfg, "ep6", "all_in_one", "jejueo", fmt="word")["training"]["train_shots"] == 0
+    # 6 checkpoints, as in the baseline (Tsez: 3,557 rows -> same schedule as the zero-shot run)
+    total, steps = lb.eval_steps(3557 - 3, 3, 16, 0.5)
+    assert len(steps) == 6 and steps[-1] == total
+    try:
+        lb.run_settings(cfg, "3shot", "all_in_one", "tsez", fmt="word")
+    except SystemExit as e:
+        assert "word" in str(e)
+    else:
+        raise AssertionError("3-shot training accepted with --format word")
+
+
+def test_3shot_training_prompt_equals_predict_prompt_and_leaves_out_example_rows():
+    for lang in LANGS:
+        name = lb.lang_info(lang)["language_name"]
+        for strategy in lb.STRATEGIES:
+            zero, ex0 = lb.train_prompt(lang, strategy, "line", 0)
+            assert ex0 == [] and zero(ROW) == _prompt(lang, strategy)(ROW)
+            make, ex = lb.train_prompt(lang, strategy, "line", 3)
+            fixed = lb.few_shot_examples(lang, 3)
+            assert [e["id"] for e in ex] == [e["id"] for e in fixed]
+            # the training prompt is exactly what `predict --shots 3` sends (and the 3-shot baseline)
+            assert make(ROW) == _prompt(lang, strategy, fixed)(ROW)
+            p = make(ROW)
+            assert p.endswith("Transliteration:") and p.count(f"Original {name} script:") == 4
+            assert p.rstrip().endswith(f"Original {name} script: {ROW['text']}\nEnglish translation: "
+                                       f"{ROW['translation']}\nTransliteration:")
+            for e in fixed:
+                assert rz._one_line(e["glosses"]) in p
+            [t] = lb.build_examples([ROW], strategy, make)
+            assert t["target"] == " oraun cise soy ta\nGloss: then house outside at"
+        train = lb._rows(lang, "train", None)
+        kept = lb.without_example_rows(train, ex)
+        assert len(kept) == len(train) - 3 and not {e["id"] for e in ex} & {r["id"] for r in kept}
+        # with max_seq_bytes 4096 no training row is too long
+        _, rep = lb.prepare_examples(kept, "step_by_step", lb.train_prompt(lang, "step_by_step", "line", 3)[0], 4096)
+        assert rep["dropped_too_long"] == [], (lang, len(rep["dropped_too_long"]))
+
+
+def test_3shot_run_is_scored_with_the_right_labels():
+    sys.path.insert(0, str(lb.ROOT / "evaluation"))
+    import evaluate as ev
+    import rescore_loop_stop as rs
+    s = lb.run_settings(cfg, "3shot", "all_in_one", "tsez")
+    m = ev.RUN_RE.match(s["run_id"])
+    assert m and m["train_shots"] == "3" and m["lang"] == "tsez" and not m["fmt"] and not m["ep"]
+    assert ev.RUN_RE.match("bolmo-1b_tsez_all_in_one_r16_lr2e-4_s42")["train_shots"] is None
+    glob, pattern, label = [p for p in rs.PATTERNS if p[0].startswith("lora")][0]
+    with3 = lb.prediction_name(s["run_id"], "loss-selected", 664, 3, "test")
+    without = lb.prediction_name(s["run_id"], "loss-selected", 664, 0, "test")
+    assert with3 == "bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shot_s42_loss-selected_step664_3shot_test.csv"
+    assert label(pattern.search(with3)) == "LoRA r16 lr2e-4, trained with 3-shot prompt + 3-shot prompt"
+    assert label(pattern.search(without)) == "LoRA r16 lr2e-4, trained with 3-shot prompt"
+    assert ev.TEST_RE.search(with3)["shots"] == "3" and ev.TEST_RE.search(without)["shots"] is None
+    assert rs.answer_format(Path(with3)) == "line"
+    # the zero-shot runs keep their labels
+    old = "bolmo-1b_tsez_all_in_one_r16_lr2e-4_s42_loss-selected_step667_test.csv"
+    assert label(pattern.search(old)) == "LoRA r16 lr2e-4"
+
+
+def test_cli_shots_defaults_and_errors():
+    for argv in (["train", "--lang", "tsez", "--strategy", "all_in_one", "--run", "3shot", "--shots", "0"],
+                 ["predict", "--lang", "tsez", "--strategy", "all_in_one", "--shots", "-1"]):
+        try:
+            lb.main(argv)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError(argv)
+
+
 def test_cli_rejects_shots_with_word_format():
     try:
         lb.main(["predict", "--lang", "tsez", "--strategy", "all_in_one", "--format", "word", "--shots", "3"])

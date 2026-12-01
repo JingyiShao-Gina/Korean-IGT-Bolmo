@@ -39,6 +39,8 @@
     "quantization": null,
     "seed": 42,
     "mask_prompt_tokens": true,
+    "train_shots": 0,
+    "train_shots_note": "Number of fixed in-context examples in the TRAINING prompt (0 = the zero-shot prompt, all runs up to 1 Dec). K > 0: the K train examples of `run_zero_shot.py --shots K` (configs/zero_shot.json few_shot: same seed and filters as the 3-shot baseline) are put in every training, dev and test prompt, and those K rows are left out of the training rows. Line format only. The run id gets '_train<K>shot'.",
     "eval_every_epochs": 0.5,
     "eval_every_epochs_note": "The plan saves after each epoch; every 0.5 epoch is a superset (epochs 1, 2, 3 are among the six checkpoints) and is kept for all runs so they stay comparable.",
     "resume_every_steps": 20,
@@ -56,9 +58,17 @@
     },
     "lr1e-4": {
       "learning_rate": 0.0001
+    },
+    "ep6": {
+      "num_train_epochs": 6,
+      "eval_every_epochs": 1.0
+    },
+    "3shot": {
+      "train_shots": 3,
+      "max_seq_bytes": 4096
     }
   },
-  "runs_note": "Agenda 24 Nov: hyperparameter tuning not now, so only 'baseline' (r16, alpha 32, lr 2e-4) is planned. r8 / r32 / lr1e-4 stay available (one factor at a time) for later.",
+  "runs_note": "Agenda 24 Nov: hyperparameter tuning not now, so only 'baseline' (r16, alpha 32, lr 2e-4) is planned. r8 / r32 / lr1e-4 stay available (one factor at a time) for later. 'ep6' (30 Nov): Jejueo has only 643-704 training rows, so 3 epochs are 121-132 steps and dev scores were still improving at the last checkpoint; ep6 trains 6 epochs and evaluates on dev once per epoch (6 checkpoints, about the cost of the baseline's dev evaluation). Its run id gets '_ep6'. '3shot' (1 Dec): the baseline (r16, lr 2e-4, 3 epochs, 6 checkpoints) trained with the fixed 3-shot prompt instead of the zero-shot prompt, and tested with it (predict --shots 3, the default for this run); --shots 0 tests the same adapter without examples. max_seq_bytes 4096 because the 3-shot prompt roughly doubles each example (Tsez: longest 3,740 bytes; 407 rows would exceed 2048). Its run id gets '_train3shot'.",
   "checkpoint_selection": [
     {
       "metric": "val_loss",
