@@ -12,7 +12,7 @@ LANGS = ["ainu", "tsez", "jejueo"]
 
 
 def fake_rows(lang, split, limit):
-    n = {"train": {"ainu": 6, "tsez": 4, "jejueo": 2}[lang], "dev": 2, "test": 3}[split]
+    n = {"train": {"ainu": 6, "tsez": 4, "jejueo": 2, "korean": 3}[lang], "dev": 2, "test": 3}[split]
     rows = [{"id": f"{lang}-{split}-{i}", "text": f"{lang} text {i}", "translation": f"translation {i}",
              "transcription": f"w{i} x{i}", "glosses": f"go-PST and{i}"} for i in range(n)]
     return rows[:limit] if limit else rows
@@ -96,6 +96,22 @@ def test_prediction_names_match_the_scorer():
     name = lb.prediction_name(ml.lang_run_id(s, "jejueo"), "loss-selected", 412, 0, "test")
     m = pred.search(name)
     assert name.startswith("bolmo-1b_jejueo_all_in_one_") and m and m["sel"] == "loss" and m["step"] == "412"
+
+
+def test_train_only_language():
+    s = ml.run_settings(cfg, LANGS, ml.parse_upsample(None, LANGS + ["korean"]), None, 1.0, ["korean"])
+    assert s["run_id"] == "bolmo-1b_multi-ainu-tsez-jejueo+korean_all_in_one_r16_lr2e-4_eval1_s42"
+    assert s["langs"] == LANGS and s["train_langs"] == LANGS + ["korean"]
+    assert ml.lang_run_id(s, "tsez") == "bolmo-1b_tsez_all_in_one_r16_lr2e-4_eval1_multi_s42"
+    d = ml.language_data("korean", 2048, smoke=False, train_only=True)
+    assert len(d["train_ex"]) == 3 and d["dev_ex"] == [] and d["dev_rows"] == []
+    assert all(e["kind"] == "korean" and "Language: Korean" in e["prompt"] for e in d["train_ex"])
+    for bad in (["ainu"], ["korean", "korean"]):
+        try:
+            ml.run_settings(cfg, LANGS, ml.parse_upsample(None, LANGS), None, 1.0, bad)
+        except SystemExit:
+            continue
+        raise AssertionError(f"accepted --train-only {bad}")
 
 
 if __name__ == "__main__":

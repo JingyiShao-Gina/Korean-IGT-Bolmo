@@ -29,6 +29,11 @@ data filters, model wrapper, checkpoint schedule, selection rules and output for
 `--upsample jejueo=5` repeats Jejueo's rows 5 times per epoch (3,520 rows, about 25% of the training set).
 Default: no upsampling (natural proportions).
 
+`--train-only korean` adds Korean (`Soyyeongg/Korean_igt_cleaned`, 2,079 train rows) to the training set only:
+Korean has no dev evaluation, is not part of checkpoint selection and gets no test predictions, so the run
+(`bolmo-1b_multi-ainu-tsez-jejueo+korean_...`) compares directly with the three-language run. Question: does a
+related language (Korean for Jejueo) help?
+
 ## Run
 
 Colab notebook `multilingual/lora_multilingual.ipynb` (L4 or A100), or from the repository root:

@@ -20,7 +20,9 @@ Usage (Colab, from the repository root; see multilingual/README.md and multiling
     python multilingual/lora_multilingual.py select
     python multilingual/lora_multilingual.py predict                  # test, both selection rules, all languages
     python multilingual/lora_multilingual.py export                   # -> results/multilingual/<run_id>/
-Options: --langs ainu tsez jejueo (default), --upsample jejueo=5 (default: none), --eval-every 1.0 (epochs).
+Options: --langs ainu tsez jejueo (default), --upsample jejueo=5 (default: none), --eval-every 1.0 (epochs),
+         --train-only korean (extra languages used for training only: no dev evaluation, not in checkpoint
+         selection, no test predictions; so the run compares directly with the --langs-only run).
 """
 from __future__ import annotations
 
@@ -65,20 +67,27 @@ def parse_upsample(spec: str | None, langs: list[str]) -> dict[str, int]:
 
 
 def run_settings(cfg: dict, langs: list[str], upsample: dict[str, int], seed: int | None,
-                 eval_every: float) -> dict:
-    """The monolingual baseline settings (lb.run_settings, run 'baseline') plus a multilingual run id."""
+                 eval_every: float, train_only: list[str] | None = None) -> dict:
+    """The monolingual baseline settings (lb.run_settings, run 'baseline') plus a multilingual run id.
+    langs: evaluated languages; train_only: extra training languages (not evaluated, not predicted)."""
+    train_only = list(train_only or [])
     if len(set(langs)) != len(langs) or len(langs) < 2:
         raise SystemExit(f"--langs needs at least two different languages, got {langs}")
-    for lang in langs:
+    if len(set(train_only)) != len(train_only) or set(train_only) & set(langs):
+        raise SystemExit(f"--train-only must differ from --langs and from each other, got {train_only}")
+    all_langs = list(langs) + train_only
+    for lang in all_langs:
         lb.lang_info(lang)
     s = lb.run_settings(cfg, "baseline", STRATEGY, langs[0], seed, FMT)
     tr = s["training"]
     tr["eval_every_epochs"] = eval_every
-    up_tag = "".join(f"_up{lang}{upsample[lang]}" for lang in langs if upsample[lang] != 1)
+    up_tag = "".join(f"_up{lang}{upsample[lang]}" for lang in all_langs if upsample[lang] != 1)
     ev_tag = "" if eval_every == cfg["training"]["eval_every_epochs"] else f"_eval{eval_every:g}"
-    run_id = (f"bolmo-{cfg['model']['size'].lower()}_multi-{'-'.join(langs)}_{STRATEGY}_r{s['adapter']['r']}"
+    tag = "-".join(langs) + "".join(f"+{l}" for l in train_only)  # e.g. ainu-tsez-jejueo+korean
+    run_id = (f"bolmo-{cfg['model']['size'].lower()}_multi-{tag}_{STRATEGY}_r{s['adapter']['r']}"
               f"_lr{lb.fmt_lr(tr['learning_rate'])}{up_tag}{ev_tag}_s{tr['seed']}")
-    return {**s, "lang": "multilingual", "langs": list(langs), "upsample": upsample, "run_id": run_id}
+    return {**s, "lang": "multilingual", "langs": list(langs), "train_only": train_only, "train_langs": all_langs,
+            "multi_tag": tag, "upsample": upsample, "run_id": run_id}
 
 
 def run_path(args, cfg: dict, s: dict) -> Path:
@@ -88,17 +97,18 @@ def run_path(args, cfg: dict, s: dict) -> Path:
 
 def lang_run_id(s: dict, lang: str) -> str:
     """Per-language name used in prediction files: the monolingual pattern with '_multi' before the seed."""
-    return s["run_id"].replace(f"multi-{'-'.join(s['langs'])}", lang).replace(f"_s{s['training']['seed']}",
+    return s["run_id"].replace(f"multi-{s['multi_tag']}", lang).replace(f"_s{s['training']['seed']}",
                                                                               f"_multi_s{s['training']['seed']}")
 
 
-def language_data(lang: str, max_bytes: int, smoke: bool) -> dict:
+def language_data(lang: str, max_bytes: int, smoke: bool, train_only: bool = False) -> dict:
     """Train / dev rows and examples of one language with its own zero-shot all-in-one prompt.
-    Each example's 'kind' is set to the language, so Bolmo.validation_loss reports a loss per language."""
+    Each example's 'kind' is set to the language, so Bolmo.validation_loss reports a loss per language.
+    train_only: no dev rows (the language is not evaluated)."""
     make_prompt = lb._zero_shot_prompt(lang, STRATEGY, FMT)
     aj = lb.join_affixes(lang)
     train_rows = lb._rows(lang, "train", 32 if smoke else None)
-    dev_rows = lb._rows(lang, "dev", 4 if smoke else None)
+    dev_rows = [] if train_only else lb._rows(lang, "dev", 4 if smoke else None)
     train_ex, train_rep = lb.prepare_examples(train_rows, STRATEGY, make_prompt, max_bytes, FMT, aj)
     dev_ex, dev_rep = lb.prepare_examples(dev_rows, STRATEGY, make_prompt, max_bytes, FMT, aj)
     for ex in train_ex + dev_ex:
@@ -184,12 +194,15 @@ def cmd_train(args, cfg) -> Path:
     random.seed(seed)
     torch.manual_seed(seed)
 
-    data = {lang: language_data(lang, tr["max_seq_bytes"], args.smoke) for lang in s["langs"]}
+    data = {lang: language_data(lang, tr["max_seq_bytes"], args.smoke, lang in s["train_only"])
+            for lang in s["train_langs"]}
     for lang, d in data.items():
         lb._print_report(f"{lang} train (x{s['upsample'][lang]})", d["train_rep"])
-        lb._print_report(f"{lang} dev", d["dev_rep"])
+        if lang not in s["train_only"]:
+            lb._print_report(f"{lang} dev", d["dev_rep"])
     train_ex = combine_training(data, s["upsample"])
-    dev_ex = [ex for d in data.values() for ex in d["dev_ex"]]
+    eval_data = {lang: data[lang] for lang in s["langs"]}  # train-only languages are not evaluated
+    dev_ex = [ex for d in eval_data.values() for ex in d["dev_ex"]]
 
     model = lb.Bolmo(cfg, s, trainable=True)
     trainable, total = model.trainable_parameters()
@@ -204,7 +217,7 @@ def cmd_train(args, cfg) -> Path:
     total_steps, ckpt_steps = lb.eval_steps(len(train_enc), epochs, accum,
                                             tr["eval_every_epochs"] if not args.smoke else epochs)
     order = lb.micro_order(len(train_enc), epochs, seed)
-    share = {l: round(sum(e["kind"] == l for e in train_ex) / len(train_ex), 4) for l in s["langs"]}
+    share = {l: round(sum(e["kind"] == l for e in train_ex) / len(train_ex), 4) for l in s["train_langs"]}
     print(f"{len(train_enc)} train examples {share} / {len(dev_enc)} dev examples; {total_steps} optimizer steps; "
           f"checkpoints at {ckpt_steps}")
 
@@ -216,11 +229,11 @@ def cmd_train(args, cfg) -> Path:
             "experiment": "multilingual LoRA (one adapter, all languages), zero-shot prompt, all-in-one",
             "selection_note": "val_loss / val_gloss_chrfpp in metrics.csv are macro averages over the languages",
             "dataset_manifests": {l: json.loads(lb.lang_info(l)["manifest_path"].read_text(encoding="utf-8"))
-                                  for l in s["langs"]},
+                                  for l in s["train_langs"]},
             "prompt_version": zs["prompt_version"], "prompt_file": zs["prompts"][STRATEGY],
-            "prompt_sha256": {l: rz.prompt_sha256(lb.load_templates(l, FMT)[STRATEGY]) for l in s["langs"]},
+            "prompt_sha256": {l: rz.prompt_sha256(lb.load_templates(l, FMT)[STRATEGY]) for l in s["train_langs"]},
             "train_data": {l: d["train_rep"] for l, d in data.items()},
-            "dev_data": {l: d["dev_rep"] for l, d in data.items()},
+            "dev_data": {l: d["dev_rep"] for l, d in eval_data.items()},
             "n_train_examples_per_language": {l: len(d["train_ex"]) for l, d in data.items()},
             "train_share_after_upsampling": share,
             "lora_modules": model.lora_modules, "trainable_parameters": trainable, "total_parameters": total,
@@ -266,7 +279,7 @@ def cmd_train(args, cfg) -> Path:
         if st not in evaluated:
             print(f"Evaluating checkpoint {st}, which has no metrics yet")
             load_adapter(run.ckpt(st))
-            evaluate_checkpoint(model, run, st, load_state(run.ckpt(st))["epoch"], data, dev_enc, cfg)
+            evaluate_checkpoint(model, run, st, load_state(run.ckpt(st))["epoch"], eval_data, dev_enc, cfg)
     sources = [(st, run.ckpt(st)) for st in run.checkpoints()]
     quick = run.resume_step()
     if quick is not None:
@@ -311,7 +324,7 @@ def cmd_train(args, cfg) -> Path:
                   f"lr {lr_used:.2e}  ({time.time() - t_start:.0f}s)", flush=True)
         if step in ckpt_steps:
             save_state(run.ckpt(step), step, epoch, t_start)
-            evaluate_checkpoint(model, run, step, epoch, data, dev_enc, cfg)
+            evaluate_checkpoint(model, run, step, epoch, eval_data, dev_enc, cfg)
         elif resume_every and step % resume_every == 0:
             save_state(run.resume_dir, step, epoch, t_start)
     print(f"Training done: {run.path}")
@@ -356,7 +369,8 @@ def cmd_predict(args, cfg) -> list[Path]:
             recs = model.predict_rows(rows, STRATEGY, lb._zero_shot_prompt(lang, STRATEGY, FMT), cfg["generation"], FMT)
             meta = {"run_id": run.path.name, "language": lang, "strategy": STRATEGY, "answer_format": FMT,
                     "selection": label, "step": step, "split": args.split, "limit": args.limit, "model": cfg["model"],
-                    "shots": 0, "multilingual_langs": s["langs"], "upsample": s["upsample"],
+                    "shots": 0, "multilingual_langs": s["langs"], "train_only_langs": s["train_only"],
+                    "upsample": s["upsample"],
                     "adapter": s["adapter"], "training": s["training"], "generation": cfg["generation"],
                     "prompt_version": lb.load_zs_config()["prompt_version"], **lb.chrf_scores(recs, cfg["chrf"]),
                     "git_sha": rz._git_sha(), "runtime_seconds": round(time.time() - t0, 1), "versions": rz._versions()}
@@ -389,13 +403,16 @@ def cmd_export(args, cfg) -> Path:
 
 
 def settings_from_args(args, cfg) -> dict:
-    return run_settings(cfg, args.langs, parse_upsample(args.upsample, args.langs), args.seed, args.eval_every)
+    return run_settings(cfg, args.langs, parse_upsample(args.upsample, args.langs + args.train_only), args.seed,
+                        args.eval_every, args.train_only)
 
 
 def main(argv: list[str] | None = None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["train", "select", "predict", "export"])
     ap.add_argument("--langs", nargs="+", default=list(DEFAULT_LANGS), help=f"default: {' '.join(DEFAULT_LANGS)}")
+    ap.add_argument("--train-only", nargs="*", default=[],
+                    help="extra training languages, not evaluated or predicted (e.g. korean)")
     ap.add_argument("--upsample", default=None, help="e.g. jejueo=5 (repeat a language's train rows k times per epoch)")
     ap.add_argument("--eval-every", type=float, default=DEFAULT_EVAL_EVERY, help="dev evaluation every N epochs")
     ap.add_argument("--seed", type=int, default=None)
