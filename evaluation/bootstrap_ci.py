@@ -138,6 +138,15 @@ COMPARISONS = [
     ("ainu", "LoRA 3-shot trained vs ICL-21 (all-in-one)",
      LORA3.format(l="ainu", s="all_in_one", sel="loss-selected_step1255"), "all_in_one",
      ICL.format(l="ainu", s="all_in_one"), "all_in_one"),
+    ("tsez", "LoRA 3-shot trained vs LoRA (all-in-one, loss-selected)",
+     LORA3.format(l="tsez", s="all_in_one", sel="loss-selected_step665"), "all_in_one",
+     LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one"),
+    ("tsez", "LoRA 3-shot trained vs ICL-21 (all-in-one)",
+     LORA3.format(l="tsez", s="all_in_one", sel="loss-selected_step665"), "all_in_one",
+     ICL.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "LoRA word vs LoRA 3-shot trained (all-in-one, loss-selected)",
+     LORA.format(l="tsez", s="all_in_one_word", sel="loss-selected_step665"), "all_in_one",
+     LORA3.format(l="tsez", s="all_in_one", sel="loss-selected_step665"), "all_in_one"),
 ]
 
 
