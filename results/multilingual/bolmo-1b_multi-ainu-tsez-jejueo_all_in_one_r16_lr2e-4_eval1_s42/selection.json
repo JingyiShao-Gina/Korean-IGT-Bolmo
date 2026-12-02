@@ -1,0 +1,18 @@
+{
+  "loss": {
+    "step": "2060",
+    "epoch": "3.0",
+    "val_loss": "0.635592",
+    "val_gloss_chrfpp": "25.2021",
+    "val_transliteration_chrfpp": "59.8177"
+  },
+  "chrf": {
+    "step": "2060",
+    "epoch": "3.0",
+    "val_loss": "0.635592",
+    "val_gloss_chrfpp": "25.2021",
+    "val_transliteration_chrfpp": "59.8177"
+  },
+  "same_checkpoint": true,
+  "note": "loss = lowest macro-average dev loss; chrf = highest macro-average dev gloss chrF++"
+}
