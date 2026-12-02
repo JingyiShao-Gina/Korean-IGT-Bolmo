@@ -3,7 +3,7 @@
 Question (2 Dec): does one LoRA adapter trained on all three languages beat the monolingual adapters, in
 particular for Jejueo, which has only 704 training rows?
 
-Setup: zero-shot prompt, **all-in-one only**, line format. Everything else is the monolingual baseline of
+Setup: zero-shot prompt (default) or 3-shot prompt (`--shots 3`, see below), **all-in-one only**, line format. Everything else is the monolingual baseline of
 `configs/lora.json` (r16, alpha 32, lr 2e-4, 3 epochs, effective batch 16, max_seq_bytes 2048, seed 42).
 `lora/lora_bolmo.py` is **not changed**: `multilingual/lora_multilingual.py` imports it and reuses its prompts,
 data filters, model wrapper, checkpoint schedule, selection rules and output format.
@@ -34,6 +34,23 @@ Korean has no dev evaluation, is not part of checkpoint selection and gets no te
 (`bolmo-1b_multi-ainu-tsez-jejueo+korean_...`) compares directly with the three-language run. Question: does a
 related language (Korean for Jejueo) help?
 
+## 3-shot prompt (`--shots 3`, 3 Dec)
+
+`--shots 3` is the multilingual version of the monolingual `lora_bolmo.py --run 3shot`: it takes that run's settings
+from `configs/lora.json`, so the only difference from the monolingual 3-shot runs is the shared adapter.
+
+- Every row's prompt (training, dev, test) gets the 3 most similar train rows **of its own language**, retrieved by
+  word overlap exactly as `icl/run_icl.py` (same pool, order: most similar last). A row never sees itself.
+- Train rows whose text also occurs in that language's dev or test split are left out (Ainu 34, Tsez 11, Jejueo 18).
+- `max_seq_bytes` 4096 (3-shot prompts are longer).
+- Test predictions use the same 3-shot prompt; files end in `_3shot_test.csv` and have an `icl_example_ids` column.
+- Run id: `bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_s42`.
+- `score_multilingual.py` compares 3-shot files with the monolingual 3-shot LoRA of each language
+  (`LoRA r16 lr2e-4, trained with 3 retrieved examples + 3 retrieved examples`), zero-shot files with `LoRA r16 lr2e-4`.
+
+`--shots 0` (the default) is the zero-shot run above, unchanged: same settings, run id, prompts and file names.
+Training is slower with `--shots 3` (prompts 3-4 times longer); an A100 is recommended.
+
 ## Run
 
 Colab notebook `multilingual/lora_multilingual.ipynb` (L4 or A100), or from the repository root:
@@ -41,7 +58,7 @@ Colab notebook `multilingual/lora_multilingual.ipynb` (L4 or A100), or from the 
 ```bash
 python multilingual/test_multilingual.py                       # CPU-only checks, no download
 python multilingual/lora_multilingual.py train --smoke         # pipeline check, not a result
-python multilingual/lora_multilingual.py train                 # resumable
+python multilingual/lora_multilingual.py train                 # resumable; add --shots 3 to every command for 3-shot
 python multilingual/lora_multilingual.py select
 python multilingual/lora_multilingual.py predict               # test, both rules, all languages
 python multilingual/lora_multilingual.py export                # -> results/multilingual/<run_id>/
