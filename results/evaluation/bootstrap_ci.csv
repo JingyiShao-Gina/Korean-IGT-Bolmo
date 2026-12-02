@@ -36,3 +36,7 @@ ainu,LoRA vs zero-shot (all-in-one),750,0.3181,0.0085,0.3095,0.2901,0.3299,True,
 ainu,ICL-21 word vs line (all-in-one),750,0.1537,0.2440,-0.0903,-0.1153,-0.0658,True,0.39522665866106277,0.5451265949629233,-0.1499,-0.1717,-0.1280,True
 ainu,LoRA vs ICL-21 word (all-in-one),750,0.3181,0.1537,0.1644,0.1433,0.1850,True,0.5607577080674414,0.39522665866106277,0.1655,0.1462,0.1848,True
 ainu,"LoRA word vs line (all-in-one, loss-selected)",750,0.0557,0.3181,-0.2624,-0.2827,-0.2424,True,0.20236612702366127,0.5607577080674414,-0.3584,-0.3757,-0.3410,True
+jejueo,"LoRA 6 epochs vs 3 epochs (all-in-one, loss-selected)",712,0.0670,0.0485,0.0185,0.0117,0.0254,True,0.18474984930681132,0.1278909480778067,0.0569,0.0472,0.0666,True
+jejueo,"LoRA trained with 3 retrieved examples vs LoRA (all-in-one, loss-selected)",712,0.0883,0.0485,0.0398,0.0312,0.0490,True,0.178188095774225,0.1278909480778067,0.0503,0.0384,0.0625,True
+jejueo,"LoRA trained with 3 retrieved examples vs LoRA 6 epochs (all-in-one, loss-selected)",712,0.0883,0.0670,0.0213,0.0123,0.0307,True,0.178188095774225,0.18474984930681132,-0.0066,-0.0191,0.0060,False
+jejueo,LoRA trained with 3 retrieved examples vs ICL-21 (all-in-one),712,0.0883,0.0569,0.0315,0.0230,0.0398,True,0.178188095774225,0.1651044801788632,0.0131,0.0000,0.0264,True

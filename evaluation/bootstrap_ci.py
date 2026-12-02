@@ -34,6 +34,9 @@ ZS, FS, ICL = "results/zero_shot/{l}/bolmo-1b_{s}_test.csv", "results/few_shot/{
     "results/icl/{l}/bolmo-1b_{s}_icl21_test.csv"
 LORA = "results/lora/{l}/bolmo-1b_{l}_{s}_r16_lr2e-4_s42/predictions/bolmo-1b_{l}_{s}_r16_lr2e-4_s42_{sel}_test.csv"
 ICL_WORD = "results/icl/{l}/bolmo-1b_{s}_icl21_word_test.csv"  # --format word (LoRA: LORA with s="<strategy>_word")
+_J = "results/lora/jejueo/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_{r}/predictions/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_{r}_{f}.csv"
+LORA_EP6 = _J.format(r="ep6_s42", f="loss-selected_step264_test")
+LORA_3SHOT = _J.format(r="train3shotret_s42", f="loss-selected_step129_3shot_test")  # tested with 3 retrieved examples
 
 # (language, label, system A file, strategy A, system B file, strategy B)
 COMPARISONS = [
@@ -125,6 +128,15 @@ COMPARISONS = [
     ("ainu", "LoRA word vs line (all-in-one, loss-selected)",
      LORA.format(l="ainu", s="all_in_one_word", sel="loss-selected_step148"), "all_in_one",
      LORA.format(l="ainu", s="all_in_one", sel="loss-selected_step1261"), "all_in_one"),
+    # Jejueo LoRA: 6 epochs, and trained + tested with 3 retrieved examples (2 Dec)
+    ("jejueo", "LoRA 6 epochs vs 3 epochs (all-in-one, loss-selected)",
+     LORA_EP6, "all_in_one", LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
+    ("jejueo", "LoRA trained with 3 retrieved examples vs LoRA (all-in-one, loss-selected)",
+     LORA_3SHOT, "all_in_one", LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
+    ("jejueo", "LoRA trained with 3 retrieved examples vs LoRA 6 epochs (all-in-one, loss-selected)",
+     LORA_3SHOT, "all_in_one", LORA_EP6, "all_in_one"),
+    ("jejueo", "LoRA trained with 3 retrieved examples vs ICL-21 (all-in-one)",
+     LORA_3SHOT, "all_in_one", ICL.format(l="jejueo", s="all_in_one"), "all_in_one"),
 ]
 
 
