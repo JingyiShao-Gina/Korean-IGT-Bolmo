@@ -37,6 +37,22 @@ python evaluation/rescore_loop_stop.py --lang jejueo
 - Dev scores rise fast until epoch 2 and then flatten: steps 555 and 667 differ by at most 0.3 points on morpheme accuracy, bag F1 and gloss chrF++ (all-in-one: 7.6% / 42.2% / 32.6 vs 7.8% / 42.1% / 32.2). Dev loss still falls a little (0.455 → 0.446).
 - Every rule (lowest loss, highest chrF++, highest accuracy, highest bag F1, lowest MER) picks step 555 or 667, which are also within noise on test. Without the loop stop, lowest MER picks step 333 for step-by-step, because loops inflate MER at some checkpoints.
 
+## Jejueo LoRA: 6 epochs, and training with 3 retrieved examples (test, 2 Dec 2026)
+
+All-in-one, line format, r16, lr 2e-4, loss-selected, loop-stopped, 712 test sentences. The 3-shot run is trained **and** tested with 3 retrieved examples (word overlap, as ICL); train rows whose text is in dev/test are left out (18 rows).
+
+| Run | Morpheme acc. | Word acc. | Gloss chrF++ | Translit. chrF++ |
+|---|---|---|---|---|
+| ICL-21 (no training) | 5.7% | 4.7% | 13.8 | 17.1 |
+| LoRA, 0-shot training, 3 epochs | 4.9% | 1.0% | 12.1 | 19.7 |
+| LoRA, 0-shot training, 6 epochs | 6.7% | 2.8% | 16.8 | 25.9 |
+| **LoRA, 3-shot training, 3 epochs** | **8.8%** | **5.9%** | 16.5 | 25.1 |
+
+- **Examples in training help.** With the same 3 epochs, 3-shot training beats 0-shot training by +4.0 points of morpheme accuracy (95% CI [3.1, 4.9]). It is the best Jejueo result so far, also above LoRA 6 epochs (+2.1 [1.2, 3.1]) and ICL-21 (+3.2 [2.3, 4.0]).
+- **More epochs help too.** 6 epochs beats 3 epochs (+1.9 [1.2, 2.5]); dev gloss chrF++ rises every epoch (3.6, 5.7, 7.2, 9.4, 13.1, 13.5) but barely from epoch 5 to 6.
+- **The prompt must match training.** The 3-shot adapter tested without examples drops to 0.9%; the 0-shot adapter tested with examples drops to 2.8% (6 epochs) and 3.5% (3 epochs).
+- One seed each; the intervals cover sentence sampling only (`results/evaluation/bootstrap_ci.csv`).
+
 ## LoRA on all three languages, line and word-by-word (test, 30 Nov 2026)
 
 All-in-one, loop-stopped, loss-selected checkpoint. Morpheme accuracy (word accuracy, morpheme bag F1):

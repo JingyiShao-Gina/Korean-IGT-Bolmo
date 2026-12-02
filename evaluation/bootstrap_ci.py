@@ -37,6 +37,8 @@ ICL_WORD = "results/icl/{l}/bolmo-1b_{s}_icl21_word_test.csv"  # --format word (
 # --run 3shot: trained, validated and tested with 3 retrieved examples (run id gets "_train3shotret")
 LORA3 = ("results/lora/{l}/bolmo-1b_{l}_{s}_r16_lr2e-4_train3shotret_s42/predictions/"
          "bolmo-1b_{l}_{s}_r16_lr2e-4_train3shotret_s42_{sel}_3shot_test.csv")
+LORA_EP6 = ("results/lora/jejueo/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_ep6_s42/predictions/"
+            "bolmo-1b_jejueo_all_in_one_r16_lr2e-4_ep6_s42_loss-selected_step264_test.csv")  # 6 epochs
 
 # (language, label, system A file, strategy A, system B file, strategy B)
 COMPARISONS = [
@@ -138,6 +140,24 @@ COMPARISONS = [
     ("ainu", "LoRA 3-shot trained vs ICL-21 (all-in-one)",
      LORA3.format(l="ainu", s="all_in_one", sel="loss-selected_step1255"), "all_in_one",
      ICL.format(l="ainu", s="all_in_one"), "all_in_one"),
+    ("tsez", "LoRA 3-shot trained vs LoRA (all-in-one, loss-selected)",
+     LORA3.format(l="tsez", s="all_in_one", sel="loss-selected_step665"), "all_in_one",
+     LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one"),
+    ("tsez", "LoRA 3-shot trained vs ICL-21 (all-in-one)",
+     LORA3.format(l="tsez", s="all_in_one", sel="loss-selected_step665"), "all_in_one",
+     ICL.format(l="tsez", s="all_in_one"), "all_in_one"),
+    ("tsez", "LoRA word vs LoRA 3-shot trained (all-in-one, loss-selected)",
+     LORA.format(l="tsez", s="all_in_one_word", sel="loss-selected_step665"), "all_in_one",
+     LORA3.format(l="tsez", s="all_in_one", sel="loss-selected_step665"), "all_in_one"),
+    # Jejueo LoRA: 6 epochs, and trained + tested with 3 retrieved examples (2 Dec)
+    ("jejueo", "LoRA 6 epochs vs 3 epochs (all-in-one, loss-selected)",
+     LORA_EP6, "all_in_one", LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
+    ("jejueo", "LoRA 3-shot trained vs LoRA (all-in-one, loss-selected)",
+     LORA3.format(l="jejueo", s="all_in_one", sel="loss-selected_step129"), "all_in_one", LORA.format(l="jejueo", s="all_in_one", sel="loss-selected_step132"), "all_in_one"),
+    ("jejueo", "LoRA 3-shot trained vs LoRA 6 epochs (all-in-one, loss-selected)",
+     LORA3.format(l="jejueo", s="all_in_one", sel="loss-selected_step129"), "all_in_one", LORA_EP6, "all_in_one"),
+    ("jejueo", "LoRA 3-shot trained vs ICL-21 (all-in-one)",
+     LORA3.format(l="jejueo", s="all_in_one", sel="loss-selected_step129"), "all_in_one", ICL.format(l="jejueo", s="all_in_one"), "all_in_one"),
 ]
 
 

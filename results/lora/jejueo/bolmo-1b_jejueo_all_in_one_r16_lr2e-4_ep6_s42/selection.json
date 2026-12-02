@@ -1,0 +1,17 @@
+{
+  "loss": {
+    "step": "264",
+    "epoch": "6.0",
+    "val_loss": "0.890423",
+    "val_gloss_chrfpp": "13.4657",
+    "val_transliteration_chrfpp": "20.7183"
+  },
+  "chrf": {
+    "step": "264",
+    "epoch": "6.0",
+    "val_loss": "0.890423",
+    "val_gloss_chrfpp": "13.4657",
+    "val_transliteration_chrfpp": "20.7183"
+  },
+  "same_checkpoint": true
+}
