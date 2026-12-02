@@ -1,4 +1,4 @@
-"""Multilingual LoRA: ONE adapter trained on several languages at once (zero-shot prompt, all-in-one).
+"""Multilingual LoRA: ONE adapter trained on several languages at once (all-in-one; zero-shot or 3-shot prompt).
 
 Experiment (2 Dec): does a shared adapter help, especially the small Jejueo set (704 train rows), compared
 with the monolingual LoRA runs (one adapter per language, `lora/lora_bolmo.py --run baseline`)?
@@ -22,7 +22,12 @@ Usage (Colab, from the repository root; see multilingual/README.md and multiling
     python multilingual/lora_multilingual.py export                   # -> results/multilingual/<run_id>/
 Options: --langs ainu tsez jejueo (default), --upsample jejueo=5 (default: none), --eval-every 1.0 (epochs),
          --train-only korean (extra languages used for training only: no dev evaluation, not in checkpoint
-         selection, no test predictions; so the run compares directly with the --langs-only run).
+         selection, no test predictions; so the run compares directly with the --langs-only run),
+         --shots 0 (default) or 3.
+--shots 3 = the monolingual `--run 3shot` (configs/lora.json) for every language: each row's prompt gets the 3
+most similar train rows OF ITS OWN LANGUAGE (word overlap, exactly as icl/run_icl.py; a row never sees itself)
+for training, dev and test; train rows whose text is in that language's dev/test are left out; max_seq_bytes
+4096. Run id gets "_train3shotret". --shots 0 is the zero-shot run above, unchanged.
 """
 from __future__ import annotations
 
@@ -45,6 +50,7 @@ STRATEGY = "all_in_one"
 FMT = "line"
 DEFAULT_LANGS = ("ainu", "tsez", "jejueo")
 DEFAULT_EVAL_EVERY = 1.0  # epochs; the monolingual runs use 0.5, but dev generation for 3 languages is slow
+SHOT_RUNS = {0: "baseline", 3: "3shot"}  # --shots -> the monolingual run in configs/lora.json whose settings are used
 
 
 # ============================================================================ settings (no torch)
@@ -67,9 +73,12 @@ def parse_upsample(spec: str | None, langs: list[str]) -> dict[str, int]:
 
 
 def run_settings(cfg: dict, langs: list[str], upsample: dict[str, int], seed: int | None,
-                 eval_every: float, train_only: list[str] | None = None) -> dict:
-    """The monolingual baseline settings (lb.run_settings, run 'baseline') plus a multilingual run id.
-    langs: evaluated languages; train_only: extra training languages (not evaluated, not predicted)."""
+                 eval_every: float, train_only: list[str] | None = None, shots: int = 0) -> dict:
+    """The monolingual settings (lb.run_settings, run 'baseline' for shots 0, '3shot' for shots 3) plus a
+    multilingual run id. langs: evaluated languages; train_only: extra training languages (not evaluated,
+    not predicted)."""
+    if shots not in SHOT_RUNS:
+        raise SystemExit(f"--shots must be one of {sorted(SHOT_RUNS)}, got {shots!r}")
     train_only = list(train_only or [])
     if len(set(langs)) != len(langs) or len(langs) < 2:
         raise SystemExit(f"--langs needs at least two different languages, got {langs}")
@@ -78,16 +87,17 @@ def run_settings(cfg: dict, langs: list[str], upsample: dict[str, int], seed: in
     all_langs = list(langs) + train_only
     for lang in all_langs:
         lb.lang_info(lang)
-    s = lb.run_settings(cfg, "baseline", STRATEGY, langs[0], seed, FMT)
+    s = lb.run_settings(cfg, SHOT_RUNS[shots], STRATEGY, langs[0], seed, FMT)
     tr = s["training"]
     tr["eval_every_epochs"] = eval_every
     up_tag = "".join(f"_up{lang}{upsample[lang]}" for lang in all_langs if upsample[lang] != 1)
     ev_tag = "" if eval_every == cfg["training"]["eval_every_epochs"] else f"_eval{eval_every:g}"
     tag = "-".join(langs) + "".join(f"+{l}" for l in train_only)  # e.g. ainu-tsez-jejueo+korean
+    shot_tag = f"_train{shots}shotret" if shots else ""  # as the monolingual 3-shot run id
     run_id = (f"bolmo-{cfg['model']['size'].lower()}_multi-{tag}_{STRATEGY}_r{s['adapter']['r']}"
-              f"_lr{lb.fmt_lr(tr['learning_rate'])}{up_tag}{ev_tag}_s{tr['seed']}")
+              f"_lr{lb.fmt_lr(tr['learning_rate'])}{up_tag}{ev_tag}{shot_tag}_s{tr['seed']}")
     return {**s, "lang": "multilingual", "langs": list(langs), "train_only": train_only, "train_langs": all_langs,
-            "multi_tag": tag, "upsample": upsample, "run_id": run_id}
+            "multi_tag": tag, "upsample": upsample, "shots": shots, "run_id": run_id}
 
 
 def run_path(args, cfg: dict, s: dict) -> Path:
@@ -101,20 +111,36 @@ def lang_run_id(s: dict, lang: str) -> str:
                                                                               f"_multi_s{s['training']['seed']}")
 
 
-def language_data(lang: str, max_bytes: int, smoke: bool, train_only: bool = False) -> dict:
-    """Train / dev rows and examples of one language with its own zero-shot all-in-one prompt.
+def language_prompt(lang: str, shots: int = 0):
+    """row -> prompt of one language: its zero-shot all-in-one prompt (shots 0), or the same prompt with
+    `shots` examples retrieved per row from that language's ICL pool (lb.RetrievedPrompt, as --run 3shot)."""
+    if not shots:
+        return lb._zero_shot_prompt(lang, STRATEGY, FMT)
+    return lb.train_prompt(lang, STRATEGY, FMT, shots, "retrieved")[0]
+
+
+def language_data(lang: str, max_bytes: int, smoke: bool, train_only: bool = False, shots: int = 0,
+                  drop_dev_test_text: bool = False) -> dict:
+    """Train / dev rows and examples of one language with its own all-in-one prompt (language_prompt).
     Each example's 'kind' is set to the language, so Bolmo.validation_loss reports a loss per language.
-    train_only: no dev rows (the language is not evaluated)."""
-    make_prompt = lb._zero_shot_prompt(lang, STRATEGY, FMT)
+    train_only: no dev rows (the language is not evaluated). drop_dev_test_text: leave out train rows whose
+    text also occurs in that language's dev or test split (as the monolingual 3-shot runs)."""
+    make_prompt = language_prompt(lang, shots)
     aj = lb.join_affixes(lang)
     train_rows = lb._rows(lang, "train", 32 if smoke else None)
+    left_out = []
+    if drop_dev_test_text:
+        kept = lb.without_dev_test_texts(train_rows, lang)
+        kept_ids = {r["id"] for r in kept}
+        left_out = [r["id"] for r in train_rows if r["id"] not in kept_ids]
+        train_rows = kept
     dev_rows = [] if train_only else lb._rows(lang, "dev", 4 if smoke else None)
     train_ex, train_rep = lb.prepare_examples(train_rows, STRATEGY, make_prompt, max_bytes, FMT, aj)
     dev_ex, dev_rep = lb.prepare_examples(dev_rows, STRATEGY, make_prompt, max_bytes, FMT, aj)
     for ex in train_ex + dev_ex:
         ex["kind"] = lang
     return {"prompt": make_prompt, "train_ex": train_ex, "dev_ex": dev_ex, "dev_rows": dev_rows,
-            "train_rep": train_rep, "dev_rep": dev_rep}
+            "train_rep": train_rep, "dev_rep": dev_rep, "train_rows_left_out_dev_test_text": left_out}
 
 
 def combine_training(data: dict[str, dict], upsample: dict[str, int]) -> list[dict]:
@@ -194,9 +220,15 @@ def cmd_train(args, cfg) -> Path:
     random.seed(seed)
     torch.manual_seed(seed)
 
-    data = {lang: language_data(lang, tr["max_seq_bytes"], args.smoke, lang in s["train_only"])
+    shots, drop = s["shots"], bool(tr.get("drop_train_rows_with_dev_test_text", False))
+    data = {lang: language_data(lang, tr["max_seq_bytes"], args.smoke, lang in s["train_only"], shots, drop)
             for lang in s["train_langs"]}
+    if shots:
+        print(f"Prompt: {shots}-shot, examples retrieved per row by word overlap from the row's own language "
+              f"(pool rows: { {l: len(d['prompt'].retriever.pool) for l, d in data.items()} }; a row never sees itself)")
     for lang, d in data.items():
+        if drop:
+            print(f"{lang}: left out {len(d['train_rows_left_out_dev_test_text'])} train rows whose text also occurs in dev or test")
         lb._print_report(f"{lang} train (x{s['upsample'][lang]})", d["train_rep"])
         if lang not in s["train_only"]:
             lb._print_report(f"{lang} dev", d["dev_rep"])
@@ -226,7 +258,12 @@ def cmd_train(args, cfg) -> Path:
         zs = lb.load_zs_config()
         meta = {
             **s, "run_id": run.path.name, "smoke": args.smoke, "model": cfg["model"],
-            "experiment": "multilingual LoRA (one adapter, all languages), zero-shot prompt, all-in-one",
+            "experiment": (f"multilingual LoRA (one adapter, all languages), "
+                           f"{f'{shots}-shot prompt (examples retrieved per row, own language)' if shots else 'zero-shot prompt'}"
+                           ", all-in-one"),
+            "train_shots": shots, "train_example_selection": "retrieved" if shots else None,
+            "retrieval_pool_size": {l: len(d["prompt"].retriever.pool) for l, d in data.items()} if shots else None,
+            "train_rows_left_out_dev_test_text": {l: d["train_rows_left_out_dev_test_text"] for l, d in data.items()},
             "selection_note": "val_loss / val_gloss_chrfpp in metrics.csv are macro averages over the languages",
             "dataset_manifests": {l: json.loads(lb.lang_info(l)["manifest_path"].read_text(encoding="utf-8"))
                                   for l in s["train_langs"]},
@@ -350,13 +387,15 @@ def cmd_predict(args, cfg) -> list[Path]:
     sel = json.loads(sel_path.read_text()) if sel_path.exists() else cmd_select(args, cfg)
     rules = ["loss", "chrf"] if args.rule == "both" else [args.rule]
     targets = [(f"{rule}-selected", int(sel[rule]["step"])) for rule in rules]
+    shots = s["shots"]  # tested with the prompt it was trained with
+    prompts = {lang: language_prompt(lang, shots) for lang in s["langs"]}
     written, cache = [], {}
     for label, step in targets:
         model = None
         for lang in s["langs"]:
             out_dir = run.pred / lang
             out_dir.mkdir(parents=True, exist_ok=True)
-            out_csv = out_dir / lb.prediction_name(lang_run_id(s, lang), label, step, 0, args.split)
+            out_csv = out_dir / lb.prediction_name(lang_run_id(s, lang), label, step, shots, args.split)
             if (step, lang) in cache:  # both rules picked the same checkpoint
                 shutil.copy(cache[(step, lang)], out_csv)
                 shutil.copy(cache[(step, lang)].with_suffix(".meta.json"), out_csv.with_suffix(".meta.json"))
@@ -366,10 +405,14 @@ def cmd_predict(args, cfg) -> list[Path]:
                 model = lb._load_for_checkpoint(cfg, run, step)
             rows = lb._rows(lang, args.split, 4 if args.smoke else args.limit)
             t0 = time.time()
-            recs = model.predict_rows(rows, STRATEGY, lb._zero_shot_prompt(lang, STRATEGY, FMT), cfg["generation"], FMT)
+            recs = model.predict_rows(rows, STRATEGY, prompts[lang], cfg["generation"], FMT)
+            if shots:  # which examples each row saw (most similar last), as in the ICL output files
+                for rec, r in zip(recs, rows):
+                    rec["icl_example_ids"] = " ".join(str(e["id"]) for e in prompts[lang].examples(r))
             meta = {"run_id": run.path.name, "language": lang, "strategy": STRATEGY, "answer_format": FMT,
                     "selection": label, "step": step, "split": args.split, "limit": args.limit, "model": cfg["model"],
-                    "shots": 0, "multilingual_langs": s["langs"], "train_only_langs": s["train_only"],
+                    "shots": shots, "train_shots": shots, "example_selection": "retrieved" if shots else None,
+                    "multilingual_langs": s["langs"], "train_only_langs": s["train_only"],
                     "upsample": s["upsample"],
                     "adapter": s["adapter"], "training": s["training"], "generation": cfg["generation"],
                     "prompt_version": lb.load_zs_config()["prompt_version"], **lb.chrf_scores(recs, cfg["chrf"]),
@@ -404,7 +447,7 @@ def cmd_export(args, cfg) -> Path:
 
 def settings_from_args(args, cfg) -> dict:
     return run_settings(cfg, args.langs, parse_upsample(args.upsample, args.langs + args.train_only), args.seed,
-                        args.eval_every, args.train_only)
+                        args.eval_every, args.train_only, args.shots)
 
 
 def main(argv: list[str] | None = None):
@@ -415,6 +458,9 @@ def main(argv: list[str] | None = None):
                     help="extra training languages, not evaluated or predicted (e.g. korean)")
     ap.add_argument("--upsample", default=None, help="e.g. jejueo=5 (repeat a language's train rows k times per epoch)")
     ap.add_argument("--eval-every", type=float, default=DEFAULT_EVAL_EVERY, help="dev evaluation every N epochs")
+    ap.add_argument("--shots", type=int, default=0, choices=sorted(SHOT_RUNS),
+                    help="examples in the prompt for training, dev and test: 0 (default, zero-shot) or 3 (retrieved "
+                         "per row from the row's own language, as lora_bolmo.py --run 3shot)")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out-root", default=None, help="default: Google Drive on Colab, else outputs/lora/")
     ap.add_argument("--smoke", action="store_true", help="tiny pipeline check (2 steps, 4 dev rows); not a result")

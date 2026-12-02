@@ -1,9 +1,10 @@
 """Score a multilingual LoRA run and compare it with the monolingual LoRA runs (no GPU).
 
 Uses the unified scoring of evaluation/rescore_loop_stop.py (both rules: `original` and `loop_stop`) and the
-paired bootstrap of evaluation/bootstrap_ci.py, both unchanged. The monolingual reference is the baseline LoRA
-run of each language (`LoRA r16 lr2e-4`, all-in-one, same selection rule) in
-results/evaluation/unified_test_scores.csv.
+paired bootstrap of evaluation/bootstrap_ci.py, both unchanged. The monolingual reference is the LoRA run of each
+language with the same prompt, all-in-one and the same selection rule, in results/evaluation/unified_test_scores.csv:
+zero-shot files (--shots 0) -> `LoRA r16 lr2e-4`; 3-shot files (--shots 3) -> the monolingual --run 3shot
+(`LoRA r16 lr2e-4, trained with 3 retrieved examples + 3 retrieved examples`).
 
 Usage (from the repository root; needs pandas and sacrebleu):
     python multilingual/score_multilingual.py results/multilingual/<run_id>
@@ -26,16 +27,19 @@ import bootstrap_ci as bc  # noqa: E402
 
 pd = rs.pd
 STRATEGY = "all_in_one"
-PRED = re.compile(r"_(?P<sel>loss|chrf)-selected_step(?P<step>\d+)_test\.csv$")
+PRED = re.compile(r"_(?P<sel>loss|chrf)-selected_step(?P<step>\d+)(?:_(?P<shots>\d+)shot)?_test\.csv$")
+MONO_METHOD = {0: "LoRA r16 lr2e-4", 3: "LoRA r16 lr2e-4, trained with 3 retrieved examples + 3 retrieved examples"}
 KEYS = ["gloss_morpheme_accuracy", "gloss_word_accuracy", "gloss_chrfpp", "gloss_morpheme_bag_f1", "gloss_mer",
         "gloss_wer", "transliteration_chrfpp", "transliteration_word_accuracy", "parse_failure_rate"]
 
 
-def monolingual_reference(unified: pd.DataFrame, lang: str, sel: str) -> pd.Series:
-    m = unified[(unified.language == lang) & (unified.method == "LoRA r16 lr2e-4") & (unified.strategy == STRATEGY)
+def monolingual_reference(unified: pd.DataFrame, lang: str, sel: str, shots: int = 0) -> pd.Series:
+    method = MONO_METHOD[shots]
+    m = unified[(unified.language == lang) & (unified.method == method) & (unified.strategy == STRATEGY)
                 & (unified.selection == sel) & (unified.rule == "loop_stop")]
     if len(m) != 1:
-        raise SystemExit(f"expected one monolingual {lang} {sel} row in unified_test_scores.csv, found {len(m)}")
+        raise SystemExit(f"expected one monolingual {lang} {sel} row of {method!r} in unified_test_scores.csv, "
+                         f"found {len(m)}")
     return m.iloc[0]
 
 
@@ -65,7 +69,7 @@ def main(argv=None):
             rows.append({"language": lang, "selection": m["sel"], "checkpoint": int(m["step"]), **r,
                          "file": f.relative_to(ROOT).as_posix()})
         ours = rows[-1]  # loop_stop
-        ref = monolingual_reference(unified, lang, m["sel"])
+        ref = monolingual_reference(unified, lang, m["sel"], int(m["shots"] or 0))
         bs = bootstrap(lang, f.relative_to(ROOT).as_posix(), ref.file)
         comp.append({"language": lang, "selection": m["sel"],
                      **{f"multi_{k}": ours[k] for k in KEYS}, **{f"mono_{k}": ref[k] for k in KEYS},

@@ -114,6 +114,82 @@ def test_train_only_language():
         raise AssertionError(f"accepted --train-only {bad}")
 
 
+def test_default_is_the_zero_shot_run():
+    """--shots defaults to 0: same settings, run id, prompts and prediction names as before --shots existed."""
+    args = ml.main.__globals__["argparse"].Namespace(langs=LANGS, upsample=None, train_only=[], seed=None,
+                                                    eval_every=1.0, shots=0)
+    s = ml.settings_from_args(args, cfg)
+    assert s == ml.run_settings(cfg, LANGS, ml.parse_upsample(None, LANGS), None, 1.0)
+    assert s["shots"] == 0 and s["run_id"] == "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_s42"
+    assert s["training"]["max_seq_bytes"] == 2048 and not s["training"]["drop_train_rows_with_dev_test_text"]
+    for l in LANGS:
+        d = ml.language_data(l, 2048, smoke=False)
+        assert d["train_rows_left_out_dev_test_text"] == [] and len(d["train_ex"]) == len(fake_rows(l, "train", None))
+    assert lb.prediction_name(ml.lang_run_id(s, "tsez"), "loss-selected", 1, 0, "test").endswith("_step1_test.csv")
+
+
+def fake_pool(lang):
+    return [{**r, "id": f"{lang}-pool-{i}", "text": f"{lang} pool text {i} shared"}
+            for i, r in enumerate(fake_rows(lang, "train", None) * 2)]
+
+
+def test_3shot_settings_and_run_id():
+    s = ml.run_settings(cfg, LANGS, ml.parse_upsample(None, LANGS), None, 1.0, shots=3)
+    mono = lb.run_settings(cfg, "3shot", "all_in_one", "ainu")
+    assert s["shots"] == 3 and s["adapter"] == mono["adapter"]
+    assert {k: v for k, v in s["training"].items() if k != "eval_every_epochs"} == \
+           {k: v for k, v in mono["training"].items() if k != "eval_every_epochs"}
+    assert s["training"]["train_shots"] == 3 and s["training"]["train_example_selection"] == "retrieved"
+    assert s["training"]["max_seq_bytes"] == 4096 and s["training"]["drop_train_rows_with_dev_test_text"]
+    assert s["run_id"] == "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_s42"
+    assert ml.lang_run_id(s, "jejueo") == "bolmo-1b_jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_multi_s42"
+    for bad in (1, 2, 5):
+        try:
+            ml.run_settings(cfg, LANGS, ml.parse_upsample(None, LANGS), None, 1.0, shots=bad)
+        except SystemExit:
+            continue
+        raise AssertionError(f"accepted --shots {bad}")
+
+
+def test_3shot_prompts_are_the_monolingual_3shot_prompts_of_each_language():
+    real_pool = lb.example_pool
+    lb.example_pool = fake_pool
+    try:
+        for l in LANGS:
+            d = ml.language_data(l, 4096, smoke=False, shots=3, drop_dev_test_text=True)
+            mono = lb.train_prompt(l, "all_in_one", "line", 3, "retrieved")[0]
+            name = lb.lang_info(l)["language_name"]
+            rows = {r["id"]: r for r in fake_rows(l, "train", None) + fake_rows(l, "dev", None)}
+            assert isinstance(d["prompt"], lb.RetrievedPrompt)
+            for ex in d["train_ex"] + d["dev_ex"]:
+                r = rows[ex["row_id"]]
+                assert ex["kind"] == l and ex["prompt"] == mono(r) and f"Language: {name}" in ex["prompt"]
+                assert ex["prompt"] != lb._zero_shot_prompt(l, "all_in_one")(r)
+                ids = [e["id"] for e in d["prompt"].examples(r)]
+                assert len(ids) == 3 and all(i.startswith(f"{l}-pool-") for i in ids)  # own language only
+            # fake dev/test texts are "<lang> text 0..2", so train rows 0-2 share an eval text and are left out
+            n_train = len(fake_rows(l, "train", None))
+            assert d["train_rows_left_out_dev_test_text"] == [f"{l}-train-{i}" for i in range(min(3, n_train))]
+            assert len(d["train_ex"]) == n_train - min(3, n_train)
+    finally:
+        lb.example_pool = real_pool
+
+
+def test_3shot_prediction_names_match_the_scorer_and_the_monolingual_names():
+    import re
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import score_multilingual as sm
+    s = ml.run_settings(cfg, LANGS, ml.parse_upsample(None, LANGS), None, 1.0, shots=3)
+    name = lb.prediction_name(ml.lang_run_id(s, "tsez"), "chrf-selected", 665, 3, "test")
+    assert name.endswith("_chrf-selected_step665_3shot_test.csv")
+    m = sm.PRED.search(name)
+    assert m and m["sel"] == "chrf" and m["step"] == "665" and int(m["shots"]) == 3
+    m0 = sm.PRED.search(lb.prediction_name(ml.lang_run_id(s, "tsez"), "loss-selected", 7, 0, "test"))
+    assert m0 and m0["shots"] is None
+    assert sm.MONO_METHOD[3] == "LoRA r16 lr2e-4, trained with 3 retrieved examples + 3 retrieved examples"
+    assert re.search(r"_train3shotret_multi_s42_", name)
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
