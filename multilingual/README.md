@@ -203,7 +203,22 @@ Reading: the adapter does not reproduce its own training data (Tsez almost not a
 not only a generalisation problem; the model is under-trained on this data. Whether the cause is the number of
 epochs, the LoRA scope (q/v only) or something else is not separated by this diagnostic; see
 `capacity/README.md` (small-data capacity test). Jejueo also has a train/test gap and a high transliteration
-loss even on training rows. Session 2 (`dev,oracle`) is pending.
+loss even on training rows.
+
+Session 2 (`dev,oracle`, T4, 3 Dec): dev predictions generated again in float32 (Tsez dev 18.4; the oracle's
+reference), then the gold transliteration forced before `Gloss:` (`oracle_vs_normal.csv`, paired bootstrap, same
+dev rows):
+
+| Dev morpheme accuracy | Normal | Gold transliteration forced (oracle) | Difference [95% CI] |
+|---|---|---|---|
+| Ainu (218 rows) | 44.9 | 45.3 | +0.4 [−1.2, +2.1] |
+| Tsez (445) | 18.4 | 18.3 | −0.1 [−0.9, +0.7] |
+| Jejueo (211) | 7.4 | 9.7 | +2.3 [+1.0, +3.6] |
+
+Reading: errors in the generated transliteration cost almost nothing in Ainu and Tsez and about 2 points in
+Jejueo (its transliteration chrF++ is only 24). Even with the correct transliteration in front of it, the model
+glosses about as badly, so the bottleneck is the gloss mapping itself, not error propagation from the
+transliteration. This does not test the effect of native-script INPUT (the input is still the original script).
 
 Tests: `python multilingual/test_aligned.py` (CPU, 11). Expect each of B/C/D to take about 1.3–1.5× the A run.
 
