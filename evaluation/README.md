@@ -37,6 +37,35 @@ python evaluation/rescore_loop_stop.py --lang jejueo
 - Dev scores rise fast until epoch 2 and then flatten: steps 555 and 667 differ by at most 0.3 points on morpheme accuracy, bag F1 and gloss chrF++ (all-in-one: 7.6% / 42.2% / 32.6 vs 7.8% / 42.1% / 32.2). Dev loss still falls a little (0.455 → 0.446).
 - Every rule (lowest loss, highest chrF++, highest accuracy, highest bag F1, lowest MER) picks step 555 or 667, which are also within noise on test. Without the loop stop, lowest MER picks step 333 for step-by-step, because loops inflate MER at some checkpoints.
 
+## Dictionary baseline, and dictionary + model (test and dev, 3 Dec 2026)
+
+`python evaluation/lexicon_baseline.py` → `results/evaluation/lexicon_test_scores.csv`, `lexicon_bootstrap.csv` (no GPU; tests: `python evaluation/test_lexicon.py`).
+
+- **Dictionary.** From the training rows whose input text has as many words as the gloss, each input word is paired with the gloss word at the same position; the dictionary keeps the most frequent gloss per word. A test sentence is glossed word by word from its input text ("?" for unknown words). Only train data and the test input are used.
+- **Dictionary + model.** Known words take the dictionary gloss; unknown words take the model's gloss word at the same position. No parameters. Applied to every saved result file (loop-stopped, scored as in the unified table; the `model` rows equal its `loop_stop` rows).
+
+Morpheme accuracy, test (all rows; dev in brackets for the dictionary):
+
+| | Tsez | Ainu | Jejueo |
+|---|---|---|---|
+| Multilingual LoRA, 3-shot (best model) | 18.8% | 45.6% | 11.0% |
+| Dictionary | **41.6%** (dev 40.1%) | **48.8%** (dev 52.0%) | 8.4% (dev 8.2%) |
+| Dictionary + multilingual LoRA 3-shot | **54.0%** | **50.4%** | **14.3%** |
+| Test input words found in the dictionary | 87% | 87% | 33% |
+
+Paired bootstrap (morpheme accuracy, 95% CI), against multilingual LoRA 3-shot:
+
+- Dictionary: Tsez +22.8 [19.6, 26.2], Ainu +3.2 [0.2, 6.2], Jejueo −2.7 [−3.8, −1.5].
+- Dictionary + model: Tsez +35.2 [32.1, 38.3], Ainu +4.8 [1.9, 7.7], Jejueo +3.3 [2.4, 4.1]; it also beats the dictionary alone in all three languages.
+
+Notes:
+- **A dictionary beats every model result in the repository on Tsez and Ainu** (also Theo's Tsez LoRA word-by-word 6 epochs, 32.2%, and 3-shot word-by-word, 23.6%, not merged yet). Most test words occur in training (87%), and the dictionary follows the input word order, so it never shifts. The models often get known words wrong through transliteration and word-boundary errors, and one error shifts every later gloss.
+- **Dictionary + model is the best system in all three languages**, and it improves every one of the 73 result files (zero-shot, few-shot, segmentation, ICL, LoRA, multilingual; by 3 to 49 points). Best per language: Tsez 56.9% (with LoRA word-by-word), Ainu 50.5%, Jejueo 14.3%.
+- **Jejueo gains least** because its Hangul spacing does not follow the gold word boundaries (only 403 of 704 training rows have as many input words as gloss words; 33% of test words are in the dictionary).
+- **Ainu**: only 2,247 of 6,726 training rows have as many input words as gloss words (the data is not cleaned), so the dictionary uses a third of the training data.
+- Not leakage: on the test rows whose text does not occur in train (Tsez 442, Ainu 634, Jejueo 673), the numbers barely change (`subset` = unseen_text).
+- The rule was fixed before scoring here, but variants (e.g. using the dictionary only for frequent words, which was worse) were tried on test during exploration. The dictionary's dev scores match its test scores.
+
 ## Jejueo LoRA: 6 epochs, and training with 3 retrieved examples (test, 2 Dec 2026)
 
 All-in-one, line format, r16, lr 2e-4, loss-selected, loop-stopped, 712 test sentences. The 3-shot run is trained **and** tested with 3 retrieved examples (word overlap, as ICL); train rows whose text is in dev/test are left out (18 rows).
