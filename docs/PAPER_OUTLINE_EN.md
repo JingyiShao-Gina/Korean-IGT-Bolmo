@@ -185,7 +185,7 @@ Owners follow the language each person manages: Gina = Ainu (and the multilingua
 |---|---|---|---|---|---|
 | 1 | 3 | Jejueo mono 3-shot, 6 epochs | Control: are the multi gains more than extra steps? Reviewers will ask. | Soyeong | ❌ ~3 h; add a `3shot` + 6-epoch run in configs/lora.json |
 | 1 | 2 | Multi 3-shot, 6 epochs | Best system (dev still rising at epoch 3) | Gina | ❌ start by Fri (~20 h on L4) |
-| 2 | 1 | Multi 3-shot + Korean (training only) | Does a related language help Jejueo? | Soyeong | ❌ smoke-test `--shots 3 --train-only korean` first |
+| 2 | 1 | Multi 3-shot + Korean (training only) | Does a related language help Jejueo? | Theo | ❌ branch `soyeong/multilingual-3shot`; smoke-test `--shots 3 --train-only korean` first |
 | 2 | — | Merge `theo/tsez-lora-line-ep6` and `theo/tsez-lora-word-ep6` into main; rerun `rescore_loop_stop.py` and `bootstrap_ci.py` | The Tsez 6-epoch numbers in the paper | Theo | ❌ no GPU |
 | 2 | — | Transliteration analysis: length control, and on the multi 3-shot outputs | Section 6 | Gina | ❌ no GPU |
 | 3 | 4 | 3-shot + word-by-word (Tsez, optionally Jejueo) | Optional table cell | Theo (Soyeong for Jejueo) | ○ needs new code (lora_bolmo.py blocks this combination); drop if short of time |
