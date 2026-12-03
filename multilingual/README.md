@@ -165,10 +165,16 @@ loads the selected checkpoint once and writes, to `<run>/diagnostics/<rule>-sele
 - **Scoring (CPU).** `python multilingual/score_diagnostics.py <unzipped folder>` writes the unified scores of
   every file, oracle vs normal on the same dev rows (paired bootstrap), and the word diagnosis
   (`evaluation/word_diagnosis.py`, which now reads train, dev and oracle files).
+- **Precision (T4).** The dev predictions from training are reused only if the session runs in the training
+  precision (`run_meta.json` `dtype`). On a T4 (float32) for a run trained in bf16, they are generated again, so
+  the oracle and its reference come from the same precision. Every file and `region_losses.csv` record the
+  precision.
+- **Split sessions (T4).** Run `--parts loss,train` first, then `--parts dev,oracle` (notebook section 8). Files
+  accumulate on Drive, each zip holds everything so far, and `diagnostics_meta.json` lists every session.
 - **Options.** `--parts train,dev,oracle,loss` chooses the diagnostics. `--limit N` is a quick check on N dev rows
   (written to a separate `_quickcheck` folder). `predict --split train --sample N` still writes the train
   sample alone.
-- Tests: `python multilingual/test_diagnostics.py` (CPU, 7, including a fake-model check that the region losses
+- Tests: `python multilingual/test_diagnostics.py` (CPU, 8, including a fake-model check that the region losses
   add up to `example_loss`).
 
 Tests: `python multilingual/test_aligned.py` (CPU, 11). Expect each of B/C/D to take about 1.3–1.5× the A run.

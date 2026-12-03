@@ -86,6 +86,18 @@ def test_per_byte_losses_are_what_training_sums():
     assert abs(total - want) < 1e-3
 
 
+def test_dev_predictions_are_copied_only_in_the_training_precision():
+    import json
+    assert dg.can_copy_dev("torch.bfloat16", "torch.bfloat16")
+    assert not dg.can_copy_dev("torch.bfloat16", "torch.float32")  # a T4 session: generate again
+    assert not dg.can_copy_dev(None, "torch.bfloat16")             # unknown: generate again
+    with tempfile.TemporaryDirectory() as tmp:
+        rd = SimpleNamespace(path=Path(tmp))
+        assert dg.training_dtype(rd) is None
+        (Path(tmp) / "run_meta.json").write_text(json.dumps({"dtype": "torch.bfloat16"}))
+        assert dg.training_dtype(rd) == "torch.bfloat16"
+
+
 def test_word_diagnosis_reads_dev_oracle_and_train_names():
     s = ml.run_settings(lb.load_config(), ["ainu", "tsez", "jejueo"], ml.parse_upsample(None, ["ainu", "tsez", "jejueo"]),
                         None, 1.0, shots=3)

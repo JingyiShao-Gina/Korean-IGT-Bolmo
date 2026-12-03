@@ -5,8 +5,10 @@ of a finished run (run A = multilingual 3-shot first), they answer:
 
 1. **Did the model learn its training data?** `train<N>`: normal generation on a seeded sample of N rows per
    language that the run trained on, with the prompts it was trained with (`lora_multilingual.training_sample`).
-2. **Dev, normal generation** (`dev`): the dev predictions written during training at that checkpoint, copied;
-   generated only if missing. Same rows and scoring as the oracle below.
+2. **Dev, normal generation** (`dev`): the dev predictions written during training at that checkpoint, copied,
+   but only if this session runs in the same precision as training (run_meta.json `dtype`). Otherwise (e.g. a T4,
+   float32, for a run trained in bf16) they are generated again here, so that the oracle below and its normal
+   reference come from the same precision. Same rows and scoring as the oracle.
 3. **Oracle diagnostic: gold transliteration** (`dev_goldtranslit`). The SAME prompt as the run's normal
    generation, followed by the gold transliteration line and 'Gloss:' (forced); the model generates only the gloss.
    During training the model always saw the gold transliteration before 'Gloss:' (teacher forcing), so this is not
@@ -19,8 +21,10 @@ of a finished run (run A = multilingual 3-shot first), they answer:
    end-of-sequence byte; each region's loss is its summed cross-entropy divided by its own number of bytes.
    The per-byte losses are the ones lb.Bolmo.example_loss sums (checked at run time on the first example).
 
-Files go to <run>/diagnostics/<rule>-selected_step<N>/ and are zipped; score them on CPU with
-`python multilingual/score_diagnostics.py <unzipped folder>`.
+Files go to <run>/diagnostics/<rule>-selected_step<N>/ (on Drive) and are zipped; score them on CPU with
+`python multilingual/score_diagnostics.py <unzipped folder>`. The parts can run in separate sessions
+(`--parts loss,train`, later `--parts dev,oracle`): files accumulate in the folder, each zip holds all of them,
+and diagnostics_meta.json lists every session with its parts and precision.
 """
 from __future__ import annotations
 
@@ -155,6 +159,17 @@ def region_losses(model, examples: list[dict], check_first: bool = True) -> dict
 # ----------------------------------------------------------------------------- the runner
 
 
+def training_dtype(run_dir) -> str | None:
+    """The precision the run was trained (and its dev predictions generated) in, from run_meta.json."""
+    f = run_dir.path / "run_meta.json"
+    return json.loads(f.read_text(encoding="utf-8")).get("dtype") if f.exists() else None
+
+
+def can_copy_dev(trained: str | None, now) -> bool:
+    """Copy the training-time dev predictions only if this session uses the same precision."""
+    return trained is not None and str(trained) == str(now)
+
+
 def write(recs: list[dict], path: Path, meta: dict) -> Path:
     rz.write_outputs(recs, path, meta)
     print(f"Wrote {path.name} ({len(recs)} rows)", flush=True)
@@ -180,7 +195,10 @@ def run(args, cfg) -> Path:
     gen = cfg["generation"]
     print(f"Diagnostics of {run_dir.path.name}, checkpoint {step} ({label}); parts {parts}; one model load")
     model = lb._load_for_checkpoint(cfg, run_dir, step)
+    trained = training_dtype(run_dir)
+    print(f"Precision: this session {model.dtype}, training {trained}")
     losses, info = [], {"run_id": run_dir.path.name, "checkpoint": step, "selection": label, "parts": parts,
+                        "dtype": str(model.dtype), "training_dtype": trained,
                         "train_sample": args.sample, "sample_seed": ml.SAMPLE_SEED, "languages": {}}
     for lang in s["langs"]:
         t0 = time.time()
@@ -189,7 +207,8 @@ def run(args, cfg) -> Path:
                              lang in s["hints"])
         name = lambda split: lb.prediction_name(ml.lang_run_id(s, lang), label, step, s["shots"], split)  # noqa: E731
         meta = {"run_id": run_dir.path.name, "language": lang, "selection": label, "step": step,
-                "answer_format": d["fmt"], "hints": lang in s["hints"], "diagnostic": True}
+                "answer_format": d["fmt"], "hints": lang in s["hints"], "diagnostic": True,
+                "dtype": str(model.dtype), "training_dtype": trained}
         sample = ml.training_sample(s, lang, args.sample, args.smoke, data=d)
         dev_rows = d["dev_rows"][:args.limit] if args.limit else d["dev_rows"]  # --limit: a quick check
         li = {"train_sample_rows": len(sample), "dev_rows": len(dev_rows)}
@@ -200,7 +219,8 @@ def run(args, cfg) -> Path:
         if "dev" in parts:
             src = run_dir.dev_pred / f"{lang}_step-{step:06d}.csv"
             dst = out / name("dev")
-            if src.exists() and not args.limit:  # written during training by the same predict_rows, same checkpoint
+            if src.exists() and not args.limit and can_copy_dev(trained, model.dtype):
+                # written during training by the same predict_rows, same checkpoint, same precision
                 shutil.copy(src, dst)
                 if src.with_suffix(".meta.json").exists():
                     shutil.copy(src.with_suffix(".meta.json"), dst.with_suffix(".meta.json"))
@@ -208,7 +228,7 @@ def run(args, cfg) -> Path:
             else:
                 recs = ml.predict_rows(model, dev_rows, d["prompt"], gen, d["fmt"])
                 write(recs, dst, {**meta, "split": "dev", **lb.chrf_scores(recs, cfg["chrf"])})
-                li["dev_predictions"] = "generated"
+                li["dev_predictions"] = f"generated ({model.dtype})"
         if "oracle" in parts:
             if d["fmt"] != ml.FMT:
                 li["oracle"] = "skipped: aligned answer format"
@@ -246,11 +266,15 @@ def run(args, cfg) -> Path:
         print(f"{lang}: {li}", flush=True)
     if losses:
         import csv
+        for row in losses:
+            row["dtype"] = str(model.dtype)
         with (out / "region_losses.csv").open("w", encoding="utf-8", newline="") as f:
             w = csv.DictWriter(f, fieldnames=list(losses[0]))
             w.writeheader()
             w.writerows(losses)
-    (out / "diagnostics_meta.json").write_text(json.dumps(info, indent=2), encoding="utf-8")
+    meta_path = out / "diagnostics_meta.json"  # one entry per session, so split runs keep their history
+    sessions = json.loads(meta_path.read_text()).get("sessions", []) if meta_path.exists() else []
+    meta_path.write_text(json.dumps({"sessions": sessions + [info]}, indent=2), encoding="utf-8")
     zip_path = shutil.make_archive(str(Path("/content" if Path("/content").exists() else out.parent)
                                        / f"{run_dir.path.name}_diagnostics"), "zip", out)
     print("Zipped", zip_path)
