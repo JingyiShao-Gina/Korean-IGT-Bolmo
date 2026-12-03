@@ -39,6 +39,12 @@ LORA3 = ("results/lora/{l}/bolmo-1b_{l}_{s}_r16_lr2e-4_train3shotret_s42/predict
          "bolmo-1b_{l}_{s}_r16_lr2e-4_train3shotret_s42_{sel}_3shot_test.csv")
 LORA_EP6 = ("results/lora/jejueo/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_ep6_s42/predictions/"
             "bolmo-1b_jejueo_all_in_one_r16_lr2e-4_ep6_s42_loss-selected_step264_test.csv")  # 6 epochs
+# Tsez (Theo, 2-3 Dec): 6 epochs (line and word), and word format trained + tested with 3 retrieved examples
+TSEZ = "results/lora/tsez/{r}/predictions/{r}_{sel}"
+TSEZ_LINE_EP6 = TSEZ.format(r="bolmo-1b_tsez_all_in_one_r16_lr2e-4_ep6_s42", sel="loss-selected_step1334_test.csv")
+TSEZ_WORD_EP6 = TSEZ.format(r="bolmo-1b_tsez_all_in_one_word_r16_lr2e-4_ep6_s42", sel="loss-selected_step1329_test.csv")
+TSEZ_WORD3 = TSEZ.format(r="bolmo-1b_tsez_all_in_one_word_r16_lr2e-4_train3shotret_s42",
+                         sel="loss-selected_step665_3shot_test.csv")
 
 # (language, label, system A file, strategy A, system B file, strategy B)
 COMPARISONS = [
@@ -158,6 +164,17 @@ COMPARISONS = [
      LORA3.format(l="jejueo", s="all_in_one", sel="loss-selected_step129"), "all_in_one", LORA_EP6, "all_in_one"),
     ("jejueo", "LoRA 3-shot trained vs ICL-21 (all-in-one)",
      LORA3.format(l="jejueo", s="all_in_one", sel="loss-selected_step129"), "all_in_one", ICL.format(l="jejueo", s="all_in_one"), "all_in_one"),
+    # Tsez LoRA: 6 epochs, and word format with 3 retrieved examples (Theo, 2-3 Dec)
+    ("tsez", "LoRA 6 epochs vs 3 epochs (all-in-one, line, loss-selected)",
+     TSEZ_LINE_EP6, "all_in_one", LORA.format(l="tsez", s="all_in_one", sel="loss-selected_step667"), "all_in_one"),
+    ("tsez", "LoRA word 6 epochs vs word 3 epochs (all-in-one, loss-selected)",
+     TSEZ_WORD_EP6, "all_in_one", LORA.format(l="tsez", s="all_in_one_word", sel="loss-selected_step665"), "all_in_one"),
+    ("tsez", "LoRA word vs line, 6 epochs (all-in-one, loss-selected)",
+     TSEZ_WORD_EP6, "all_in_one", TSEZ_LINE_EP6, "all_in_one"),
+    ("tsez", "LoRA word 3-shot trained vs line 3-shot trained (all-in-one, loss-selected)",
+     TSEZ_WORD3, "all_in_one", LORA3.format(l="tsez", s="all_in_one", sel="loss-selected_step665"), "all_in_one"),
+    ("tsez", "LoRA word 3-shot trained vs word (all-in-one, loss-selected)",
+     TSEZ_WORD3, "all_in_one", LORA.format(l="tsez", s="all_in_one_word", sel="loss-selected_step665"), "all_in_one"),
 ]
 
 
