@@ -72,6 +72,14 @@
       "drop_train_rows_with_dev_test_text": true,
       "max_seq_bytes": 4096
     },
+    "3shot_ep6": {
+      "train_shots": 3,
+      "train_example_selection": "retrieved",
+      "drop_train_rows_with_dev_test_text": true,
+      "max_seq_bytes": 4096,
+      "num_train_epochs": 6,
+      "eval_every_epochs": 1.0
+    },
     "3shot_fixed": {
       "train_shots": 3,
       "train_example_selection": "fixed",
@@ -79,7 +87,7 @@
       "max_seq_bytes": 4096
     }
   },
-  "runs_note": "Agenda 24 Nov: hyperparameter tuning not now, so only 'baseline' (r16, alpha 32, lr 2e-4) is planned. r8 / r32 / lr1e-4 stay available (one factor at a time) for later. 'ep6' (30 Nov): Jejueo has only 643-704 training rows, so 3 epochs are 121-132 steps and dev scores were still improving at the last checkpoint; ep6 trains 6 epochs and evaluates on dev once per epoch (6 checkpoints, about the cost of the baseline's dev evaluation). Its run id gets '_ep6'. '3shot' (1 Dec): the baseline (r16, lr 2e-4, 3 epochs, 6 checkpoints) trained, selected and tested with a 3-shot prompt whose 3 examples are retrieved per row by word overlap, as in the ICL runs (question: do examples help LoRA?). '3shot_fixed': the same with the 3 fixed examples of the 3-shot baseline instead. predict uses the run's 3-shot prompt by default; --shots 0 tests the same adapter without examples. max_seq_bytes 4096: a 3-shot prompt roughly doubles each example (fixed, Tsez: longest 3,740 bytes; 407 rows would exceed 2048). Run ids get '_train3shotret' / '_train3shot'. Both 3-shot runs also leave out train rows whose text occurs in dev or test.",
+  "runs_note": "Agenda 24 Nov: hyperparameter tuning not now, so only 'baseline' (r16, alpha 32, lr 2e-4) is planned. r8 / r32 / lr1e-4 stay available (one factor at a time) for later. 'ep6' (30 Nov): Jejueo has only 643-704 training rows, so 3 epochs are 121-132 steps and dev scores were still improving at the last checkpoint; ep6 trains 6 epochs and evaluates on dev once per epoch (6 checkpoints, about the cost of the baseline's dev evaluation). Its run id gets '_ep6'. '3shot' (1 Dec): the baseline (r16, lr 2e-4, 3 epochs, 6 checkpoints) trained, selected and tested with a 3-shot prompt whose 3 examples are retrieved per row by word overlap, as in the ICL runs (question: do examples help LoRA?). '3shot_fixed': the same with the 3 fixed examples of the 3-shot baseline instead. predict uses the run's 3-shot prompt by default; --shots 0 tests the same adapter without examples. max_seq_bytes 4096: a 3-shot prompt roughly doubles each example (fixed, Tsez: longest 3,740 bytes; 407 rows would exceed 2048). Run ids get '_train3shotret' / '_train3shot'. Both 3-shot runs also leave out train rows whose text occurs in dev or test. '3shot_ep6' (3 Dec): '3shot' trained for 6 epochs with dev evaluation once per epoch, as 'ep6' (step-count control for the multilingual 3-shot run; Jejueo); run id '_ep6_train3shotret'.",
   "checkpoint_selection": [
     {
       "metric": "val_loss",
