@@ -1,0 +1,656 @@
+id,text,translation,gold_transliteration,gold_gloss,pred_transliteration,pred_gloss,parse_status,truncated,raw_output,n_new_tokens,forced_prefix
+K7807152KY.003,V1 V2,--,v1 v2,RFN1 RFN2,v1 v2,RFN RFN but,ok,False," v1 v2
+Gloss: RFN RFN but",12," v1 v2
+Gloss:"
+K7807152KY.004,ウ クンネ ヘネ,"During the nights,",u kunne hene,RTM evening and,u kunne hene,RTM evening and,ok,False," u kunne hene
+Gloss: RTM evening and",16," u kunne hene
+Gloss:"
+K7807152KY.005,V1 V2 ウ トカﾌﾟ ヘネ,During the days,v1 v2 u tokap hene,RFN1 RFN2 RTM day.time and,v1 v2 u tokap hene,RFN RFN RTM day.time and,ok,False," v1 v2 u tokap hene
+Gloss: RFN RFN RTM day.time and",25," v1 v2 u tokap hene
+Gloss:"
+K7807152KY.006,V1 V2 ケメイキ パテｸ,I only [did] needle work.,v1 v2 kemeyki patek,RFN1 RFN2 NI.needle-with.APPL-APASS-do only,v1 v2 kemeyki patek,RFN1 RFN NI.needle-with.APPL-APASS-do only,ok,False," v1 v2 kemeyki patek
+Gloss: RFN1 RFN NI.needle-with.APPL-APASS-do only",43," v1 v2 kemeyki patek
+Gloss:"
+K7807152KY.007,V1 チ= キ パ キ ナ .,I did it.,v1 ci= ki pa ki na .,RFN1 1PL.EXC.A=do PL do SGST,v1 ci= ki pa ki na .,RFN 1PL.EXC.A=do PL do SGST SGS,ok,False," v1 ci= ki pa ki na .
+Gloss: RFN 1PL.EXC.A=do PL do SGST SGS",32," v1 ci= ki pa ki na .
+Gloss:"
+K7807152KY.008,V1 チ= ケﾑル オカ,After sewing with a needle,v1 ci= kemru oka,RFN1 1PL.EXC.(A)=needle-path end/behind,v1 ci= kemru oka,RFN 4.(A)=needle-path end,ok,False," v1 ci= kemru oka
+Gloss: RFN 4.(A)=needle-path end",26," v1 ci= kemru oka
+Gloss:"
+K7807152KY.009,V1 チ= ケﾑル エトｸ,And before sewing with a needle,v1 ci= kemru etok,RFN1 1PL.EXC.(A)=needle-path before,v1 ci= kemru etok,RFN 2PL.S=needle-path before,ok,False," v1 ci= kemru etok
+Gloss: RFN 2PL.S=needle-path before",29," v1 ci= kemru etok
+Gloss:"
+K7807152KY.010,V1 トゥ イメル クﾙ,Two beams of light,v1 tu imeru kur,RFN1 two lightning shade,v1 tu imeru kur,RFN two lightning shade shape,ok,False," v1 tu imeru kur
+Gloss: RFN two lightning shade shape",30," v1 tu imeru kur
+Gloss:"
+K7807152KY.011,レ イメル クﾙ,Three beams of light,re imeru kur,three lightning shade,re imeru kur,RFN three lightning,ok,False," re imeru kur
+Gloss: RFN three lightning",20," re imeru kur
+Gloss:"
+K7807152KY.012,コトゥイトゥイケ ナ,Crossed.,kotuytuyke na,cross SGST,kotuytuyke na,RFN cross SGST,ok,False," kotuytuyke na
+Gloss: RFN cross SGST",15," kotuytuyke na
+Gloss:"
+K7807152KY.013,V1 タパン ペ パテｸ,That was the only,v1 tapan pe patek,RFN1 this-exist.SG thing/person only,v1 tapan pe patek,RFN this-exist.SG thing/person only,ok,False," v1 tapan pe patek
+Gloss: RFN this-exist.SG thing/person only",36," v1 tapan pe patek
+Gloss:"
+K7807152KY.014,V3ːアペメルメル ネﾌﾟキ ネ チ= キ,Work i did.,v3ːapemerumeru nepki ne ci= ki,RFN3 work as 1PL.EXC.A=do,v3ːapemerumeru nepki ne ci= ki,RFN work as do PL if.PL do,ok,False," v3ːapemerumeru nepki ne ci= ki
+Gloss: RFN work as do PL if.PL do",27," v3ːapemerumeru nepki ne ci= ki
+Gloss:"
+K7807152KY.015,V1 エヌネ キ コﾛ,While doing that way,v1 enune ki kor,RFN1 like.this do and,v1 enune ki kor,RFN like.this do and,ok,False," v1 enune ki kor
+Gloss: RFN like.this do and",21," v1 enune ki kor
+Gloss:"
+K7807152KY.017,V1 ウ シネアント,"One day,",v1 u sineanto,RFN1 RTM oneday,v1 u sineanto,RFN RTM oneday,ok,False," v1 u sineanto
+Gloss: RFN RTM oneday",15," v1 u sineanto
+Gloss:"
+K7807152KY.018,V1 トゥマｼヌ カムイ,"A strong god,",v1 tumasnu kamuy,RFN1 strength-superior.INTR god,v1 tumasnu kamuy,RFN strong god god,ok,False," v1 tumasnu kamuy
+Gloss: RFN strong god god",19," v1 tumasnu kamuy
+Gloss:"
+K7807152KY.019,V1 ネ ヤｸ エアシﾘ,What,v1 ne yak easir,RFN1 COP if truely,v1 ne yak easir,RFN COP COMP true,ok,False," v1 ne yak easir
+Gloss: RFN COP COMP true",18," v1 ne yak easir
+Gloss:"
+K7807152KY.020,V3 コトﾑ コﾛカイキ,"Seemed to be him,",v3 kotom korkayki,RFN3 apparently but ?,v3 kotom korkayki,RFN be.someone.PL something like.APPL-should,ok,False," v3 kotom korkayki
+Gloss: RFN be.someone.PL something like.APPL-should",45," v3 kotom korkayki
+Gloss:"
+K7807152KY.021,V1 カムイ アﾗキ フﾑ,The sound of a god coming,v1 kamuy arki hum,RFN1 god come.PL sound,v1 kamuy arki hum,RFN god come.PL NONVIS.EV exist.SG,ok,False," v1 kamuy arki hum
+Gloss: RFN god come.PL NONVIS.EV exist.SG",35," v1 kamuy arki hum
+Gloss:"
+K7807152KY.022,ウ ラッチタラ,[was] slowly,u ratcitara,RTM gently,u ratcitara,RTM gently thr,ok,False," u ratcitara
+Gloss: RTM gently thr",15," u ratcitara
+Gloss:"
+K7807152KY.023,V1 ウ アﾗキ アイネ,Approaching.,v1 u &lt;y&gt;arki ayne,RFN1 RTM come.PL finally,v1 u &lt;y&gt;arki ayne,RFN RTM come.PL finally,ok,False," v1 u &lt;y&gt;arki ayne
+Gloss: RFN RTM come.PL finally",24," v1 u &lt;y&gt;arki ayne
+Gloss:"
+K7807152KY.024,アパパ ウンノ,"[getting down] in front of the door,",apapa unno,door-mouth to/till,apapa unno,door-mouth inside,ok,False," apapa unno
+Gloss: door-mouth inside",18," apapa unno
+Gloss:"
+K7807152KY.025,ウ トゥﾙセ キ ナ,"Getting down [there],",u turse ki na,RTM fall-INTR do SGST,u turse ki na,RTM fall-INTR do SGST,ok,False," u turse ki na
+Gloss: RTM fall-INTR do SGST",22," u turse ki na
+Gloss:"
+K7807152KY.026,V1 V2 エネ イタｸ イ,[the god] said:,v1 v2 ene itak h_i,RFN1 RFN2 like.this speak thing/place/time,v1 v2 ene itak h_i,RFN RFN like.this speak thing/place/time,ok,False," v1 v2 ene itak h_i
+Gloss: RFN RFN like.this speak thing/place/time",41," v1 v2 ene itak h_i
+Gloss:"
+K7807152KY.027,V1 “ニソシッチウ,"[where] the clouds pierce the horizon,",v1 “nisositciw,RFN1 NI.cloud-bottom.POSS.PF-NI.ground-pierce,v1 “nisositciw,RFN clouds-INTR.PL-pierce-horizon,ok,False," v1 “nisositciw
+Gloss: RFN clouds-INTR.PL-pierce-horizon",34," v1 “nisositciw
+Gloss:"
+K7807152KY.028,イマカケ タ,"Beyond there,",imakake ta,behind-place at,imakake ta,behind-place at,ok,False," imakake ta
+Gloss: behind-place at",16," imakake ta
+Gloss:"
+K7807152KY.029,V1 ウ パセ カムイ,"A big god,",v1 u pase kamuy,RFN1 RTM be.heavy god,v1 u pase kamuy,RFN RTM be.heavy god by,ok,False," v1 u pase kamuy
+Gloss: RFN RTM be.heavy god by",24," v1 u pase kamuy
+Gloss:"
+K7807152KY.030,エ= アンテ ホク,"Your husband,",e= ante hoku,2SG.A=exist.SG-CAUS husband,e= ante hoku,4.O=exist.SG-CAUS husband,ok,False," e= ante hoku
+Gloss: 4.O=exist.SG-CAUS husband",26," e= ante hoku
+Gloss:"
+K7807152KY.031,V1 エ= ソカﾗ ホク,Your precious husband,v1 e= sokar hoku,RFN1 2SG.A=NI.sitting.place-make husband,v1 e= sokar hoku,RFN 4.O=sitting.place-make husband,ok,False," v1 e= sokar hoku
+Gloss: RFN 4.O=sitting.place-make husband",35," v1 e= sokar hoku
+Gloss:"
+K7807152KY.032,V1 トゥムンチ カムイ,With a demon god,v1 tumunci kamuy,RFN1 demon god,v1 tumunci kamuy,RFN demon god,ok,False," v1 tumunci kamuy
+Gloss: RFN demon god",14," v1 tumunci kamuy
+Gloss:"
+K7807152KY.034,V1 ウコイキ キ ワ,Has fought [60 battles].,v1 ukoyki ki wa,RFN1 REC-attack do and,v1 ukoyki ki wa,RFN fight do and,ok,False," v1 ukoyki ki wa
+Gloss: RFN fight do and",17," v1 ukoyki ki wa
+Gloss:"
+K7807152KY.035,ソモ エ= コパｼ イアクン,[this is a situation where] if you do not go to help,somo e= kopas y_akun,NEG 2SG.A=to.APPL-run if/then,somo e= kopas y_akun,NEG 2SG.A=to.APPL-APASS-help but,ok,False," somo e= kopas y_akun
+Gloss: NEG 2SG.A=to.APPL-APASS-help but",33," somo e= kopas y_akun
+Gloss:"
+K7807152KY.036,V1 エ= ヘコテ カムイ,Your divine husband,v1 e= hekote kamuy,RFN1 2SG.A=be.married.to god,v1 e= hekote kamuy,RFN 4.O=face.towards god a,ok,False," v1 e= hekote kamuy
+Gloss: RFN 4.O=face.towards god a",27," v1 e= hekote kamuy
+Gloss:"
+K7807152KY.037,V1 ア= マケタ ノイネ,Will be done in.,v1 a= maketa noyne,RFN1 4.A=beat look.as,v1 a= maketa noyne,RFN 4.A=beat look.as,ok,False," v1 a= maketa noyne
+Gloss: RFN 4.A=beat look.as",21," v1 a= maketa noyne
+Gloss:"
+K7807152KY.038,V3 ウ シﾘキ キ ワ,This is the situation.,v3 u sirki ki wa,RFN3 RTM appearance-do do and,v3 u sirki ki wa,RFN RTM be.simple do and,ok,False," v3 u sirki ki wa
+Gloss: RFN RTM be.simple do and",25," v3 u sirki ki wa
+Gloss:"
+K7807152KY.039,V1 イテケカﾗペ,"A hand-made thing,",v1 itekekarpe,RFN1 APASS-hand-by.APPL-make-thing,v1 itekekarpe,RFN hand-made-make-thing-feel,ok,False," v1 itekekarpe
+Gloss: RFN hand-made-make-thing-feel",30," v1 itekekarpe
+Gloss:"
+K7807152KY.040,V1 ノヤ ウタサ ﾌﾟ,"A doll made of mugwort,",v1 noya utasa p,RFN1 mugwort REC-change thing/person,v1 noya utasa p,RFN mugwort-PL POS,ok,False," v1 noya utasa p
+Gloss: RFN mugwort-PL POS",19," v1 noya utasa p
+Gloss:"
+K7807152KY.041,V1 ア= ネ ルウェ ネ,That is what i am.,v1 a= ne ruwe ne,RFN1 4.A=COP INFR.EV COP,v1 a= ne ruwe ne,4.A=COP INFR.EV COP,ok,False," v1 a= ne ruwe ne
+Gloss: 4.A=COP INFR.EV COP",20," v1 a= ne ruwe ne
+Gloss:"
+K7807152KY.042,V1 ア= エ= コアスラニ クス,To inform you of this urgent situation,v1 a= e= koasurani kusu,RFN1 4.A=2SG.O=to.APPL-NI.rumor-hold-TR.SG for,v1 a= e= koasurani kusu,RFN 4.A=2SG.O=about.APPL-appear-TR.SG because,ok,False," v1 a= e= koasurani kusu
+Gloss: RFN 4.A=2SG.O=about.APPL-appear-TR.SG because",46," v1 a= e= koasurani kusu
+Gloss:"
+K7807152KY.043,ニソシッチウ イマカケ ワ,"[i have come] from beyond where the clouds pierce the horizon,",nisositciw imakake wa,NI.cloud-bottom.POSS.PF-NI.ground-pierce behind-place from,nisositciw imakake wa,cloud-place behind-place and,ok,False," nisositciw imakake wa
+Gloss: cloud-place behind-place and",29," nisositciw imakake wa
+Gloss:"
+K7807152KY.044,V1 ウ エｸ =アン ルウェ,I have come.,v1 u ek =an ruwe,RFN1 RTM come.SG=4.S INFR.EV,v1 u ek =an ruwe,NI.voice have come.SG 4.S INFR.EV COP,ok,False," v1 u ek =an ruwe
+Gloss: NI.voice have come.SG 4.S INFR.EV COP",38," v1 u ek =an ruwe
+Gloss:"
+K7807152KY.045,エヌネ キ ナ,And that is how it is.,enune ki na,like.this do SGST,enune ki na,like.this do SGST,ok,False," enune ki na
+Gloss: like.this do SGST
+",19," enune ki na
+Gloss:"
+K7807152KY.046,V1 エ= イカオパｼ ペ ネ ナ .,Go to help him out!”,v1 e= ikaopas pe ne na .,RFN1 2SG.A=APASS-top-to.APPL-run NMLZ COP SGST,v1 e= ikaopas pe ne na .,RFN 2SG.(A)=help-PL-POSS NMLZ COP SGST,ok,False," v1 e= ikaopas pe ne na .
+Gloss: RFN 2SG.(A)=help-PL-POSS NMLZ COP SGST",39," v1 e= ikaopas pe ne na .
+Gloss:"
+K7807152KY.047,V1 セコﾛ イタｸ コﾛ,"Saying this,",v1 sekor itak kor,RFN1 QUOT speak and,v1 sekor itak kor,RFN QUOT speak and,ok,False," v1 sekor itak kor
+Gloss: RFN QUOT speak and",19," v1 sekor itak kor
+Gloss:"
+K7807152KY.048,V1 ハﾗキソ クｼ ワ,[the doll] passed by the left seat,v1 harkiso kus wa,RFN1 left.(from.the.east.window)-seat.near.fireplace pass and,v1 harkiso kus wa,NMLZ sit.down.and.sit.on.an.angle-and do,ok,False," v1 harkiso kus wa
+Gloss: NMLZ sit.down.and.sit.on.an.angle-and do",41," v1 harkiso kus wa
+Gloss:"
+K7807152KY.049,V1 ヌサ オﾛ ウンノ,"[and went] to the outside altar,",v1 nusa or unno,RFN1 alter place to/till,v1 nusa or unno,RFN alter place to.outside,ok,False," v1 nusa or unno
+Gloss: RFN alter place to.outside",27," v1 nusa or unno
+Gloss:"
+K7807152KY.050,ウ アﾗパ キ ナ,Went.,u &lt;y&gt;arpa ki na,RTM go.SG do SGST,u &lt;y&gt;arpa ki na,RFN go.SG do SGST RFN,ok,False," u &lt;y&gt;arpa ki na
+Gloss: RFN go.SG do SGST RFN",22," u &lt;y&gt;arpa ki na
+Gloss:"
+K7807152KY.051,V1 ア= カﾗ ワ オカイ ペ,"[i pushed] my sewing,",v1 a= kar wa okay pe,RFN1 4.A=make and exist.PL thing/person,v1 a= kar wa okay pe,RFN 4.A=sew as exist.PL thing/person,ok,False," v1 a= kar wa okay pe
+Gloss: RFN 4.A=sew as exist.PL thing/person",37," v1 a= kar wa okay pe
+Gloss:"
+K7807152KY.052,V1 シルイ ア= オライパ,I pushed it into the corner.,v1 siruy a= oraypa,RFN1 back 4.A=to.APPL-move-TR.PL,v1 siruy a= oraypa,RFN corner-POSS 4.A=to.APPL-move,ok,False," v1 siruy a= oraypa
+Gloss: RFN corner-POSS 4.A=to.APPL-move",33," v1 siruy a= oraypa
+Gloss:"
+K7807152KY.053,V1 アペ ア= ウナ,I covered the fire.,v1 ape a= una,RFN1 fire 4.A=cover.a.fire.with.ash,v1 ape a= una,RFN fire 4.A=cover.PL,ok,False," v1 ape a= una
+Gloss: RFN fire 4.A=cover.PL",22," v1 ape a= una
+Gloss:"
+K7807152KY.055,トカﾌﾟ レﾚコ,"And three days,",tokap rerko,day.time three.days,tokap rerko,day.time three.days,ok,False," tokap rerko
+Gloss: day.time three.days",20," tokap rerko
+Gloss:"
+K7807152KY.056,ア= アﾗケホシ,"[i was putting on] one leg of the leggings,",a= arkehosi,4.(A)=half-leggings-POSS,a= arkehosi,4.A=leg-POSS-PLACE,ok,False," a= arkehosi
+Gloss: 4.A=leg-POSS-PLACE",19," a= arkehosi
+Gloss:"
+K7807152KY.057,ア= ウｼ パ キ ナ,I was putting it on.,a= us pa ki na,4.A=put.on PL do SGST,a= us pa ki na,4.A=put.on PL do SGST,ok,False," a= us pa ki na
+Gloss: 4.A=put.on PL do SGST",22," a= us pa ki na
+Gloss:"
+K7807152KY.058,V3 “ウ ヌパン カムイ,“[am i] a god of no importance?,v3 “u nupan kamuy,RFN3 RTM be.not.important god,v3 “u nupan kamuy,RFN RTM no.importance god,ok,False," v3 “u nupan kamuy
+Gloss: RFN RTM no.importance god",26," v3 “u nupan kamuy
+Gloss:"
+K7807152KY.059,ア= ネ パ ヘ キ,Am i?”,a= ne pa he ki,4.A=COP PL Q do,a= ne pa he ki,4.A=COP PL but do I,ok,False," a= ne pa he ki
+Gloss: 4.A=COP PL but do I",20," a= ne pa he ki
+Gloss:"
+K7807152KY.060,エヌネ セコﾛ,Like this,enune sekor,like.this QUOT,enune sekor,like.this QUOT,ok,False," enune sekor
+Gloss: like.this QUOT",15," enune sekor
+Gloss:"
+K7807152KY.061,ウ ヤイヌ =アン ペ ネ クス,I thought. so,u yaynu =an pe ne kusu,RTM REFL-hear=4.S NMLZ COP because,u yaynu =an pe ne kusu,this place/thing think=4.S NMLZ COP because,ok,False," u yaynu =an pe ne kusu
+Gloss: this place/thing think=4.S NMLZ COP because",44," u yaynu =an pe ne kusu
+Gloss:"
+K7807152KY.065,V1 ニソシッチウ,"[going to] the place [beyond where] the clouds pierce the horizon,",v1 nisositciw,RFN1 NI.cloud-bottom.POSS.PF-NI.ground-pierce,v1 nisositciw,RFN cloud-place,ok,False," v1 nisositciw
+Gloss: RFN cloud-place",16," v1 nisositciw
+Gloss:"
+K7807152KY.068,V1 ウ ソンノ ポカ,There really was,v1 u sonno poka,RFN1 RTM truly only,v1 u sonno poka,RFN be.big/old truly only,ok,False," v1 u sonno poka
+Gloss: RFN be.big/old truly only",26," v1 u sonno poka
+Gloss:"
+K7807152KY.069,イネアﾌﾟクスン,Wow!,ineapkusun,EXCL,ineapkusun,EXCL,ok,False," ineapkusun
+Gloss: EXCL",5," ineapkusun
+Gloss:"
+K7807152KY.070,V1 ウタリ インネ ﾌﾟ,"A clan of many [demon gods],",v1 utari inne p,RFN1 kin/people-POSS be.numerous thing/person,v1 utari inne p,RFN clan be.numerous NMLZ,ok,False," v1 utari inne p
+Gloss: RFN clan be.numerous NMLZ",26," v1 utari inne p
+Gloss:"
+K7807152KY.071,V1 アパハ インネ ﾌﾟ,Many relatives,v1 apaha inne p,RFN1 relative-POSS be.numerous thing/person,v1 apaha inne p,RFN relatives be.numerous NMLZ,ok,False," v1 apaha inne p
+Gloss: RFN relatives be.numerous NMLZ",31," v1 apaha inne p
+Gloss:"
+K7807152KY.073,V1 ウ ネ ルウェ ネ ヤ カ,Were there.,v1 u ne ruwe ne ya ka,RFN1 RTM COP INFR.EV COP Q even,v1 u ne ruwe ne ya ka,RFN COP INFR.EV COP Q even,ok,False," v1 u ne ruwe ne ya ka
+Gloss: RFN COP INFR.EV COP Q even",27," v1 u ne ruwe ne ya ka
+Gloss:"
+K7807152KY.074,ア= エラミｼカリ,I could not imagine that.,a= eramiskari,4.A=not.know,a= eramiskari,4.A=not.know,ok,False," a= eramiskari
+Gloss: 4.A=not.know",13," a= eramiskari
+Gloss:"
+K7807152KY.075,V1 ア= ヘコテ カムイ,My divine husband,v1 a= hekote kamuy,RFN1 4.A=be.married.to god,v1 a= hekote kamuy,RFN 4.(A)=face.towards god a,ok,False," v1 a= hekote kamuy
+Gloss: RFN 4.(A)=face.towards god a",29," v1 a= hekote kamuy
+Gloss:"
+K7807152KY.076,V3 コヤイウェンヌカﾗ,Was suffering because of that,v3 koyaywennukar,RFN3 about.APPL-REFL-bad-see,v3 koyaywennukar,RFN suffer.because-of-ADV,ok,False," v3 koyaywennukar
+Gloss: RFN suffer.because-of-ADV",26," v3 koyaywennukar
+Gloss:"
+K7807152KY.077,V3 キ コﾛ,Staying,v3 ki kor,RFN3 do and,v3 ki kor,RFN do and,ok,False," v3 ki kor
+Gloss: RFN do and",11," v3 ki kor
+Gloss:"
+K7807152KY.078,ウ アン ルウェ ネ,There.,u &lt;y&gt;an ruwe ne,RTM exist.SG INFR.EV COP,u &lt;y&gt;an ruwe ne,RFN exist.SG NMLZ COP-ST,ok,False," u &lt;y&gt;an ruwe ne
+Gloss: RFN exist.SG NMLZ COP-ST",25," u &lt;y&gt;an ruwe ne
+Gloss:"
+K7807152KY.080,ウ ピﾘカ キ,The best things would be to do?,u pirka ki,RTM be.good do,u pirka ki,RTM be.good do thing,ok,False," u pirka ki
+Gloss: RTM be.good do thing",21," u pirka ki
+Gloss:"
+K7807152KY.081,ウ ヤイヌ =アン ヒ クス,I thought.,u yaynu =an hi kusu,RTM REFL-hear=4.S thing/place/time because,u yaynu =an hi kusu,RFN REFL-hear 4.S thing/place/time because,ok,False," u yaynu =an hi kusu
+Gloss: RFN REFL-hear 4.S thing/place/time because",43," u yaynu =an hi kusu
+Gloss:"
+K7807152KY.082,V1 ネ ワ オカイ パ ﾌﾟ,[around all of] those people,v1 ne wa okay pa p,RFN1 COP and exist.PL PL thing/person,v1 ne wa okay pa p,RFN COP and exist.PL PL NMLZ,ok,False," v1 ne wa okay pa p
+Gloss: RFN COP and exist.PL PL NMLZ",29," v1 ne wa okay pa p
+Gloss:"
+K7807152KY.083,オカリ,Around [them],okari,around,okari,hunting,ok,False," okari
+Gloss: hunting",8," okari
+Gloss:"
+K7807152KY.084,アペ ア= オマレ,I lit fires.,ape a= omare,fire 4.A=enter-CAUS,ape a= omare,fire 4.A=enter-CAUS,ok,False," ape a= omare
+Gloss: fire 4.A=enter-CAUS",20," ape a= omare
+Gloss:"
+K7807152KY.085,V1 ア= ヘコテ ニｼパ,"My husband,",v1 a= hekote nispa,RFN1 4.A=be.married.to rich.man,v1 a= hekote nispa,RFN 4.A=be.married.to rich.man,ok,False," v1 a= hekote nispa
+Gloss: RFN 4.A=be.married.to rich.man",31," v1 a= hekote nispa
+Gloss:"
+K7807152KY.086,V1 シヌマ アナｸ,"As to him,",v1 sinuma anak,RFN1 3SG TOP,v1 sinuma anak,RFN 3SG TOP,ok,False," v1 sinuma anak
+Gloss: RFN 3SG TOP",12," v1 sinuma anak
+Gloss:"
+K7807152KY.087,オヤｸ ウン アﾗパ,He escaped to another place.,oyak un arpa,different.place to/at go.SG,oyak un arpa,different.place to go.SG,ok,False," oyak un arpa
+Gloss: different.place to go.SG",25," oyak un arpa
+Gloss:"
+K7807152KY.089,ウ コﾛ コタヌ,"[at] their village,",u kor kotanu,RTM have village-POSS,u kor kotanu,RTM and village,ok,False," u kor kotanu
+Gloss: RTM and village",16," u kor kotanu
+Gloss:"
+K7807152KY.090,ウン チセ ヘネ,Even their houses,un cise hene,live.at/belong.to house for.example,un cise hene,live.at/belong.to house even,ok,False," un cise hene
+Gloss: live.at/belong.to house even",29," un cise hene
+Gloss:"
+K7807152KY.091,V1 オﾛ オピッタ,All of them,v1 or opitta,RFN1 place all,v1 or opitta,RFN place-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-P,ok,True," v1 or opitta
+Gloss: RFN place-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-PL-P",1023," v1 or opitta
+Gloss:"
+K7807152KY.093,V1 イルカ ネ コﾛ,In no time,v1 iruka ne kor,RFN1 for.a.short.time COP when/if,v1 iruka ne kor,RFN for.a.short.time COP when,ok,False," v1 iruka ne kor
+Gloss: RFN for.a.short.time COP when",30," v1 iruka ne kor
+Gloss:"
+K7807152KY.094,V1 オカケ アン ナ .,The battle finished.,v1 okake an na .,RFN1 end/behind-place exist.SG SGST,v1 okake an na .,RFN end/behind-place exist.SG SGST,ok,False," v1 okake an na .
+Gloss: RFN end/behind-place exist.SG SGST",35," v1 okake an na .
+Gloss:"
+K7807152KY.095,V1 ア= ホク ニｼパ,"My husband,",v1 a= hoku nispa,RFN1 4.(A)=husband.POSS rich.man,v1 a= hoku nispa,RFN 4.(A)=husband.POSS NI.sit.PL,ok,False," v1 a= hoku nispa
+Gloss: RFN 4.(A)=husband.POSS NI.sit.PL",33," v1 a= hoku nispa
+Gloss:"
+K7807152KY.096,ア= ヘコテ ニｼパ,My old man,a= hekote nispa,4.A=be.married.to rich.man,a= hekote nispa,4.A=be.married.to rich.man,ok,False," a= hekote nispa
+Gloss: 4.A=be.married.to rich.man",27," a= hekote nispa
+Gloss:"
+K7807152KY.097,エネ イタｸ イ,"Said,",ene itak h_i,like.this speak thing/place/time,ene itak h_i,like.this speak thing/place/time,ok,False," ene itak h_i
+Gloss: like.this speak thing/place/time",33," ene itak h_i
+Gloss:"
+K7807152KY.098,“ア= コﾛ カッケマッ,"“my wife,",“a= kor katkemat,4.A=have wife,“a= kor katkemat,4.A=have wife,ok,False," “a= kor katkemat
+Gloss: 4.A=have wife",14," “a= kor katkemat
+Gloss:"
+K7807152KY.099,V1 エアニ ネ ヤｸ エアシﾘ,"On you,",v1 eani ne yak easir,RFN1 2SG COP if truely,v1 eani ne yak easir,RFN 2SG only COP interpos,ok,False," v1 eani ne yak easir
+Gloss: RFN 2SG only COP interpos",26," v1 eani ne yak easir
+Gloss:"
+K7807152KY.101,V1 エヌネ キ ワ,I thought so.,v1 enune ki wa,RFN1 like.this do and,v1 enune ki wa,RFN like.this do and,ok,False," v1 enune ki wa
+Gloss: RFN like.this do and",21," v1 enune ki wa
+Gloss:"
+K7807152KY.103,ノヤ ア= カﾗ パ ヒネ,I made a mugwort doll-god and,noya a= kar pa hine,mugwort 4.A=make PL and,noya a= kar pa hine,then 4.(A)=mugwort make PL and,ok,False," noya a= kar pa hine
+Gloss: then 4.(A)=mugwort make PL and",31," noya a= kar pa hine
+Gloss:"
+K7807152KY.104,アスﾙコﾛ アワ,Had it take a message [to you].,asurkor awa,NI.news-have while,asurkor awa,message RFN while,ok,False," asurkor awa
+Gloss: message RFN while",18," asurkor awa
+Gloss:"
+K7807152KY.105,V1 エ= エｸ クｼケライ,It is because you came,v1 e= ek kuskeray,RFN1 2SG.S=come.SG because-by.favour.of,v1 e= ek kuskeray,RFN 2SG.A=come.SG because,ok,False," v1 e= ek kuskeray
+Gloss: RFN 2SG.A=come.SG because",26," v1 e= ek kuskeray
+Gloss:"
+K7807152KY.106,V1 シｸヌ =アン ナ .,That my life was extended.”,v1 siknu =an na .,RFN1 be.alive=4.S SGST,v1 siknu =an na .,RFN be.alive=4.S SGST,ok,False," v1 siknu =an na .
+Gloss: RFN be.alive=4.S SGST",22," v1 siknu =an na .
+Gloss:"
+K7807152KY.107,V1 オロワノ,"After that,",v1 orowano,RFN1 then-ADV,v1 orowano,RFN then,ok,False," v1 orowano
+Gloss: RFN then",9," v1 orowano
+Gloss:"
+K7807152KY.108,V1 ア= ソカﾗ ホク,[with] my precious husband,v1 a= sokar hoku,RFN1 4.A=NI.sitting.place-make husband,v1 a= sokar hoku,RFN 4.(A)=sitting.place-make husband,ok,False," v1 a= sokar hoku
+Gloss: RFN 4.(A)=sitting.place-make husband",37," v1 a= sokar hoku
+Gloss:"
+K7807152KY.109,V3 トゥラノ,"With him,",v3 turano,RFN3 together.with-ADV,v3 turano,RFN together,ok,False," v3 turano
+Gloss: RFN together",13," v3 turano
+Gloss:"
+K7807152KY.110,ア= アンテ ホク,[with] my husband,a= ante hoku,4.A=exist.SG-CAUS husband,a= ante hoku,4.(A)=exist.SG-CAUS husband,ok,False," a= ante hoku
+Gloss: 4.(A)=exist.SG-CAUS husband",28," a= ante hoku
+Gloss:"
+K7807152KY.111,トゥラノ カイキ,Together with him,turano kayki,together.with-ADV EMPH,turano kayki,together.with-ADV EMPH,ok,False," turano kayki
+Gloss: together.with-ADV EMPH",23," turano kayki
+Gloss:"
+K7807152KY.112,V1 ウ ラッチタラ,[we] peacefully,v1 u ratcitara,RFN1 RTM gently,v1 u ratcitara,RFN RTM peacefully-AD,ok,False," v1 u ratcitara
+Gloss: RFN RTM peacefully-AD",22," v1 u ratcitara
+Gloss:"
+K7807152KY.113,ウエネウサﾗ =アン コﾛ,Spoke about many things and,uenewsar =an kor,REC-about.APPL-talk=4.S and,uenewsar =an kor,REC-about.APPL-talk 4.S and,ok,False," uenewsar =an kor
+Gloss: REC-about.APPL-talk 4.S and",28," uenewsar =an kor
+Gloss:"
+K7807152KY.115,ア= ウン チセ タ,"[we made our way] home,",a= un cise ta,4.A=live.at/belong.to house at,a= un cise ta,4.A=go.together.with house at,ok,False," a= un cise ta
+Gloss: 4.A=go.together.with house at",30," a= un cise ta
+Gloss:"
+K7807152KY.117,オロワノ,Ever after,orowano,then-ADV,orowano,then,ok,False," orowano
+Gloss: then",5," orowano
+Gloss:"
+K7807152KY.120,V3 タ パｸノ ネ コﾛ,It is until there.,v3 ta pakno ne kor,RFN3 here till-ADV COP when/if,v3 ta pakno ne kor,NMLZ when/if and COP,ok,False," v3 ta pakno ne kor
+Gloss: NMLZ when/if and COP",21," v3 ta pakno ne kor
+Gloss:"
+K7807152KY.121,V1,--,v1,RFN1,v1,RFN RFN,ok,False," v1
+Gloss: RFN RFN",8," v1
+Gloss:"
+K7807152KY.122,タネ アナｸネ アシヌマ カ トゥミコﾛ カ ア= エトランネ 、,"Now, i'm afraid to fight.","tane anakne asinuma ka tumikor ka a= etoranne ,",now TOP 4SG even NI.battle-have even 4.A=about.APPL-be.lazy,"tane anakne asinuma ka tumikor ka a= etoranne ,",now 4SG TOP 4SG even fight even 4.A=fear.CAUS-CAUS-QRS,ok,False," tane anakne asinuma ka tumikor ka a= etoranne ,
+Gloss: now 4SG TOP 4SG even fight even 4.A=fear.CAUS-CAUS-QRS",55," tane anakne asinuma ka tumikor ka a= etoranne ,
+Gloss:"
+K7807152KY.123,ア= ヘコテ ニｼパ カ キ クス 、,My husband also does not like to fight.,"a= hekote nispa ka ki kusu ,",4.A=be.married.to rich.man even do because,"a= hekote nispa ka ki kusu ,",4.A=be.married.to rich.man even do because,ok,False," a= hekote nispa ka ki kusu ,
+Gloss: 4.A=be.married.to rich.man even do because",43," a= hekote nispa ka ki kusu ,
+Gloss:"
+K7807152KY.124,セコﾛ アペカンチャリ カムイ カッケマッ ハウェアン セコﾛ .,This is what the goddess said who scrapes and scatters on top of fire.,sekor apekancari kamuy katkemat hawean sekor .,QUOT fire-top-sprinkle-TR.SG god wife voice-POSS-exist.SG QUOT,sekor apekancari kamuy katkemat hawean sekor .,QUOT fire scrape-and god voice-POSS-exist.SG QUOT,ok,False," sekor apekancari kamuy katkemat hawean sekor .
+Gloss: QUOT fire scrape-and god voice-POSS-exist.SG QUOT",50," sekor apekancari kamuy katkemat hawean sekor .
+Gloss:"
+K7807152KY.125,ヤﾌﾟ =アン イ オラ エアシﾘ ノヤ ウタサ ﾌﾟ ア= ホプニレ シタリ キ .,"[supplementary] after coming up on land, we sent off the spirit of the doll made of mugwort.",yap =an h_i ora easir noya utasa p a= hopunire sitari ki .,land-INTR.PL=4.S thing/place/time then truely mugwort REC-change thing/person 4.A=bottom.PF-lift-TR.SG-CAUS ー do,yap =an h_i ora easir noya utasa p a= hopunire sitari ki .,NI.land-to.APPL-come.to 4.S thing/person then NI.god-POSS doll make 4.A-to.APPL-be.small-do then,ok,False," yap =an h_i ora easir noya utasa p a= hopunire sitari ki .
+Gloss: NI.land-to.APPL-come.to 4.S thing/person then NI.god-POSS doll make 4.A-to.APPL-be.small-do then",97," yap =an h_i ora easir noya utasa p a= hopunire sitari ki .
+Gloss:"
+OI980824KY.001,V アイヌ コタン V チ= ヌカﾗ ルスイ V,"I wanted to see an ainu village,",v aynu kotan v ci= nukar_ rusuy v,RFN the.Ainu village RFN 1PL.EXC.A=see DESID RFN,v aynu kotan v ci= nukar_ rusuy v,RFN human village RFN 1PL.EXC.A=see DESID RFN,ok,False," v aynu kotan v ci= nukar_ rusuy v
+Gloss: RFN human village RFN 1PL.EXC.A=see DESID RFN",46," v aynu kotan v ci= nukar_ rusuy v
+Gloss:"
+OI980824KY.002,タンペ クス V 、 プンカﾗ シンタ V ア= ヤイコシナ2 V,"So, i tied myself to a vine vehicle.","tanpe kusu v , punkar sinta v a= yaykosina2 v",this-thing because RFN vine vehicle RFN 4.A=REFL-to.APPL-tie RFN,"tanpe kusu v , punkar sinta v a= yaykosina2 v",this-thing because RFN vehicle tie-TR.SG RFN 4.A=about.APPL-restrain RFN,ok,False," tanpe kusu v , punkar sinta v a= yaykosina2 v
+Gloss: this-thing because RFN vehicle tie-TR.SG RFN 4.A=about.APPL-restrain RFN",73," tanpe kusu v , punkar sinta v a= yaykosina2 v
+Gloss:"
+OI980824KY.003,ア= ヤイコユプ V,I fastened myself tight to [the vine vehicle],a= yaykoyupu v,4.A=REFL-to.APPL-fasten RFN,a= yaykoyupu v,4.A=at.APPL-NA.POSS-REFL-behind RFN,ok,False," a= yaykoyupu v
+Gloss: 4.A=at.APPL-NA.POSS-REFL-behind RFN",36," a= yaykoyupu v
+Gloss:"
+OI980824KY.004,ホユプ =アン ワ 、 V,[and] flew.,"hoyupu =an w_a , v",run=4.S and RFN,"hoyupu =an w_a , v",fly 4.S and RFN,ok,False," hoyupu =an w_a , v
+Gloss: fly 4.S and RFN",16," hoyupu =an w_a , v
+Gloss:"
+OI980824KY.005,アﾗパ =アン アワ 、 V,I went and,"arpa =an awa , v",go.SG=4.S while RFN,"arpa =an awa , v",go.SG=4.S while RFN,ok,False," arpa =an awa , v
+Gloss: go.SG=4.S while RFN",20," arpa =an awa , v
+Gloss:"
+OI980824KY.006,コタン コﾛ クﾙ ソイケ タ アﾗパ =アン ナ 、,"I came to the gateway of the village chief's [house],","kotan kor kur soyke ta arpa =an na ,",village have person outside-place to go.SG=4.S SGST,"kotan kor kur soyke ta arpa =an na ,",village have person gateway at go.SG=4.S and,ok,False," kotan kor kur soyke ta arpa =an na ,
+Gloss: village have person gateway at go.SG=4.S and",45," kotan kor kur soyke ta arpa =an na ,
+Gloss:"
+OI980824KY.007,V キ ﾌﾟ ネ クス 、 V,And,"v ki p ne kusu , v",RFN do NMLZ COP because RFN,"v ki p ne kusu , v",RFN do thing/person COP because RFN do,ok,False," v ki p ne kusu , v
+Gloss: RFN do thing/person COP because RFN do",39," v ki p ne kusu , v
+Gloss:"
+OI980824KY.008,プヤﾗ オﾛ ワ ヘヘウパ =アン ナ 、 V,I looked through the window.,"puyar or wa hehewpa =an na , v",window place from head.PF-incline=4.S SGST RFN,"puyar or wa hehewpa =an na , v",window place and look=4.S and,ok,False," puyar or wa hehewpa =an na , v
+Gloss: window place and look=4.S and",30," puyar or wa hehewpa =an na , v
+Gloss:"
+OI980824KY.009,コタン コﾛ クﾙ イルイケ コﾛ アン V,The village chief was sharpening knives.,kotan kor kur iruyke kor an v,village have person APASS-sharpen and exist.SG RFN,kotan kor kur iruyke kor an v,village have person knife-sharpen and exist.SG RFN but,ok,False," kotan kor kur iruyke kor an v
+Gloss: village have person knife-sharpen and exist.SG RFN but",55," kotan kor kur iruyke kor an v
+Gloss:"
+OI980824KY.010,“コﾛカ 、 アシヌマ アナｸネ アイヌ コタン ア= ヌカﾗ ルスイ クス 、 アﾗパ =アン ペ ネ”,"“however, i came, because i wanted to see the ainu village.”","“korka , asinuma anakne aynu kotan a= nukar_ rusuy kusu , arpa =an pe ne”",but 4SG TOP-UNK the.Ainu village 4.A=see DESID because go.SG=4.S NMLZ COP,"“korka , asinuma anakne aynu kotan a= nukar_ rusuy kusu , arpa =an pe ne”",however 4SG TOP human village 4.A=see DESID because go.SG=4.S NMLZ COP,ok,False," “korka , asinuma anakne aynu kotan a= nukar_ rusuy kusu , arpa =an pe ne”
+Gloss: however 4SG TOP human village 4.A=see DESID because go.SG=4.S NMLZ COP",71," “korka , asinuma anakne aynu kotan a= nukar_ rusuy kusu , arpa =an pe ne”
+Gloss:"
+OI980824KY.011,セコﾛ ヤイヌ =アン ワ クス 、 ホユプ =アン ワ 、 V,I had an urge so i ran and came to the ainu village.,"sekor yaynu =an w_a kusu , hoyupu =an w_a , v",QUOT think-UNK=4.S and because run=4.S and RFN,"sekor yaynu =an w_a kusu , hoyupu =an w_a , v",QUOT REFL-hear=4.S and because APASS-run.SG=4.S and,ok,False," sekor yaynu =an w_a kusu , hoyupu =an w_a , v
+Gloss: QUOT REFL-hear=4.S and because APASS-run.SG=4.S and",52," sekor yaynu =an w_a kusu , hoyupu =an w_a , v
+Gloss:"
+OI980824KY.012,アイヌ コタン タ アﾗパ =アン アワ 、 V,I came to the ainu village.,"aynu kotan ta arpa =an awa , v",the.Ainu village to go.SG=4.S while RFN,"aynu kotan ta arpa =an awa , v",the.Ainu village at go.SG=4.S and RFN,ok,False," aynu kotan ta arpa =an awa , v
+Gloss: the.Ainu village at go.SG=4.S and RFN",38," aynu kotan ta arpa =an awa , v
+Gloss:"
+OI980824KY.013,ネペネポ イランマカカ V,How splendid!,nepenepo iranmakaka v,what-like.this-DIM splendidly RFN,nepenepo iranmakaka v,RFN REFL-be.beautiful-appear-CAUS because RFN,ok,False," nepenepo iranmakaka v
+Gloss: RFN REFL-be.beautiful-appear-CAUS because RFN",46," nepenepo iranmakaka v
+Gloss:"
+OI980824KY.014,ピﾘカ チセ V ポロンノ アン ワ 、 V,There were many beautiful houses.,"pirka cise v poronno an w_a , v",be.good house サケヘ be.big-EP-ADV exist.SG and RFN,"pirka cise v poronno an w_a , v",be.good house be.big/old many exist.SG and,ok,False," pirka cise v poronno an w_a , v
+Gloss: be.good house be.big/old many exist.SG and",43," pirka cise v poronno an w_a , v
+Gloss:"
+OI980824KY.015,アｼ ル コンナ V メウナタラ V,The sight of standing [houses] [from above] was imposing.,as ru konna v mewnatara v,stand.SG track RTM RFN be.imposing RFN,as ru konna v mewnatara v,stand.SG NMLZ ADV ADV ADV RFN RFN,ok,False," as ru konna v mewnatara v
+Gloss: stand.SG NMLZ ADV ADV ADV RFN RFN",34," as ru konna v mewnatara v
+Gloss:"
+OI980824KY.016,ア= エラヤﾌﾟ コﾛ 、 V ホシピ =アン ナ 、 V スイ 、,I was delighted at [that] and came back [to the ainu village]. again,"a= erayap kor , v hosipi =an na , v suy ,",4.A=about.APPL-admire and RFN return=4.S SGST RFN again,"a= erayap kor , v hosipi =an na , v suy ,",4.(A)=be.delighted at when/if RFN return 4.S and again RFN,ok,False," a= erayap kor , v hosipi =an na , v suy ,
+Gloss: 4.(A)=be.delighted at when/if RFN return 4.S and again RFN",59," a= erayap kor , v hosipi =an na , v suy ,
+Gloss:"
+OI980824KY.017,コタン コﾛ クﾙ ソイケ タ エｸ =アン ルウェ ネ V,I actually came to the gateway of the village chief's house.,kotan kor kur soyke ta ek =an ruwe ne v,village have person outside-place to come.SG=4.S INFR.EV COP RFN,kotan kor kur soyke ta ek =an ruwe ne v,village have person gateway at come.SG=4.S INFR.EV COP PERF.SG,ok,False," kotan kor kur soyke ta ek =an ruwe ne v
+Gloss: village have person gateway at come.SG=4.S INFR.EV COP PERF.SG",63," kotan kor kur soyke ta ek =an ruwe ne v
+Gloss:"
+OI980824KY.018,インカﾗ =アン アワ 、 V トゥ メノコ アン ワ 、 V,I looked around. there were two women.,"inkar =an awa , v tu menoko an w_a , v",look=4.S while RFN two woman exist.SG and RFN,"inkar =an awa , v tu menoko an w_a , v",look=4.S and two woman exist.SG and RFN and,ok,False," inkar =an awa , v tu menoko an w_a , v
+Gloss: look=4.S and two woman exist.SG and RFN and",44," inkar =an awa , v tu menoko an w_a , v
+Gloss:"
+OI980824KY.019,シネ メノコ V イテセ コﾛ アン V,One woman was weaving a straw mat.,sine menoko v itese kor an v,one woman RFN APASS-weave and exist.SG RFN,sine menoko v itese kor an v,one woman weave and exist.SG QR,ok,False," sine menoko v itese kor an v
+Gloss: one woman weave and exist.SG QR",32," sine menoko v itese kor an v
+Gloss:"
+OI980824KY.020,シネ メノコ V ケメイキ コﾛ アン V,Another woman was doing needlework.,sine menoko v kemeyki kor an v,one woman RFN NI.needle-with.APPL-APASS-do and exist.SG RFN,sine menoko v kemeyki kor an v,another woman/wife NEED NEED exist.SG PL,ok,False," sine menoko v kemeyki kor an v
+Gloss: another woman/wife NEED NEED exist.SG PL",41," sine menoko v kemeyki kor an v
+Gloss:"
+OI980824KY.021,キ アクス コタン コﾛ クﾙ V エネ ハウェアン イ 、 V,Then the village chief said:,"ki akusu kotan kor kur v ene hawean h_i , v",do then village have person RFN like.this voice-POSS-exist.SG thing/place/time RFN,"ki akusu kotan kor kur v ene hawean h_i , v",then village have person POSS thing/place/time like.this voice-POSS-exist.SG thing/place/time,ok,False," ki akusu kotan kor kur v ene hawean h_i , v
+Gloss: then village have person POSS thing/place/time like.this voice-POSS-exist.SG thing/place/time",94," ki akusu kotan kor kur v ene hawean h_i , v
+Gloss:"
+OI980824KY.022,“メノコウタﾗ 、 V カムイ パヨカイ ノイネ フマｼ ナ 、,"“women, it sounds like the god is walking about.","“menokoutar , v kamuy payokay noyne humas na ,",woman-PL RFN god walk.about look.as sound/feeling-stand.SG SGST,"“menokoutar , v kamuy payokay noyne humas na ,",woman-PL-RF.ACS RFN god woman-PLF.ACS REFL-walk REFL-stand REFL-stand SGST SGS,ok,False," “menokoutar , v kamuy payokay noyne humas na ,
+Gloss: woman-PL-RF.ACS RFN god woman-PLF.ACS REFL-walk REFL-stand REFL-stand SGST SGS",79," “menokoutar , v kamuy payokay noyne humas na ,
+Gloss:"
+OI980824KY.023,オリパｸ キ ヤン”、 V,Please act politely!”,"oripak ki yan”, v",be.humble do IMP.POL RFN,"oripak ki yan”, v",APPE do apologize and RFN,ok,False," oripak ki yan”, v
+Gloss: APPE do apologize and RFN",26," oripak ki yan”, v
+Gloss:"
+OI980824KY.024,セコﾛ 、 コタン コﾛ クﾙ ハウェアン アワ 、,Said the village chief.,"sekor , kotan kor kur hawean awa ,",QUOT village have person voice-POSS-exist.SG while,"sekor , kotan kor kur hawean awa ,",QUOT village have person APASS-have.say,ok,False," sekor , kotan kor kur hawean awa ,
+Gloss: QUOT village have person APASS-have.say",40," sekor , kotan kor kur hawean awa ,
+Gloss:"
+OI980824KY.025,エトコ タ サパハ ウｸ ワ 、 V,The [women] had taken off their hats [even] before [they were told to].,"etoko ta sapaha uk wa , v",before-POSS at head-POSS take.SG and RFN,"etoko ta sapaha uk wa , v",hat at head-POSS take.SG and RFN,ok,False," etoko ta sapaha uk wa , v
+Gloss: hat at head-POSS take.SG and RFN",33," etoko ta sapaha uk wa , v
+Gloss:"
+OI980824KY.026,カﾗ ペ マコライェ 、 V オリパｸ キ ワ オカイ ルウェ ア= ヌカﾗ ナ,I saw that the women had put aside what they had been doing and [thus] acted politely.,"kar pe makoraye , v oripak ki wa okay ruwe a= nukar na",make thing/person NI.behind-to.APPL-move サケヘ be.humble do and exist.PL NMLZ 4.A=see SGST,"kar pe makoraye , v oripak ki wa okay ruwe a= nukar na",make thing/person woman-PL-COP RFN do and exist.PL INFR.EV 4.A=see SGST SG,ok,False," kar pe makoraye , v oripak ki wa okay ruwe a= nukar na
+Gloss: make thing/person woman-PL-COP RFN do and exist.PL INFR.EV 4.A=see SGST SG",75," kar pe makoraye , v oripak ki wa okay ruwe a= nukar na
+Gloss:"
+OI980824KY.027,V “ネペネポ ウイタｸヌ ルウェ” セコﾛ ヤイヌ =アン ワ 、,"“oh, how obedient they are indeed!” i thought.","v “nepenepo uitaknu ruwe” sekor yaynu =an w_a ,",RFN what-like.this-DIM REC-word-hear INFR.EV QUOT think-UNK=4.S and,"v “nepenepo uitaknu ruwe” sekor yaynu =an w_a ,",RFN how old-ADV be.obedient QUOT think=4.S and,ok,False," v “nepenepo uitaknu ruwe” sekor yaynu =an w_a ,
+Gloss: RFN how old-ADV be.obedient QUOT think=4.S and",47," v “nepenepo uitaknu ruwe” sekor yaynu =an w_a ,
+Gloss:"
+OI980824KY.028,ア= エラヤﾌﾟ コﾛ ホシピ =アン ルウェ ネ ナ V,"Being delighted at [that], i went home.",a= erayap kor hosipi =an ruwe ne na v,4.A=about.APPL-admire and return=4.S INFR.EV COP SGST RFN,a= erayap kor hosipi =an ruwe ne na v,4.A=about.APPL-be.glad when/if go.to.home 4.S INFR.EV COP SGST SGS,ok,False," a= erayap kor hosipi =an ruwe ne na v
+Gloss: 4.A=about.APPL-be.glad when/if go.to.home 4.S INFR.EV COP SGST SGS",67," a= erayap kor hosipi =an ruwe ne na v
+Gloss:"
+OI980824KY.029,セコﾛ 、 カンナ カムイ イソイタｸ ルウェ ネ,That is the story told by the thunder god.,"sekor , kanna kamuy isoytak ruwe ne",QUOT thunder god tell.stories INFR.EV COP,"sekor , kanna kamuy isoytak ruwe ne",QUOT thunder god tell.stories INFR.EV COP,ok,False," sekor , kanna kamuy isoytak ruwe ne
+Gloss: QUOT thunder god tell.stories INFR.EV COP",42," sekor , kanna kamuy isoytak ruwe ne
+Gloss:"
+OI981027KY.001,V シネ アマﾑ ヌﾑ V チ= トｸパトｸパ 、 V,"I pecked and pecked at a grain of rice, [grinding it into powder].","v sine amam num v ci= tokpatokpa , v",RFN one cereal/rice grain RFN 1PL.EXC.A=peck-peck RFN,"v sine amam num v ci= tokpatokpa , v",RFN one grain of rice RFN 1PL.EXC.A=grind-grind-grind grind-grind,ok,False," v sine amam num v ci= tokpatokpa , v
+Gloss: RFN one grain of rice RFN 1PL.EXC.A=grind-grind-grind grind-grind",66," v sine amam num v ci= tokpatokpa , v
+Gloss:"
+OI981027KY.002,サケヘ チ= カﾗ V,I was making rice-wine of [that].,sakehe ci= kar v,rice.wine-POSS 1PL.EXC.A=make RFN,sakehe ci= kar v,rice-wine 1PL.EXC.A=make RFN,ok,False," sakehe ci= kar v
+Gloss: rice-wine 1PL.EXC.A=make RFN",29," sakehe ci= kar v
+Gloss:"
+OI981027KY.003,カムイ オピッタ V V= エタッカﾗ ナ 、 V,I invited all of the gods to [the party].,"kamuy opitta v c= etakkar na , v",god all RFN 1PL.EXC.A=to.APPL-invite-TR SGST RFN,"kamuy opitta v c= etakkar na , v",god all RFN RFN NI.appear together.with NI.appear and,ok,False," kamuy opitta v c= etakkar na , v
+Gloss: god all RFN RFN NI.appear together.with NI.appear and",54," kamuy opitta v c= etakkar na , v
+Gloss:"
+OI981027KY.004,エヤミ オッカヨ カ V V= エタッカﾗ ナ 、 V,"I invited the jay man to [the party],","eyami okkayo ka v c= etakkar na , v",jay man even RFN 1PL.EXC.A=to.APPL-invite-TR SGST RFN,"eyami okkayo ka v c= etakkar na , v",APASS-be.attentive.PF-man man RFN RFN 4.A=invite PL and,ok,False," eyami okkayo ka v c= etakkar na , v
+Gloss: APASS-be.attentive.PF-man man RFN RFN 4.A=invite PL and",56," eyami okkayo ka v c= etakkar na , v
+Gloss:"
+OI981027KY.005,パｼクﾙ オッカヨ カ V V= エタッカﾗ ナ 、 V,I invited the crow man to [the party].,"paskur okkayo ka v c= etakkar na , v",crow man even RFN 1PL.EXC.A=to.APPL-invite-TR SGST RFN,"paskur okkayo ka v c= etakkar na , v",crow man even RFN RFN 4.A=about.APPL-invite and,ok,False," paskur okkayo ka v c= etakkar na , v
+Gloss: crow man even RFN RFN 4.A=about.APPL-invite and",48," paskur okkayo ka v c= etakkar na , v
+Gloss:"
+OI981027KY.006,トゥッコ レﾚコ ネ ワ 、 V,"Two or three days later [lit. ‘it was two [or] three days and'],","tutko rerko ne wa , v",two.days three.days COP and RFN,"tutko rerko ne wa , v",two.days three.days what RFN and,ok,False," tutko rerko ne wa , v
+Gloss: two.days three.days what RFN and",33," tutko rerko ne wa , v
+Gloss:"
+OI981027KY.008,イク =アン キ ナ 、 V,"We drank,","iku =an ki na , v",APASS-drink=4.S do SGST RFN,"iku =an ki na , v",REFL-drink 4.S do SGST RFN,ok,False," iku =an ki na , v
+Gloss: REFL-drink 4.S do SGST RFN",27," iku =an ki na , v
+Gloss:"
+OI981027KY.009,カムイ オピッタ V エウコヤイコプンテｸ V,All the gods rejoiced at [that] together.,kamuy opitta v eukoyaykopuntek v,god all RFN at.APPL-REC-to.APPL-REFL-rejoice.about RFN,kamuy opitta v eukoyaykopuntek v,god all RFN REFL-be.rejoiced.at.be.rejoiced.at,ok,False," kamuy opitta v eukoyaykopuntek v
+Gloss: god all RFN REFL-be.rejoiced.at.be.rejoiced.at",47," kamuy opitta v eukoyaykopuntek v
+Gloss:"
+OI981027KY.011,イク ケｼ アン コﾛ 、 V,At the end of the drinking party,"iku kes an kor , v",APASS-drink end exist.SG and RFN,"iku kes an kor , v",drink luggage exist.SG when/if RFN,ok,False," iku kes an kor , v
+Gloss: drink luggage exist.SG when/if RFN",35," iku kes an kor , v
+Gloss:"
+OI981027KY.012,エヤミ オッカヨ V,The jay man,eyami okkayo v,jay man RFN,eyami okkayo v,somewhere man RFN,ok,False," eyami okkayo v
+Gloss: somewhere man RFN",18," eyami okkayo v
+Gloss:"
+OI981027KY.013,タﾌﾟカﾗタﾌﾟカﾗ V エソイネ ソイネ V,Danced out of the room.,tapkartapkar v esoyne soyne v,dance-dance RFN head.PF.POSS-outside-COP outside-COP RFN,tapkartapkar v esoyne soyne v,room-INTR.PL-inside-ADV RFN outside-COP RFN RFN,ok,False," tapkartapkar v esoyne soyne v
+Gloss: room-INTR.PL-inside-ADV RFN outside-COP RFN RFN",48," tapkartapkar v esoyne soyne v
+Gloss:"
+OI981027KY.014,イルカ アン コﾛ 、 V,He was [outside] for a short while and,"iruka an kor , v",for.a.short.time exist.SG and RFN,"iruka an kor , v",RFN exist.SG when/if RFN,ok,False," iruka an kor , v
+Gloss: RFN exist.SG when/if RFN",25," iruka an kor , v
+Gloss:"
+OI981027KY.015,シネン ネ ホシピ ワ エｸ ナ 、 V,Returned alone.,"sinen ne hosipi wa ek na , v",one-person.CLF COP return and come.SG SGST RFN,"sinen ne hosipi wa ek na , v",one-person.CLF COP return and come.SG RFN SGST,ok,False," sinen ne hosipi wa ek na , v
+Gloss: one-person.CLF COP return and come.SG RFN SGST",47," sinen ne hosipi wa ek na , v
+Gloss:"
+OI981027KY.016,シネ ニセウ ヌﾑ V エクパ カネ,"Holding a single acorn by its top [lit. ‘by its head'] in his mouth,",sine nisew num v ekupa kane,one acorn grain RFN head.PF.POSS-bite and,sine nisew num v ekupa kane,head attach.an.acorn to RFN swallow and do,ok,False," sine nisew num v ekupa kane
+Gloss: head attach.an.acorn to RFN swallow and do",43," sine nisew num v ekupa kane
+Gloss:"
+OI981027KY.017,V ホシピ ワ エｸ ナ 、 V,[the jay man] returned.,"v hosipi wa ek na , v",RFN return and come.SG SGST RFN,"v hosipi wa ek na , v",RFN return and come.SG RFN SGST,ok,False," v hosipi wa ek na , v
+Gloss: RFN return and come.SG RFN SGST",32," v hosipi wa ek na , v
+Gloss:"
+OI981027KY.018,カムイ オピッタ V エミナレ V,He made all the gods laugh at [that].,kamuy opitta v eminare v,god all RFN about.APPL-laugh-CAUS RFN,kamuy opitta v eminare v,god all RFN laugh at RFN,ok,False," kamuy opitta v eminare v
+Gloss: god all RFN laugh at RFN",25," kamuy opitta v eminare v
+Gloss:"
+OI981027KY.019,キ アクス 、 V パｼクﾙ オッカヨ V インカリンカﾗ 、 V,Then the crow man watched [this] attentively,"ki akusu , v paskur okkayo v inkarinkar , v",do then RFN crow man RFN look-look RFN,"ki akusu , v paskur okkayo v inkarinkar , v",do then RFN crow man-DIM RFN look.attach,ok,False," ki akusu , v paskur okkayo v inkarinkar , v
+Gloss: do then RFN crow man-DIM RFN look.attach",41," ki akusu , v paskur okkayo v inkarinkar , v
+Gloss:"
+OI981027KY.020,チソイナライェ V,Went outside [and],cisoynaraye v,RES-NI.outside-move-TR.SG RFN,cisoynaraye v,outside-INTR.SG-RF RFN,ok,False," cisoynaraye v
+Gloss: outside-INTR.SG-RF RFN",23," cisoynaraye v
+Gloss:"
+OI981027KY.021,ナニ ホシピ ワ エｸ ナ 、 V,Came back soon.,"nani hosipi wa ek na , v",immediately return and come.SG SGST RFN,"nani hosipi wa ek na , v",soon return and come.SG RFN SGST,ok,False," nani hosipi wa ek na , v
+Gloss: soon return and come.SG RFN SGST",33," nani hosipi wa ek na , v
+Gloss:"
+OI981027KY.022,インカﾗ =アン アワ 、 V,"When i looked around,","inkar =an awa , v",look=4.S while RFN,"inkar =an awa , v",look=4.S then RECESS,ok,False," inkar =an awa , v
+Gloss: look=4.S then RECESS",21," inkar =an awa , v
+Gloss:"
+OI981027KY.023,ポロ シ タｸタｸ V エクパ カネ 、 V,"[the crow man], holding a huge chunk of dung in his mouth,","poro si taktak v ekupa kane , v",be.big/old dung lump-lump RFN head.PF.POSS-bite and RFN,"poro si taktak v ekupa kane , v",be.big/old thing/person mouth-INTR.SG and RFN dunk.gravity-INTR.SG and,ok,False," poro si taktak v ekupa kane , v
+Gloss: be.big/old thing/person mouth-INTR.SG and RFN dunk.gravity-INTR.SG and",71," poro si taktak v ekupa kane , v
+Gloss:"
+OI981027KY.025,カムイ オピッタ V イルｼカ キ ワ 、 V,All the gods got angry and,"kamuy opitta v iruska ki wa , v",god all RFN APASS-be.angry.with.sth do and RFN,"kamuy opitta v iruska ki wa , v",god appear.RFN and APASS-be.angry.with do and,ok,False," kamuy opitta v iruska ki wa , v
+Gloss: god appear.RFN and APASS-be.angry.with do and",46," kamuy opitta v iruska ki wa , v
+Gloss:"
+OI981027KY.026,パｼクﾙ オッカヨ V ア= ウコキッキｸ ナ 、 V,"The crow man was beaten by everyone,","paskur okkayo v a= ukokikkik na , v",crow man RFN 4.A=REC-with.APPL-hit-hit SGST RFN,"paskur okkayo v a= ukokikkik na , v",crow man RFN 4.A=be.beaten-STIM.PL SGST SGS,ok,False," paskur okkayo v a= ukokikkik na , v
+Gloss: crow man RFN 4.A=be.beaten-STIM.PL SGST SGS",44," paskur okkayo v a= ukokikkik na , v
+Gloss:"
+OI981027KY.027,ア= ライケ ワ イサﾑ 、 V,Killed and,"a= rayke wa isam , v",4.A=die-CAUS and not.exist RFN,"a= rayke wa isam , v",4.A=die-CAUS and not.exist INFR.EV COP,ok,False," a= rayke wa isam , v
+Gloss: 4.A=die-CAUS and not.exist INFR.EV COP",39," a= rayke wa isam , v
+Gloss:"
+OI981027KY.028,エソイネ ア= オスラ ワ アン ナ 、 V,Thrown away outside.,"esoyne a= osura wa an na , v",head.PF.POSS-outside-COP 4.A=throw.away-TR.SG and exist.SG SGST RFN,"esoyne a= osura wa an na , v",outside-COMP 4.A=throw-away and exist.SG RFN SGST,ok,False," esoyne a= osura wa an na , v
+Gloss: outside-COMP 4.A=throw-away and exist.SG RFN SGST",50," esoyne a= osura wa an na , v
+Gloss:"
+OI981027KY.029,カムイ オピッタ イルｼカ ワ 、 “テ ワノ アナｸ,All the gods got angry: “from now on,"kamuy opitta iruska wa , “te wano anak",god all APASS-be.angry.with.sth and now from-ADV TOP,"kamuy opitta iruska wa , “te wano anak",god all APASS-be.angry.with.sth and now from-ADV TOP,ok,False," kamuy opitta iruska wa , “te wano anak
+Gloss: god all APASS-be.angry.with.sth and now from-ADV TOP",53," kamuy opitta iruska wa , “te wano anak
+Gloss:"
+OI981027KY.030,エネ アン イチャッケレ イコイサンパ アナｸ ソモ アン ナンコﾛ ナ”,There should be no such dirty imitating of people.”,ene an icakkere ikoysanpa anak somo an nankor_ na”,like.this exist.SG dirty APASS-to.APPL-copy TOP NEG exist.SG probably SGST,ene an icakkere ikoysanpa anak somo an nankor_ na”,like.this exist.SG be.dirty copy.PF-cop-should.PROG TOP NEG exist.SG if exist.SG,ok,False," ene an icakkere ikoysanpa anak somo an nankor_ na”
+Gloss: like.this exist.SG be.dirty copy.PF-cop-should.PROG TOP NEG exist.SG if exist.SG",81," ene an icakkere ikoysanpa anak somo an nankor_ na”
+Gloss:"
+OI981027KY.032,ホシッパ ルウェ ネ ナ V,The gods went home.,hosippa ruwe ne na v,return-PL INFR.EV COP SGST RFN,hosippa ruwe ne na v,return.PL-UNK INFR.EV COP SGST RFN,ok,False," hosippa ruwe ne na v
+Gloss: return.PL-UNK INFR.EV COP SGST RFN",35," hosippa ruwe ne na v
+Gloss:"
+OI981225UP.001,ムｼ ア= ネ ワ アン =アン ペ ネ ヒケ,I was a fly and [so] i lived.,mus a= ne wa an =an pe ne hike,fly 4.A=COP and exist.SG=4.S thing/person COP but,mus a= ne wa an =an pe ne hike,fly 4.A=COP and exist.SG=4.S NMLZ COP but,ok,False," mus a= ne wa an =an pe ne hike
+Gloss: fly 4.A=COP and exist.SG=4.S NMLZ COP but",42," mus a= ne wa an =an pe ne hike
+Gloss:"
+OI981225UP.003,ポロ チセ オﾛ タ シネン ネ アン ペ アン =アン ルウェ,It is a fact that i lived alone in a big house.,poro cise or_ ta sinen ne an pe an =an ruwe,be.big/old house place at one-person.CLF as exist.SG thing/person exist.SG=4.S INFR.EV,poro cise or_ ta sinen ne an pe an =an ruwe,be.big/old house place at one.day COP exist.SG NMLZ exist.SG 4.S INFR.EV by,ok,False," poro cise or_ ta sinen ne an pe an =an ruwe
+Gloss: be.big/old house place at one.day COP exist.SG NMLZ exist.SG 4.S INFR.EV by",76," poro cise or_ ta sinen ne an pe an =an ruwe
+Gloss:"
+OI981225UP.004,シネアンペタ,"One day,",sineanpeta,one.day,sineanpeta,oneady-,ok,False," sineanpeta
+Gloss: oneady-",8," sineanpeta
+Gloss:"
+OI981225UP.006,ワ ソイネ =アン ワ インカﾗ =アン アクス,"When i went out and looked around, [i saw that]",w_a soyne =an w_a inkar =an akusu,and outside-COP=4.S and look=4.S then,w_a soyne =an w_a inkar =an akusu,and outside-COP=4.S and look=4.S then,ok,False," w_a soyne =an w_a inkar =an akusu
+Gloss: and outside-COP=4.S and look=4.S then",38," w_a soyne =an w_a inkar =an akusu
+Gloss:"
+OI981225UP.008,アｼ ワ オカイ,They were standing.,as wa okay,stand.SG and exist.PL,as wa okay,stand.SG and exist.PL,ok,False," as wa okay
+Gloss: stand.SG and exist.PL",22," as wa okay
+Gloss:"
+OI981225UP.009,ニマラハ チセ カ ペカ オマナン コﾛ アン ヒ ア= エラムアン ワ,I realized that a part of them was walking on the roof of the house.,nimaraha cise ka peka omanan kor an hi a= eramuan wa,half-POSS house top to go.SG-exist.SG and exist.SG thing/place/time 4.A=know and,nimaraha cise ka peka omanan kor an hi a= eramuan wa,roof-top even roof-top walk and exist.SG thing/place/time 4.A=about.APPL-see and,ok,False," nimaraha cise ka peka omanan kor an hi a= eramuan wa
+Gloss: roof-top even roof-top walk and exist.SG thing/place/time 4.A=about.APPL-see and",81," nimaraha cise ka peka omanan kor an hi a= eramuan wa
+Gloss:"
+OI981225UP.010,ア= エラムトゥイ クス,"As i was surprised at [that],",a= eramutuy kusu,4.A=about.APPL-NI.heart-POSS-cut because,a= eramutuy kusu,4.A=about.APPL-NI.heart-cut because,ok,False," a= eramutuy kusu
+Gloss: 4.A=about.APPL-NI.heart-cut because",36," a= eramutuy kusu
+Gloss:"
+OI981225UP.011,ホユプ =アン ワ ウラユｼナイ ウン アﾗパ =アン,I ran [out] and went to [the village of] urayusnay.,hoyupu =an wa urayusnay un arpa =an,run=4.S and Urayusnay to go.SG=4.S,hoyupu =an wa urayusnay un arpa =an,run=4.S and URayusnay place to go.SG=4.S,ok,False," hoyupu =an wa urayusnay un arpa =an
+Gloss: run=4.S and URayusnay place to go.SG=4.S",41," hoyupu =an wa urayusnay un arpa =an
+Gloss:"
+OI981225UP.012,ア= エアスラニ クス アﾗパ =アン,"I went to warn the people about [the raid],",a= easurani kusu arpa =an,4.A=about.APPL-NI.rumor-hold.SG for go.SG=4.S,a= easurani kusu arpa =an,4.A=unknown because go.SG=4.S,ok,False," a= easurani kusu arpa =an
+Gloss: 4.A=unknown because go.SG=4.S",30," a= easurani kusu arpa =an
+Gloss:"
+OI981225UP.013,ホユプ =アン ワ アﾗパ =アン ワ,I went running.,hoyupu =an w_a arpa =an w_a,run=4.S and go.SG=4.S and,hoyupu =an w_a arpa =an w_a,run=4.S and go.SG=4.S and,ok,False," hoyupu =an w_a arpa =an w_a
+Gloss: run=4.S and go.SG=4.S and",26," hoyupu =an w_a arpa =an w_a
+Gloss:"
+OI981225UP.015,“タﾌﾟネ タﾌﾟネ 、,"“in fact,","“tapne tapne ,",this-as this-as,"“tapne tapne ,",this-as this,ok,False," “tapne tapne ,
+Gloss: this-as this",13," “tapne tapne ,
+Gloss:"
+OI981225UP.016,トパットゥミ クニ ﾌﾟ ウタﾗ ポロンノ アﾗキ,Many people who were expected to make a night raid came,topattumi kuni p utar poronno arki,go.for.a.naight.attack going/should NMLZ people be.big-EP-ADV come.PL,topattumi kuni p utar poronno arki,go.for.a.naight.attack should/going/surely thing/person people be.big-EP-ADV come.PL,ok,False," topattumi kuni p utar poronno arki
+Gloss: go.for.a.naight.attack should/going/surely thing/person people be.big-EP-ADV come.PL",85," topattumi kuni p utar poronno arki
+Gloss:"
+OI981225UP.017,ワ オカイ ルウェ ネ”,And stayed.”,wa okay ruwe ne”,and exist.PL INFR.EV COP,wa okay ruwe ne”,and exist.PL INFR.EV COP,ok,False," wa okay ruwe ne”
+Gloss: and exist.PL INFR.EV COP",25," wa okay ruwe ne”
+Gloss:"
+OI981225UP.019,フﾑセ コﾛ アｼ テｸ ア コﾛカ,"[the village chief] raised a cry, [he] suddenly stood up, but",humse kor as tek a korka,roar and stand.SG momentary PERF.SG but,humse kor as tek a korka,village-have and stand.SG time place but by,ok,False," humse kor as tek a korka
+Gloss: village-have and stand.SG time place but by",44," humse kor as tek a korka
+Gloss:"
+OI981225UP.020,ア ワ オロワ,[then] sat down. after that,a wa orowa,sit.SG and then,a wa orowa,sit.SG and then,ok,False," a wa orowa
+Gloss: sit.SG and then",16," a wa orowa
+Gloss:"
+OI981225UP.022,コタン エピッタ エアスラニ ワ,Warned [the people] about [the raid] all over the village.,kotan epitta easurani wa,village all.over about.APPL-NI.rumor-hold.SG and,kotan epitta easurani wa,village all.over APASS-sprinkle-TR.SG about.APPENSE-appear.PL and,ok,False," kotan epitta easurani wa
+Gloss: village all.over APASS-sprinkle-TR.SG about.APPENSE-appear.PL and",66," kotan epitta easurani wa
+Gloss:"
+OI981225UP.023,コタン コﾛ ウタﾗ ポロンノ,Many villagers,kotan kor utar poronno,village have people be.big-EP-ADV,kotan kor utar poronno,village have kin/people many-,ok,False," kotan kor utar poronno
+Gloss: village have kin/people many-",30," kotan kor utar poronno
+Gloss:"
+OI981225UP.024,ニｼパ ウタﾗ ウウェカﾗパ ワ,[and] the rich men came together.,nispa utar uwekarpa wa,rich.man PL REC-EP-face and,nispa utar uwekarpa wa,rich.man PL APASS-together-PLACE,ok,False," nispa utar uwekarpa wa
+Gloss: rich.man PL APASS-together-PLACE",33," nispa utar uwekarpa wa
+Gloss:"
+OI981225UP.025,オロワノ トゥミノンノイタｸパ,After that they prayed [and],orowano tuminonnoitakpa,then-ADV NI.battle-pray.Gods.for-PL,orowano tuminonnoitakpa,then then-ADV REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-,ok,True," orowano tuminonnoitakpa
+Gloss: then then-ADV REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-REC-",1023," orowano tuminonnoitakpa
+Gloss:"
+OI981225UP.026,トゥミノンノイタｸパ アイネ,"Prayed to the gods for their help in the battle. finally,",tuminonnoitakpa ayne,NI.battle-pray.Gods.for-PL finally,tuminonnoitakpa ayne,god-PL-PRS-help-PL-finally finally,ok,False," tuminonnoitakpa ayne
+Gloss: god-PL-PRS-help-PL-finally finally",35," tuminonnoitakpa ayne
+Gloss:"
+OI981225UP.027,コタン パ ワ ポロ ケﾑ タｸ ホプニ ワ,A big clot of blood flew from the upper part of the village and,kotan pa wa poro kem tak hopuni wa,village upper.part from be.big/old blood lump bottom.PF-lift-TR.SG and,kotan pa wa poro kem tak hopuni wa,village upper.part from big blood lump bottom.PF-lift-TR.SG and,ok,False," kotan pa wa poro kem tak hopuni wa
+Gloss: village upper.part from big blood lump bottom.PF-lift-TR.SG and",64," kotan pa wa poro kem tak hopuni wa
+Gloss:"
+OI981225UP.028,コタン ケｼ ワ ハチﾘ ナ,Fell down on the lower part of the village.,kotan kes wa hacir na,village end from fall.down SGST,kotan kes wa hacir na,village end from be.bad and,ok,False," kotan kes wa hacir na
+Gloss: village end from be.bad and",28," kotan kes wa hacir na
+Gloss:"
+OI981225UP.029,“ウェン ルウェ ネ ワ” セコﾛ ネ 、 スイ,It was [said] to be really terrible. again,"“wen ruwe ne wa” sekor_ ne , suy",be.bad INFR.EV COP FIN QUOT COP again,"“wen ruwe ne wa” sekor_ ne , suy",be.bad INFR.EV COP and QUOT COP again,ok,False," “wen ruwe ne wa” sekor_ ne , suy
+Gloss: be.bad INFR.EV COP and QUOT COP again",38," “wen ruwe ne wa” sekor_ ne , suy
+Gloss:"
+OI981225UP.030,カムイオロイタｸ コﾛ オカイ アクス,"They were praying to the gods, then",kamuy'oroitak kor okay akusu,NI.god-place-POSS-at.APPL and exist.PL then,kamuy'oroitak kor okay akusu,god-PL-POSS to.exist then exist.PL,ok,False," kamuy'oroitak kor okay akusu
+Gloss: god-PL-POSS to.exist then exist.PL",35," kamuy'oroitak kor okay akusu
+Gloss:"
+OI981225UP.031,コタン ケｼ ワ ポロ ケﾑ タｸ ホプニ ワ,A big clot of blood flew from the lower part of the village and,kotan kes wa poro kem tak hopuni wa,village end from be.big/old blood lump bottom.PF-lift-TR.SG and,kotan kes wa poro kem tak hopuni wa,village end fly from bottom.PF-lift-TR.SG blood lump from bottom,ok,False," kotan kes wa poro kem tak hopuni wa
+Gloss: village end fly from bottom.PF-lift-TR.SG blood lump from bottom",65," kotan kes wa poro kem tak hopuni wa
+Gloss:"
+OI981225UP.032,コタン パ ウン ハチﾘ ナ,Fell down on the upper part of the village.,kotan pa un hacir na,village upper.part at fall.down SGST,kotan pa un hacir na,village upper.part to be.big.and.strong by,ok,False," kotan pa un hacir na
+Gloss: village upper.part to be.big.and.strong by",43," kotan pa un hacir na
+Gloss:"
+OI981225UP.033,“ウェン ルウェ ネ” セコﾛ ハウェオカ コﾛ,[everyone] said that it was really terrible.,“wen ruwe ne” sekor haweoka kor,be.bad INFR.EV COP QUOT voice-POSS-exist.PL and,“wen ruwe ne” sekor haweoka kor,bad INFR.EV COP QUOT voice-POSS-exist.PL when/if,ok,False," “wen ruwe ne” sekor haweoka kor
+Gloss: bad INFR.EV COP QUOT voice-POSS-exist.PL when/if",49," “wen ruwe ne” sekor haweoka kor
+Gloss:"
+OI981225UP.034,イノンノイタｸ ア イノンノイタｸ ア アイネ 、,[the villagers] prayed and prayed and finally,"inonnoitak a inonnoitak a ayne ,",pray ITR pray ITR finally,"inonnoitak a inonnoitak a ayne ,",pray and pray and finally finally,ok,False," inonnoitak a inonnoitak a ayne ,
+Gloss: pray and pray and finally finally",34," inonnoitak a inonnoitak a ayne ,
+Gloss:"
+OI981225UP.035,コタン ノｼキ ワ ポロ ケﾑ タｸ ホプニ ワ コタン エンカ タ ヤｼケ ワ,A big clot of blood flew from the middle of the village and split [into two] over the village.,kotan noski wa poro kem tak hopuni wa kotan enka ta yaske wa,village middle from be.big/old blood lump bottom.PF-lift-TR.SG and village above at tear-INTR and,kotan noski wa poro kem tak hopuni wa kotan enka ta yaske wa,village middle to be.big blood lump bottom.PF-lift-TR.SG and village inside.inside at.APPL-split and village,ok,False," kotan noski wa poro kem tak hopuni wa kotan enka ta yaske wa
+Gloss: village middle to be.big blood lump bottom.PF-lift-TR.SG and village inside.inside at.APPL-split and village",109," kotan noski wa poro kem tak hopuni wa kotan enka ta yaske wa
+Gloss:"
+OI981225UP.036,コタン パ ウン シネ ﾌﾟ ハチﾘ 、,"One piece fell down on the upper end of the village,","kotan pa un sine p hacir ,",village upper.part at one person/thing fall.down,"kotan pa un sine p hacir ,",village upper.part live.at/belong.to one piece NMLZ beside-INTR-IN,ok,False," kotan pa un sine p hacir ,
+Gloss: village upper.part live.at/belong.to one piece NMLZ beside-INTR-IN",67," kotan pa un sine p hacir ,
+Gloss:"
+OI981225UP.037,シネ ﾌﾟ コタン ケｼ ウン ハチﾘ,Another piece fell down on the lower part of the village.,sine p kotan kes un hacir,one person/thing village end at fall.down,sine p kotan kes un hacir,another piece village end to be.black-CAUS,ok,False," sine p kotan kes un hacir
+Gloss: another piece village end to be.black-CAUS",43," sine p kotan kes un hacir
+Gloss:"
+OI981225UP.038,アクス “タネ ピﾘカ シリ ネ” セコﾛ ネ 、,"Then they said, “it looks as if it is already enough.”","akusu “tane pirka siri ne” sekor ne ,",then already be.good VIS.EV COP QUOT COP,"akusu “tane pirka siri ne” sekor ne ,",then already be.good VIS.EV COP QUOT COP and,ok,False," akusu “tane pirka siri ne” sekor ne ,
+Gloss: then already be.good VIS.EV COP QUOT COP and",45," akusu “tane pirka siri ne” sekor ne ,
+Gloss:"
+OI981225UP.039,オロワノ 、 トゥミハヨｸパ キ コﾛ,After that they armed themselves.,"orowano , tumihayokpa ki kor",then-ADV battle-arm.oneself-PL do and,"orowano , tumihayokpa ki kor",then-ADV REFL-arm-POSS-do and do,ok,False," orowano , tumihayokpa ki kor
+Gloss: then-ADV REFL-arm-POSS-do and do",33," orowano , tumihayokpa ki kor
+Gloss:"
+OI981225UP.040,ニｼパ ウタﾗ トゥミハヨｸパ コﾛ オカイ 、 ワ,The rich men were arming themselves.,"nispa utar tumihayokpa kor okay , wa",rich.man PL battle-arm.oneself-PL and exist.PL and,"nispa utar tumihayokpa kor okay , wa",rich.man PL armor have exist.PL and,ok,False," nispa utar tumihayokpa kor okay , wa
+Gloss: rich.man PL armor have exist.PL and",36," nispa utar tumihayokpa kor okay , wa
+Gloss:"
+OI981225UP.041,トゥミハヨｸパ ワ オロワ,[the villages] armed themselves. after that,tumihayokpa wa orowa,battle-arm.oneself-PL and then,tumihayokpa wa orowa,APASS-army-make-CAUS and then,ok,False," tumihayokpa wa orowa
+Gloss: APASS-army-make-CAUS and then",30," tumihayokpa wa orowa
+Gloss:"
+OI981225UP.042,クンネ テレ ワ オカイ アクス シﾘクンネ アクス,"They were waiting for nightfall, then it grew dark.",kunne tere wa okay akusu sirkunne akusu,evening wait and exist.PL then NI.appearance-black then,kunne tere wa okay akusu sirkunne akusu,be.black wait and exist.PL then NI.appearance-black then,ok,False," kunne tere wa okay akusu sirkunne akusu
+Gloss: be.black wait and exist.PL then NI.appearance-black then",57," kunne tere wa okay akusu sirkunne akusu
+Gloss:"
+OI981225UP.043,ソンノ ポカ トパットゥミ クニ ﾌﾟ ウタﾗ ポロンノ アﾗキアﾗキ,Many people [the attackers] [started] coming and coming indeed to make a night raid.,sonno poka topattumi kuni p utar poronno arkiarki,truly only go.for.a.naight.attack going/should NMLZ people be.big-EP-ADV come.PL-come.PL,sonno poka topattumi kuni p utar poronno arkiarki,indeed many go.for.a.night.attack going/should NMN thing/person kin/people be.big-EP-ADV come.PL-CAUS,ok,False," sonno poka topattumi kuni p utar poronno arkiarki
+Gloss: indeed many go.for.a.night.attack going/should NMN thing/person kin/people be.big-EP-ADV come.PL-CAUS",102," sonno poka topattumi kuni p utar poronno arkiarki
+Gloss:"
+OI981225UP.044,オピッタ ア= トゥイェ ワ ア= ライケ ワ イサﾑ 、,We cut and killed all of them,"opitta a= tuye wa a= rayke wa isam ,",all 4.A=cut-TR.SG and 4.A=die-CAUS and not.exist,"opitta a= tuye wa a= rayke wa isam ,",all 4.(A)=top-POSS and 4.A=die-CAUS and not.exist-,ok,False," opitta a= tuye wa a= rayke wa isam ,
+Gloss: all 4.(A)=top-POSS and 4.A=die-CAUS and not.exist-",51," opitta a= tuye wa a= rayke wa isam ,
+Gloss:"
+OI981225UP.045,シネﾌﾟ カ イサﾑ ノ,[down] to the last person.,sinep ka isam no,one-thing.CLF even not.exist and,sinep ka isam no,one-thing.CLF even not.exist and,ok,False," sinep ka isam no
+Gloss: one-thing.CLF even not.exist and",33," sinep ka isam no
+Gloss:"
+OI981225UP.046,オピッタ ア= ライケ ワ イサﾑ 、 アクス ニｼパ ウタﾗ,We killed everyone. the rich men [said]:,"opitta a= rayke wa isam , akusu nispa utar",all 4.A=die-CAUS and not.exist then rich.man PL,"opitta a= rayke wa isam , akusu nispa utar",all 4.A=kill and not.exist then rich.man PL PL,ok,False," opitta a= rayke wa isam , akusu nispa utar
+Gloss: all 4.A=kill and not.exist then rich.man PL PL",47," opitta a= rayke wa isam , akusu nispa utar
+Gloss:"
+OI981225UP.048,サケカﾗ =アン ワ,Let us make rice-wine and,sakekar =an w_a,NI.liquor-make=4.S and,sakekar =an w_a,NI.liquor-make 4.S and,ok,False," sakekar =an w_a
+Gloss: NI.liquor-make 4.S and",23," sakekar =an w_a
+Gloss:"
+OI981225UP.049,ムｼ カムイ ア= ノミ クｼ ネ” セコﾛ ハウェオカ コﾛ,Honour the fly god [with a celebration].” they said.,mus kamuy a= nomi kus ne” sekor haweoka kor,fly god 4.A=worship because COP QUOT voice-POSS-exist.PL and,mus kamuy a= nomi kus ne” sekor haweoka kor,fly god 4.A=about.APPL-honour because COP QUOT voice-POSS-APASS-lift-CAUS when/if,ok,False," mus kamuy a= nomi kus ne” sekor haweoka kor
+Gloss: fly god 4.A=about.APPL-honour because COP QUOT voice-POSS-APASS-lift-CAUS when/if",82," mus kamuy a= nomi kus ne” sekor haweoka kor
+Gloss:"
+OI981225UP.050,サケカﾗ クﾙ サケカﾗ 、,"A man, who was in charge of brewing rice-wine, brewed rice-wine.","sakekar kur sakekar ,",NI.liquor-make person NI.liquor-make,"sakekar kur sakekar ,",liquor person NI.liquor-make by,ok,False," sakekar kur sakekar ,
+Gloss: liquor person NI.liquor-make by",32," sakekar kur sakekar ,
+Gloss:"
+OI981225UP.051,イナウケ クﾙ イナウケ,"A man, who was in charge of making inaw [whittled prayer sticks used as offerings to the gods], made inaw.",inawke kur inawke,NI.inaw-whittle person NI.inaw-whittle,inawke kur inawke,inaw man inaw-,ok,False," inawke kur inawke
+Gloss: inaw man inaw-",15," inawke kur inawke
+Gloss:"
+OI981225UP.052,ウサ シト カﾗ 、 ヘネ,They made various dumplings.,"usa sito kar , hene",various dumpling make and,"usa sito kar , hene",various dumpling make and,ok,False," usa sito kar , hene
+Gloss: various dumpling make and",26," usa sito kar , hene
+Gloss:"
+OI981225UP.053,ウサ ア= エﾌﾟ ピﾘカ ア= エﾌﾟ ポロンノ ア= カﾗ ワ,"We made lots of various food, delicious food.",usa a= ep pirka a= ep poronno a= kar wa,various 4.A=eat-thing be.good 4.A=eat-thing be.big-EP-ADV 4.A=make and,usa a= ep pirka a= ep poronno a= kar wa,various 4.A=eat-thing be.good 4.A=eat-thing be.big-EP-ADV 4.A=make and,ok,False," usa a= ep pirka a= ep poronno a= kar wa
+Gloss: various 4.A=eat-thing be.good 4.A=eat-thing be.big-EP-ADV 4.A=make and",71," usa a= ep pirka a= ep poronno a= kar wa
+Gloss:"
+OI981225UP.054,サケ カ トゥッコ レﾚコ ネ ワ ピﾘカ セコﾛ ネ ワ,It was [said] that two or three days had passed and the rice-wine became good.,sake ka tutko rerko ne wa pirka sekor ne wa,liquor even two.days three.days COP and be.good QUOT COP and,sake ka tutko rerko ne wa pirka sekor ne wa,liquor--even two.or.three.days three.days COP and be.good QUOT COP and,ok,False," sake ka tutko rerko ne wa pirka sekor ne wa
+Gloss: liquor--even two.or.three.days three.days COP and be.good QUOT COP and",71," sake ka tutko rerko ne wa pirka sekor ne wa
+Gloss:"
+OI981225UP.055,オロワ 、 “ムｼ カムイ ア= ノミ” セコﾛ,Then they [said]: “we'll honour the fly god.”,"orowa , “mus kamuy a= nomi” sekor",then fly god 4.A=worship QUOT,"orowa , “mus kamuy a= nomi” sekor",then fly god 4.A=worship QUOT,ok,False," orowa , “mus kamuy a= nomi” sekor
+Gloss: then fly god 4.A=worship QUOT",30," orowa , “mus kamuy a= nomi” sekor
+Gloss:"
+OI981225UP.056,ア= イ= ノミ ワ,I was honoured and,a= i= nomi wa,4.A=4.O=worship and,a= i= nomi wa,4.A=4.O=about.APPL-be.reward and,ok,False," a= i= nomi wa
+Gloss: 4.A=4.O=about.APPL-be.reward and",33," a= i= nomi wa
+Gloss:"
+OI981225UP.057,ウサ ア= エﾌﾟ ヘネ 、 イナウ ヘネ 、 サケ ヘネ ポロンノ ア= イ= コレ コﾛカ,"Given a lot of various food, inaw, rice-wine, but","usa a= ep hene , inaw hene , sake hene poronno a= i= kore korka",various 4.A=eat-thing and inaw and liquor and be.big-EP-ADV 4.A=4.O=have-CAUS but,"usa a= ep hene , inaw hene , sake hene poronno a= i= kore korka",various 4.A=eat-thing this/thing rice-wine this/thing liquor this/thing be.big-EP-ADV 4.A=4.O=have because then,ok,False," usa a= ep hene , inaw hene , sake hene poronno a= i= kore korka
+Gloss: various 4.A=eat-thing this/thing rice-wine this/thing liquor this/thing be.big-EP-ADV 4.A=4.O=have because then",112," usa a= ep hene , inaw hene , sake hene poronno a= i= kore korka
+Gloss:"
+OI981225UP.058,ヤイカタ ア= コﾛ ワ ホシピ カ ア= エアイカﾌﾟ ペ ネ,"I was really unable to take [all that] home by myself,",yaykata a= kor wa hosipi ka a= eaykap pe ne,by.oneself 4.A=have and return even 4.A=about.APPL-be.unable NMLZ COP,yaykata a= kor wa hosipi ka a= eaykap pe ne,how 4.A=have and return even 4.A=be.unable to NMLZ COP,ok,False," yaykata a= kor wa hosipi ka a= eaykap pe ne
+Gloss: how 4.A=have and return even 4.A=be.unable to NMLZ COP",55," yaykata a= kor wa hosipi ka a= eaykap pe ne
+Gloss:"
+OI981225UP.059,クス ア= イ= エルラ ワ,"So, they carried [all the goods] for me.",kusu a= i= erura wa,because 4.A=4.O=for.APPL-carry and,kusu a= i= erura wa,because 4.A=4.O=to.APPL-carry and,ok,False," kusu a= i= erura wa
+Gloss: because 4.A=4.O=to.APPL-carry and",34," kusu a= i= erura wa
+Gloss:"
+OI981225UP.060,ア= ウニヒ タ,To my house...,a= unihi ta,4.(A)=home-POSS at,a= unihi ta,4.(A)=home-POSS at,ok,False," a= unihi ta
+Gloss: 4.(A)=home-POSS at",19," a= unihi ta
+Gloss:"
+OI981225UP.061,ウサ ア= エﾌﾟ 、 ウサ イナウ 、 サケ ヘネ 、 ネﾌﾟ ネ ヤッカ ポロンノ ア= ウニ タ ア= イ= エルラ ワ,"They carried for me a lot of various food, various inaw [and] rice-wine and so on to my house.","usa a= ep , usa inaw , sake hene , nep ne yakka poronno a= uni ta a= i= erura wa",various 4.A=eat-thing various inaw liquor and what COP although be.big-EP-ADV 4.(A)=home at 4.A=4.O=for.APPL-carry and,"usa a= ep , usa inaw , sake hene , nep ne yakka poronno a= uni ta a= i= erura wa",food 4.A=eat-thing food inaw even dumpling even be.big-EP-ADV 4.A=house-PL at 4.A=to.APPL-carry and REPL.CLOS,ok,False," usa a= ep , usa inaw , sake hene , nep ne yakka poronno a= uni ta a= i= erura wa
+Gloss: food 4.A=eat-thing food inaw even dumpling even be.big-EP-ADV 4.A=house-PL at 4.A=to.APPL-carry and REPL.CLOS",110," usa a= ep , usa inaw , sake hene , nep ne yakka poronno a= uni ta a= i= erura wa
+Gloss:"
+OI981225UP.062,ア= エヤイカムイネレ コﾛ アン 、,I became god because [i was properly worshiped by the ainu] and [so] it was.,"a= eyaykamuynere kor an ,",4.A=by.APPL-REFL-NI.god-COP-CAUS and exist.SG,"a= eyaykamuynere kor an ,",4.A=about.APPL-APASS-be.good and exist.SG,ok,False," a= eyaykamuynere kor an ,
+Gloss: 4.A=about.APPL-APASS-be.good and exist.SG",42," a= eyaykamuynere kor an ,
+Gloss:"
+OI981225UP.063,ムｼ ア= ネ ルウェ ネ,I was a fly.,mus a= ne ruwe ne,fly 4.A=COP INFR.EV COP,mus a= ne ruwe ne,fly 4.A=COP NMLZ COP,ok,False," mus a= ne ruwe ne
+Gloss: fly 4.A=COP NMLZ COP",21," mus a= ne ruwe ne
+Gloss:"

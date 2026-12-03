@@ -1,0 +1,21 @@
+{
+  "run_id": "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_s42",
+  "language": "jejueo",
+  "selection": "loss-selected",
+  "step": 2049,
+  "answer_format": "line",
+  "hints": false,
+  "diagnostic": true,
+  "dtype": "torch.float32",
+  "training_dtype": "torch.bfloat16",
+  "split": "dev",
+  "oracle": "gold transliteration forced after 'Transliteration:'; diagnostic of transliteration error propagation, not a result",
+  "gloss_chrfpp": 18.173,
+  "transliteration_chrfpp": 100.0,
+  "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "n_examples": 211,
+  "parse_status_counts": {
+    "ok": 211
+  },
+  "truncation_rate": 0.22274881516587677
+}
