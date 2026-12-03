@@ -36,6 +36,8 @@ How the model is trained (see lora/README.md for the reasoning):
   --run 3shot_fixed: the K fixed examples of `run_zero_shot.py --shots K` (the 3-shot baseline; those K rows are
   left out of training); run id '_train<K>shot'.
   `predict` then uses that K-shot prompt by default (--shots 0: the same adapter without examples).
+  --run 3shot_word --format word: the same retrieved examples, shown word by word as `icl/run_icl.py --format word`
+  (pool: the word-aligned pool rows), max_seq_bytes 5120; run id '_word_..._train3shotret'. Fixed examples stay line only.
 - Bolmo's output vocabulary has two entries per byte: "byte" and "byte, then patch boundary". The target for each
   position is the next byte, shifted to its boundary variant where the model's own boundary predictor puts a
   boundary (the same patching the model uses at inference).
@@ -129,9 +131,13 @@ def run_settings(cfg: dict, run: str, strategy: str, lang: str, seed: int | None
     selection = training.get("train_example_selection", "fixed")
     if selection not in EXAMPLE_SELECTIONS:
         raise SystemExit(f"Run {run!r}: train_example_selection must be one of {EXAMPLE_SELECTIONS}, got {selection!r}")
-    if shots and fmt == "word":
-        raise SystemExit(f"Run {run!r} trains with a {shots}-shot prompt, which is not implemented for --format word "
-                         "(the fixed few-shot examples are not word-aligned for Jejueo and Ainu); use --format line")
+    if shots and fmt == "word" and selection != "retrieved":
+        raise SystemExit(f"Run {run!r} trains with {shots} fixed examples, which is not implemented for --format word "
+                         "(the fixed few-shot examples are not word-aligned for Jejueo and Ainu); use --format line, "
+                         "or retrieved examples (--run 3shot_word), which come from the word-aligned pool rows")
+    if shots and fmt == "word" and run == "3shot":
+        raise SystemExit("--run 3shot --format word: use --run 3shot_word (the 3shot settings with max_seq_bytes 5120, so "
+                         "no word-format training example is left out: same rows, same order as the line 3shot run)")
     size = cfg["model"]["size"].lower()
     # runs with a non-default epoch count get "_ep<N>", runs trained with a K-shot prompt "_train<K>shot"
     # (fixed examples) or "_train<K>shotret" (examples retrieved per row), so they never resume from (or
@@ -188,11 +194,13 @@ def prompt_fn(templates: dict[str, str], strategy: str, language_name: str, exam
     return lambda r: rz.render(template, original_script=r["text"] or "", translation=r["translation"] or "")
 
 
-def example_pool(lang: str) -> list[dict]:
-    """The ICL example pool (icl/run_icl.py): train rows with the few-shot filters and no dev or test text."""
+def example_pool(lang: str, fmt: str = "line") -> list[dict]:
+    """The ICL example pool (icl/run_icl.py): train rows with the few-shot filters and no dev or test text.
+    fmt = "word": only its word-aligned rows, exactly as `run_icl.py --format word` (Tsez: all 1,177 rows)."""
     zs, info = load_zs_config(), lang_info(lang)
     eval_texts = [r["text"] for sp in ("dev", "test") for r in rz.load_rows(sp, None, info["manifest_path"])]
-    return icl._filtered(rz.load_rows("train", None, info["manifest_path"]), eval_texts, zs["few_shot"])
+    pool = icl._filtered(rz.load_rows("train", None, info["manifest_path"]), eval_texts, zs["few_shot"])
+    return [r for r in pool if wf.aligned(r, join_affixes(lang))] if fmt == "word" else pool
 
 
 class RetrievedPrompt:
@@ -201,16 +209,19 @@ class RetrievedPrompt:
     The row itself (same id or same text) is never one of its examples; for dev/test rows this changes
     nothing, because the pool holds no dev or test text."""
 
-    def __init__(self, template: str, language_name: str, pool: list[dict], k: int):
+    def __init__(self, template: str, language_name: str, pool: list[dict], k: int, fmt: str = "line",
+                 affixes_joined: bool = False):
         self.template, self.language_name, self.k = template, language_name, k
         self.retriever = icl.Retriever(pool)
+        # the example block of icl/run_icl.py for this answer format (word: one 'word = gloss' line per word)
+        self.block = ((lambda ex: wf.examples_block(ex, language_name, affixes_joined)) if fmt == "word"
+                      else (lambda ex: rz.examples_block(ex, language_name)))
 
     def examples(self, r: dict) -> list[dict]:
         return self.retriever.select(r, self.k, exclude_self=True)[0]
 
     def __call__(self, r: dict) -> str:
-        filled = rz.add_examples(self.template, rz.examples_block(self.examples(r), self.language_name),
-                                 self.language_name)
+        filled = rz.add_examples(self.template, self.block(self.examples(r)), self.language_name)
         return rz.render(filled, original_script=r["text"] or "", translation=r["translation"] or "")
 
 
@@ -218,14 +229,15 @@ def train_prompt(lang: str, strategy: str, fmt: str, shots: int, selection: str 
     """(row -> prompt, rows to leave out of training) for training, validation loss, dev and test generation.
 
     shots = 0: the zero-shot prompt (all runs up to 1 Dec).
-    shots = K > 0, selection "retrieved": per row, the K most similar pool rows (RetrievedPrompt, as the ICL runs).
+    shots = K > 0, selection "retrieved": per row, the K most similar pool rows (RetrievedPrompt, as the ICL runs;
+    fmt "word": the word-aligned pool rows, shown word by word, as `run_icl.py --format word`).
     shots = K > 0, selection "fixed": the K fixed train examples of `run_zero_shot.py --shots K` (the 3-shot
     baseline); those K rows are returned so that without_example_rows() leaves them out of training."""
     templates, name = load_templates(lang, fmt), lang_info(lang)["language_name"]
     if not shots:
         return prompt_fn(templates, strategy, name), []
     if selection == "retrieved":
-        return RetrievedPrompt(templates[strategy], name, example_pool(lang), shots), []
+        return RetrievedPrompt(templates[strategy], name, example_pool(lang, fmt), shots, fmt, join_affixes(lang)), []
     if selection != "fixed":
         raise ValueError(selection)
     examples = few_shot_examples(lang, shots)
@@ -952,6 +964,9 @@ def cmd_predict(args, cfg) -> list[Path]:
     # K-shot test prompt: a run trained with retrieved examples is tested with retrieved examples; every other
     # run (zero-shot or fixed-example training) with the fixed examples of the 3-shot baseline
     selection = s["training"].get("train_example_selection", "fixed") if train_shots else "fixed"
+    if args.shots and args.format == "word" and selection != "retrieved":
+        raise SystemExit("--shots K with --format word needs a run trained with retrieved examples (--run 3shot_word): "
+                         "the fixed few-shot examples are not implemented for the word format")
     make_prompt, examples = train_prompt(args.lang, args.strategy, args.format, args.shots, selection)
     retrieved = isinstance(make_prompt, RetrievedPrompt)
     if examples:
@@ -1033,9 +1048,12 @@ def main(argv: list[str] | None = None):
     if args.shots is not None and args.command != "predict":
         raise SystemExit("--shots is only for predict: training and checkpoint selection use the run's train_shots "
                          "prompt (configs/lora.json, e.g. --run 3shot)")
-    if args.shots and args.format == "word":
-        raise SystemExit("--shots is not implemented for --format word")
     cfg = load_config()
+    if args.command == "predict" and args.shots and args.format == "word":
+        tr = run_settings(cfg, args.run, args.strategy, args.lang, args.seed, args.format)["training"]
+        if not (tr.get("train_shots", 0) and tr.get("train_example_selection") == "retrieved"):
+            raise SystemExit("--shots K with --format word needs a run trained with retrieved examples (--run 3shot): "
+                             "the fixed few-shot examples are not implemented for the word format")
     return {"train": cmd_train, "eval": cmd_eval, "select": cmd_select,
             "predict": cmd_predict, "export": cmd_export}[args.command](args, cfg)
 

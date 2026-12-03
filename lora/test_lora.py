@@ -255,13 +255,13 @@ def test_3shot_run_settings_and_run_id():
     # 6 checkpoints, as in the baseline (Tsez: 3,557 rows -> same schedule as the zero-shot run)
     total, steps = lb.eval_steps(3557 - 3, 3, 16, 0.5)
     assert len(steps) == 6 and steps[-1] == total
-    for run in ("3shot", "3shot_fixed"):
-        try:
-            lb.run_settings(cfg, run, "all_in_one", "tsez", fmt="word")
-        except SystemExit as e:
-            assert "word" in str(e)
-        else:
-            raise AssertionError(f"{run} accepted with --format word")
+    # fixed examples stay line-format only; retrieved examples (--run 3shot) also work word by word
+    try:
+        lb.run_settings(cfg, "3shot_fixed", "all_in_one", "tsez", fmt="word")
+    except SystemExit as e:
+        assert "word" in str(e)
+    else:
+        raise AssertionError("3shot_fixed accepted with --format word")
 
 
 def test_fixed_3shot_training_prompt_equals_predict_prompt_and_leaves_out_example_rows():
