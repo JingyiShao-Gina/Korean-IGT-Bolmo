@@ -18,7 +18,10 @@ hints do, so `seen` means "seen elsewhere in training".
 
 Usage (from the repository root):
     python evaluation/word_diagnosis.py                       # multilingual 3-shot, test, loss-selected
-    python evaluation/word_diagnosis.py <prediction csv> ...  # e.g. the *_train200.csv files
+    python evaluation/word_diagnosis.py <prediction csv> ...  # train sample, dev, oracle files of `diagnose`
+Splits are read from the file name: *_test.csv, *_dev.csv (or a training-time <lang>_step-NNNNNN.csv),
+*_dev_goldtranslit.csv (oracle), *_train<N>.csv. A dev file in the training-time name has no run-id tag, so
+for --aligned runs use the exported / diagnose names (their tag selects the aligned parser).
 Writes results/evaluation/word_diagnosis.csv and word_diagnosis_errors.csv (default files only; with explicit
 files, --out-prefix sets where).
 """
@@ -103,7 +106,7 @@ class Dictionary:
 
 def diagnose(lang: str, f: Path, dic: Dictionary) -> tuple[list[dict], dict]:
     df = lx.stopped(lang, "all_in_one", f)
-    split = "train" if re.search(r"_train\d*\.csv$", f.name) else ("dev" if f.name.endswith("_dev.csv") else "test")
+    split = split_of(f)
     g_stats = {k: Counter() for k in GROUPS}
     err, sent = Counter(), Counter()
     for rid, text, pg, gg in zip(df.id, df.text, df.pred_gloss, df.gold_gloss):
@@ -173,7 +176,24 @@ def default_files() -> list[Path]:
 
 
 def lang_of(f: Path) -> str:
-    return f.name.split("_")[1]
+    """Language of a prediction file: bolmo-1b_<lang>_..., else a <lang>_... name or a predictions/<lang>/ folder."""
+    parts = f.name.split("_")
+    for cand in (parts[1] if len(parts) > 1 else "", parts[0], f.parent.name):
+        if cand in lx.LANGS:
+            return cand
+    raise SystemExit(f"cannot tell the language of {f}")
+
+
+def split_of(f: Path) -> str:
+    """test | dev | dev, gold transliteration (oracle) | train (from the file name)."""
+    n = f.name
+    if n.endswith("_dev_goldtranslit.csv"):
+        return "dev, gold transliteration (oracle)"
+    if re.search(r"_train\d*\.csv$", n):
+        return "train"
+    if n.endswith("_dev.csv") or re.fullmatch(r"[a-z]+_step-\d+\.csv", n):
+        return "dev"
+    return "test"
 
 
 def main(argv=None):

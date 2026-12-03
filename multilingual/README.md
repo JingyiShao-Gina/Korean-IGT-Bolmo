@@ -89,7 +89,7 @@ diagnosis (`evaluation/word_diagnosis.py`, test, diagnostic) shows two problems.
 
 Systems that do well on Tsez gloss each given input word: SIGMORPHON 2023, and Elsner and Liu (2025), who also
 show each word's training analyses. So there are two independent switches (`multilingual/aligned_format.py`),
-each taking a list of languages; we use `tsez jejueo`, and Ainu stays as in A as a control:
+each taking a list of languages. We use `tsez jejueo`; Ainu keeps A's prompt and answer format.
 
 | Run | `--hints` | `--aligned` | Run id ends with |
 |---|---|---|---|
@@ -132,9 +132,44 @@ each taking a list of languages; we use `tsez jejueo`, and Ainu stays as in A as
 - **Tie-breaking.** Tied analyses are ordered alphabetically, not by first occurrence, so a training row's own
   position in the data cannot change its hints.
 
-**Training-set diagnostic.** `predict --split train --sample 200` predicts a seeded sample of 200 rows per
-language that the run actually trained on, with their training prompts (notebook section 8). Then run
-`python evaluation/word_diagnosis.py <the *_train200.csv files>`.
+**Ainu is not an independent control.** It shares the adapter, so changing the Tsez and Jejueo prompts and
+answers in B/C/D can change Ainu through the shared parameters. Ainu's scores in B/C/D therefore measure
+cross-language interference (or transfer): compare them with A by paired bootstrap. If they stay within noise,
+say only that there is no evidence of interference; do not call Ainu a control.
+
+**Decisions on dev.** From now on, methods (A vs B/C/D) and settings are chosen on dev. `export --with-dev` also
+copies the dev predictions of the selected checkpoints, renamed to the prediction-file pattern
+(`..._<rule>-selected_step<N>_3shot_dev.csv`), so all scoring scripts read them. The test split was analysed
+several times before (dictionary variants, error analyses); the paper must say so.
+
+## Diagnostics of a trained adapter (`diagnose`, 3 Dec)
+
+`python multilingual/lora_multilingual.py diagnose <run options> --rule loss --sample 200` (notebook section 8)
+loads the selected checkpoint once and writes, to `<run>/diagnostics/<rule>-selected_step<N>/` plus a zip
+(`multilingual/diagnostics.py`):
+
+| File | What | Why |
+|---|---|---|
+| `*_train200.csv` | Normal generation on a seeded sample of 200 rows per language that the run trained on, with their training prompts | Did the model learn its training data? |
+| `*_dev.csv` | The dev predictions written during training at this checkpoint (copied, no GPU) | The normal reference for the oracle |
+| `*_dev_goldtranslit.csv` | **Oracle diagnostic.** The same prompt, then the gold transliteration line and `Gloss:` forced; the model writes only the gloss | How much gloss accuracy is lost through transliteration errors |
+| `region_losses.csv` | Teacher-forced loss per byte, train sample and dev, split by region | Does the model fail on transliteration or gloss bytes? |
+
+- **The oracle measures error propagation from transliteration, not the effect of native-script input.** The
+  input is still the original script, and the model always saw the gold transliteration before `Gloss:` in
+  training (teacher forcing), so it is not a train/test mismatch. It uses the gold answer, so it is never a
+  result. Line-format languages only.
+- **Region losses.** Each region's summed cross-entropy is divided by its own byte count: transliteration,
+  gloss, header (format bytes: ` `, `\nGloss: `, `N. `, ` = `, newlines) and `<eos>`. The per-byte losses are
+  the ones training sums (checked at run time against `example_loss` on the first example).
+- **Scoring (CPU).** `python multilingual/score_diagnostics.py <unzipped folder>` writes the unified scores of
+  every file, oracle vs normal on the same dev rows (paired bootstrap), and the word diagnosis
+  (`evaluation/word_diagnosis.py`, which now reads train, dev and oracle files).
+- **Options.** `--parts train,dev,oracle,loss` chooses the diagnostics. `--limit N` is a quick check on N dev rows
+  (written to a separate `_quickcheck` folder). `predict --split train --sample N` still writes the train
+  sample alone.
+- Tests: `python multilingual/test_diagnostics.py` (CPU, 7, including a fake-model check that the region losses
+  add up to `example_loss`).
 
 Tests: `python multilingual/test_aligned.py` (CPU, 11). Expect each of B/C/D to take about 1.3–1.5× the A run.
 

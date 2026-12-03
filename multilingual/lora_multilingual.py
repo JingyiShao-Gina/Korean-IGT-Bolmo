@@ -526,13 +526,14 @@ def cmd_predict(args, cfg) -> list[Path]:
 SAMPLE_SEED = 42
 
 
-def training_sample(s: dict, lang: str, n: int, smoke: bool = False) -> list[dict]:
+def training_sample(s: dict, lang: str, n: int, smoke: bool = False, data: dict | None = None) -> list[dict]:
     """A seeded sample of n rows that the run actually trained on (after the dev/test-text filter, the alignment
-    split and the length limit), in training-data order. Their prompts are rebuilt exactly as in training."""
+    split and the length limit), in training-data order. Their prompts are rebuilt exactly as in training.
+    data: the language's language_data() if already built (same settings)."""
     tr = s["training"]
-    d = language_data(lang, tr["max_seq_bytes"], smoke, False, s["shots"],
-                      bool(tr.get("drop_train_rows_with_dev_test_text", False)), lang in s["aligned"],
-                      lang in s["hints"])
+    d = data if data is not None else language_data(
+        lang, tr["max_seq_bytes"], smoke, False, s["shots"], bool(tr.get("drop_train_rows_with_dev_test_text", False)),
+        lang in s["aligned"], lang in s["hints"])
     # with --aligned, only the rows trained in the aligned format (the prediction uses the aligned prompt)
     used = {ex["row_id"] for ex in d["train_ex"] if lang not in s["aligned"] or ex["target"].startswith("\n1. ")}
     rows = [r for r in lb._rows(lang, "train", 32 if smoke else None) if r["id"] in used]
@@ -551,8 +552,38 @@ def cmd_export(args, cfg) -> Path:
             shutil.copy(src / name, dst / name)
     if (src / "predictions").exists():
         shutil.copytree(src / "predictions", dst / "predictions", dirs_exist_ok=True)
+    if getattr(args, "with_dev", False):
+        for p in export_dev_predictions(s, src, dst):
+            print(f"  dev predictions: {p.relative_to(dst)}")
+        if (src / "diagnostics").exists():
+            shutil.copytree(src / "diagnostics", dst / "diagnostics", dirs_exist_ok=True)
     print(f"Exported to {dst}")
     return dst
+
+
+def export_dev_predictions(s: dict, src: Path, dst: Path) -> list[Path]:
+    """--with-dev: the dev predictions of the selected checkpoints (written during training as
+    dev_predictions/<lang>_step-NNNNNN.csv), copied to dst/dev_predictions/<lang>/ under the prediction-file
+    name pattern (..._<rule>-selected_step<N>[_<K>shot]_dev.csv), so the scoring scripts recognise their
+    language and answer format."""
+    sel_path = src / "selection.json"
+    if not sel_path.exists():
+        return []
+    sel, out = json.loads(sel_path.read_text()), []
+    for rule in ("loss", "chrf"):
+        step = int(sel[rule]["step"])
+        for lang in s["langs"]:
+            f = src / "dev_predictions" / f"{lang}_step-{step:06d}.csv"
+            if not f.exists():
+                continue
+            to = dst / "dev_predictions" / lang / lb.prediction_name(lang_run_id(s, lang), f"{rule}-selected", step,
+                                                                     s["shots"], "dev")
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(f, to)
+            if f.with_suffix(".meta.json").exists():
+                shutil.copy(f.with_suffix(".meta.json"), to.with_suffix(".meta.json"))
+            out.append(to)
+    return out
 
 
 # ============================================================================ CLI
@@ -566,7 +597,7 @@ def settings_from_args(args, cfg) -> dict:
 
 def main(argv: list[str] | None = None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["train", "select", "predict", "export"])
+    ap.add_argument("command", choices=["train", "select", "predict", "export", "diagnose"])
     ap.add_argument("--langs", nargs="+", default=list(DEFAULT_LANGS), help=f"default: {' '.join(DEFAULT_LANGS)}")
     ap.add_argument("--train-only", nargs="*", default=[],
                     help="extra training languages, not evaluated or predicted (e.g. korean)")
@@ -586,11 +617,18 @@ def main(argv: list[str] | None = None):
     ap.add_argument("--smoke", action="store_true", help="tiny pipeline check (2 steps, 4 dev rows); not a result")
     ap.add_argument("--split", default="test", choices=["dev", "test", "train"],
                     help="predict: which split (train = a diagnostic sample of the rows the run trained on)")
-    ap.add_argument("--sample", type=int, default=200, help="predict --split train: rows per language")
+    ap.add_argument("--sample", type=int, default=200, help="predict --split train / diagnose: rows per language")
+    ap.add_argument("--parts", default="train,dev,oracle,loss",
+                    help="diagnose: which diagnostics (multilingual/diagnostics.py): train,dev,oracle,loss")
+    ap.add_argument("--with-dev", action="store_true",
+                    help="export: also the dev predictions of the selected checkpoints, and diagnostics/")
     ap.add_argument("--rule", default="both", choices=["loss", "chrf", "both"], help="predict: selected checkpoint(s)")
     ap.add_argument("--limit", type=int, default=None, help="predict: only the first N rows per language")
     args = ap.parse_args(argv)
     cfg = lb.load_config()
+    if args.command == "diagnose":
+        import diagnostics  # noqa: E402  (imports this module; only needed here)
+        return diagnostics.run(args, cfg)
     return {"train": cmd_train, "select": cmd_select, "predict": cmd_predict, "export": cmd_export}[args.command](args, cfg)
 
 

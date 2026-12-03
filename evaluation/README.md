@@ -62,8 +62,9 @@ On **unseen** words the model gets 3–20% (Tsez 3.4%, Ainu 19.9%, Jejueo 3.6%).
   word 4%. Wrong morpheme counts also shift every later morpheme under positional scoring (sentence-level
   morpheme accuracy 18.8%, aligned 42.3%).
 - **Jejueo** has both problems: 31% of gold words are missing from the output, and 26% of words are unseen.
-- Open question: is this under-training or poor generalisation? The training-set sample
-  (`lora_multilingual.py predict --split train`) will tell.
+- Open question: is this under-training or poor generalisation? The training-set sample of
+  `lora_multilingual.py diagnose` will tell (multilingual/README.md, "Diagnostics of a trained adapter"). The
+  script also reads dev, oracle (`*_dev_goldtranslit.csv`) and train files.
 
 ## Data properties per language (3 Dec 2026)
 
