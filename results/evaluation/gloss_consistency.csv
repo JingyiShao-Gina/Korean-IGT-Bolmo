@@ -1,0 +1,4 @@
+language,train_rows,train_rows_aligned_to_input,train_input_words,words_per_sentence,morphemes_per_word,word_types,type_token_ratio,share_of_word_tokens_with_the_majority_gloss,share_of_repeated_word_types_with_more_than_one_gloss,mean_glosses_per_repeated_word_type,share_of_word_tokens_with_the_majority_transliteration,test_words_seen_in_training,test_words_seen_with_more_than_one_gloss
+ainu,6726,2247,56047,8.3329,1.2121,1429,0.0961,0.8518,0.3338,1.7529,0.9235,0.8593,0.6466
+tsez,3558,3485,37365,10.5017,1.9846,8411,0.2304,0.8451,0.3190,1.4672,0.8568,0.8712,0.4021
+jejueo,704,403,3021,4.2912,1.7814,666,0.5578,0.9513,0.1412,1.1706,0.9587,0.3717,0.0717

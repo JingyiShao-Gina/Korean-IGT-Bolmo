@@ -78,35 +78,65 @@ Multi minus mono, morpheme accuracy, paired bootstrap 95% CI (`comparison.csv` i
   Loop rate on test: Ainu 4.5%, Tsez 3.4%, Jejueo 24.3%.
 - One seed each; the intervals cover sentence sampling only.
 
-## Input-aligned answers with word hints (`--aligned tsez jejueo`, 3 Dec)
+## Word hints and input-aligned answers (`--hints`, `--aligned`, 3 Dec)
 
-**Why.** Our models write the whole transliteration and gloss line and choose the word boundaries themselves. One
-missing or extra word shifts every later gloss, so positional accuracy collapses: on Tsez, 44% of the gold
-morphemes are in the multilingual 3-shot output, but only 7.8% are in the right position, and a plain dictionary
-that follows the input words scores 41.6% against the model's 18.8% (`evaluation/README.md`). Systems that do well
-on this task gloss each given input word: SIGMORPHON 2023 (Tsez winner 74.0% morpheme accuracy, with Latin input)
-and Elsner and Liu (2025, GPT-4o word by word with each word's training analyses; 57.6%).
+**Why.** The models are below a plain dictionary on Tsez (18.8% vs 41.6% morpheme accuracy) and Ainu. The word
+diagnosis (`evaluation/word_diagnosis.py`, test, diagnostic) shows two problems.
+- **Vocabulary.** On words seen in training, the model is far below the dictionary even after its output is
+  aligned to the gold words: Tsez 33% vs 83% word accuracy, Jejueo 35% vs 77%, Ainu 68% vs 83%.
+- **Structure.** One missing or extra word, or a wrong number of morphemes in a word (35% of Tsez words), shifts
+  every later morpheme.
 
-**What** (`multilingual/aligned_format.py`). For the languages given to `--aligned`:
-- **Words block.** The prompt lists the input words, numbered, each with up to 3 analyses seen for it in training
-  (`transliteration = gloss (count)`, case and edge punctuation merged).
-- **Answer.** One line per listed word: `N. transliteration = gloss`. Parsing joins the lines back into one
-  transliteration line and one gloss line, so all scoring scripts work unchanged; `rescore_loop_stop.py`
-  recognises the files by the `_aligned-<langs>` tag.
-- **No leakage.** Hints come from train rows whose text is not in dev/test. A training row's hints leave out its
-  own row; for Jejueo (DoReCo) they leave out its whole recording, because test recordings never occur in
-  training and words repeat within a recording. With that, hint coverage and accuracy match between training and
-  test (Tsez: 86.5% vs 87.1% of words have a hint; the top hint is right for 81.8% vs 83.1%).
-- **Line format for the other rows.** Only rows whose input, transcription and gloss have the same number of
-  words can be written this way: Tsez 3,472 of 3,545 training examples, Jejueo 360 of 686. The other rows keep
-  the line format with the plain prompt.
-- **Ainu stays unchanged** (only 33% of its rows align), so it doubles as a check that nothing else changed.
-- **Settings.** Everything else is `--shots 3`, plus `max_seq_bytes` 6144 (longest Tsez example 6,820 bytes;
-  1 row left out) and the word-format byte budget (1,536) for generation.
-- Run id: `bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_aligned-tsez-jejueo_s42`.
-- Tests: `python multilingual/test_aligned.py` (CPU). On the real data every aligned target parses back to its
-  gold transliteration and gloss (Tsez 3,472, Jejueo 360).
-- **Time.** Aligned examples are longer (Tsez median 2.6 KB), so expect about 1.3–1.5× the `--shots 3` run.
+Systems that do well on Tsez gloss each given input word: SIGMORPHON 2023, and Elsner and Liu (2025), who also
+show each word's training analyses. So there are two independent switches (`multilingual/aligned_format.py`),
+each taking a list of languages; we use `tsez jejueo`, and Ainu stays as in A as a control:
+
+| Run | `--hints` | `--aligned` | Run id ends with |
+|---|---|---|---|
+| A (multilingual 3-shot, done) | – | – | `_train3shotret_s42` |
+| B | – | ✓ | `_train3shotret_aligned-tsez-jejueo_s42` |
+| C | ✓ | – | `_train3shotret_hints-tsez-jejueo_s42` |
+| D | ✓ | ✓ | `_train3shotret_hints-tsez-jejueo_aligned-tsez-jejueo_s42` |
+
+- **`--hints`.** Before `Transliteration:`, the prompt lists the input words, each with up to 3 analyses seen
+  in training: `2. ди: di = me (30x); di = I.ERG (2x)`. Transliterations are case-folded and stripped of edge
+  punctuation; ties are broken alphabetically. The answer format is unchanged.
+- **`--aligned`.** The answer has one `N. transliteration = gloss` line per input word. Parsing joins the lines
+  back into one transliteration and one gloss line, so all scoring scripts work unchanged
+  (`rescore_loop_stop.py` recognises the files by the run-id tag). Without `--hints`, the words block lists the
+  numbered words only. Rows that cannot be aligned (input, transcription and gloss word counts differ) keep the
+  line format, with the hints block in D.
+- **Everything else as A.** Same data split, seed, 3 retrieved examples, epochs, learning rate, checkpoint rule.
+  Only `max_seq_bytes` changes (4096 → 6144), for the longer prompts.
+
+**Training data, A vs B/C/D** (`multilingual/check_hints_data.py` → `results/multilingual/hints_data_check.json`):
+
+| | A | B | C | D |
+|---|---|---|---|---|
+| Train examples (Ainu / Tsez / Jejueo) | 6,692 / 3,546 / 686 | 6,692 / 3,546 / 686 | 6,692 / 3,545 / 686 | 6,692 / 3,545 / 686 |
+| Of which aligned format (Tsez / Jejueo) | – | 3,473 / 360 | – | 3,472 / 360 |
+| Left out as too long | 0 | 0 | 1 (Tsez) | 1 (Tsez) |
+| Longest example (Tsez) | 3,842 B | 5,154 B | 6,475 B | 6,820 B |
+| Optimizer steps (checkpoints) | 2,049 (683, 1366, 2049) | same | same | same |
+
+**No leakage** (same script; every check recomputes the hints from scratch):
+- **Training rows.** Hints come only from the other training rows, never from rows whose text is in dev/test.
+  A training row never sees its own analyses: for Tsez its own row is left out, for Jejueo its whole DoReCo
+  recording (test recordings never occur in training, and words repeat within a recording). Checked on
+  150 rows per language: 0 mismatches.
+- **Dev/test rows.** Hints come from the training rows only: 0 mismatches on 3,196 Tsez and 1,578 Jejueo words.
+- **Retrieved examples.** The 3 examples of a training row are never the row itself or a row with the same
+  text: 0.
+- **Row identity.** It is (id, text), because Tsez reuses ids across splits: 890 dev/test rows share an id with
+  a training row. This does not change any retrieved example of the existing runs (checked: 0 of 890).
+- **Tie-breaking.** Tied analyses are ordered alphabetically, not by first occurrence, so a training row's own
+  position in the data cannot change its hints.
+
+**Training-set diagnostic.** `predict --split train --sample 200` predicts a seeded sample of 200 rows per
+language that the run actually trained on, with their training prompts (notebook section 8). Then run
+`python evaluation/word_diagnosis.py <the *_train200.csv files>`.
+
+Tests: `python multilingual/test_aligned.py` (CPU, 11). Expect each of B/C/D to take about 1.3–1.5× the A run.
 
 ## Run
 

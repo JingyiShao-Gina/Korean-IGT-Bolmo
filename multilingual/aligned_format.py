@@ -1,4 +1,11 @@
-"""Input-aligned answer format with word hints (multilingual LoRA, `lora_multilingual.py --aligned <langs>`).
+"""Word hints and the input-aligned answer format (multilingual LoRA, `lora_multilingual.py --hints/--aligned`).
+
+Two independent switches, so their effects can be measured separately (A: neither, B: --aligned only, C: --hints
+only, D: both):
+- --hints: the prompt lists the input words, each with up to 3 analyses seen in training (the words block below).
+  The answer stays in the line format.
+- --aligned: the answer has one 'N. transliteration = gloss' line per input word. Without --hints the words block
+  lists the numbered words only ("Words:\n1. Межи\n2. ди ..."), so the model knows what to number.
 
 Why. Our models generate the whole transliteration and gloss line and decide the word boundaries themselves. One
 missing or extra word shifts every later gloss, and positional accuracy collapses (multilingual 3-shot, Tsez: 18.8%
@@ -48,6 +55,7 @@ SEP = " = "
 N_HINTS = 3
 HINTS_HEADER = "Words (with their analyses in the training data, most frequent first):"
 NOT_SEEN = "(not in the training data)"
+WORDS_HEADER = "Words:"
 ANSWER_ALIGNED = ('Answer after "Transliteration:" with one line per word listed under "Words:", in the same order:\n'
                   'the word\'s number, its transliteration, " = ", its gloss.')
 _LINE = re.compile(r"^\s*(\d+)\.\s*(.*?)\s*$")
@@ -83,6 +91,16 @@ def hint_form(translit_word: str) -> str:
     return translit_word.strip(_EDGE_PUNCT).casefold() or translit_word
 
 
+def top(c: Counter, n: int) -> list:
+    """The n most frequent items; ties broken alphabetically, so the order never depends on data order."""
+    return sorted(c.items(), key=lambda kv: (-kv[1], kv[0]))[:n]
+
+
+def row_key(r: dict) -> tuple[str, str]:
+    """A row's identity across splits: ids alone are not unique (Tsez numbers train, dev and test rows from 0)."""
+    return str(r["id"]), rz._one_line(r.get("text"))
+
+
 def group_of(row_id: str) -> str:
     """Leave-out group of a training row: its recording for DoReCo ids, else the row itself."""
     m = _RECORDING.match(str(row_id))
@@ -98,9 +116,9 @@ class Hints:
     def __init__(self, train_rows: list[dict], join_affixes: bool):
         self.total: dict[str, Counter] = defaultdict(Counter)
         self.by_group: dict[str, dict[str, Counter]] = defaultdict(lambda: defaultdict(Counter))
-        self.train_ids = set()
+        self.train_keys = set()
         for r in train_rows:
-            self.train_ids.add(str(r["id"]))
+            self.train_keys.add(row_key(r))
             if not aligned_row(r, join_affixes):
                 continue
             g = group_of(r["id"])
@@ -110,20 +128,22 @@ class Hints:
                 self.total[key(w)][(t, gl)] += 1
                 self.by_group[g][key(w)][(t, gl)] += 1
 
-    def candidates(self, word: str, row_id: str) -> list[tuple[str, str, int]]:
-        """Up to N_HINTS (transliteration, gloss, count), most frequent first (ties: first seen). A training row
-        does not see its own group."""
+    def candidates(self, word: str, row: dict) -> list[tuple[str, str, int]]:
+        """Up to N_HINTS (transliteration, gloss, count), most frequent first; ties in alphabetical order (not in
+        order of first occurrence, which a training row's own position could influence). A training row
+        (same id AND text as a row the hints were built from) does not see its own group."""
         k = key(word)
         c = Counter(self.total.get(k, {}))
-        if str(row_id) in self.train_ids:
-            c.subtract(self.by_group.get(group_of(row_id), {}).get(k, {}))
+        if row_key(row) in self.train_keys:
+            c.subtract(self.by_group.get(group_of(row["id"]), {}).get(k, {}))
             c = +c
-        return [(t, g, n) for (t, g), n in c.most_common(N_HINTS)]
+        return [(t, g, n) for (t, g), n in top(c, N_HINTS)]
 
     def block(self, r: dict) -> str:
+        """The words block with analyses (--hints)."""
         lines = [HINTS_HEADER]
         for i, w in enumerate(input_words(r.get("text")), 1):
-            cands = self.candidates(w, r["id"])
+            cands = self.candidates(w, r)
             seen = "; ".join(f"{t}{SEP}{g} ({n}x)" for t, g, n in cands) if cands else NOT_SEEN
             lines.append(f"{i}. {w}: {seen}")
         return "\n".join(lines)
@@ -138,11 +158,17 @@ def aligned_instructions(template: str) -> str:
     return template.replace(wf.ANSWER_LINES, ANSWER_ALIGNED)
 
 
-class AlignedPrompt:
-    """row -> the language's prompt (base_prompt, built from the template with ANSWER_ALIGNED) with the words block
-    inserted before the final 'Transliteration:'."""
+def plain_block(r: dict) -> str:
+    """The words block without analyses (--aligned without --hints): the numbered input words."""
+    return "\n".join([WORDS_HEADER] + [f"{i}. {w}" for i, w in enumerate(input_words(r.get("text")), 1)])
 
-    def __init__(self, base_prompt, hints: Hints):
+
+class WordsPrompt:
+    """row -> the language's prompt (base_prompt) with a words block inserted before the final 'Transliteration:':
+    with analyses when hints is given (--hints), else the plain numbered words (--aligned only). For the aligned
+    answer, base_prompt is built from the template with ANSWER_ALIGNED (aligned_instructions)."""
+
+    def __init__(self, base_prompt, hints: "Hints | None"):
         self.base, self.hints = base_prompt, hints
 
     def examples(self, r: dict):  # the retrieved sentence examples, for the icl_example_ids column
@@ -153,7 +179,11 @@ class AlignedPrompt:
         tail = "Transliteration:"
         if not p.endswith(tail):
             raise ValueError("prompt does not end with 'Transliteration:'")
-        return p[: -len(tail)] + self.hints.block(r) + "\n" + tail
+        block = self.hints.block(r) if self.hints is not None else plain_block(r)
+        return p[: -len(tail)] + block + "\n" + tail
+
+
+AlignedPrompt = WordsPrompt  # name used by the first version (3 Dec)
 
 
 def target(r: dict, join_affixes: bool) -> str:

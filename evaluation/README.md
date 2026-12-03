@@ -37,6 +37,54 @@ python evaluation/rescore_loop_stop.py --lang jejueo
 - Dev scores rise fast until epoch 2 and then flatten: steps 555 and 667 differ by at most 0.3 points on morpheme accuracy, bag F1 and gloss chrF++ (all-in-one: 7.6% / 42.2% / 32.6 vs 7.8% / 42.1% / 32.2). Dev loss still falls a little (0.455 → 0.446).
 - Every rule (lowest loss, highest chrF++, highest accuracy, highest bag F1, lowest MER) picks step 555 or 667, which are also within noise on test. Without the loop stop, lowest MER picks step 333 for step-by-step, because loops inflate MER at some checkpoints.
 
+## Why the models are below the dictionary: word diagnosis (test, diagnostic, 3 Dec 2026)
+
+`python evaluation/word_diagnosis.py` → `results/evaluation/word_diagnosis.csv`, `word_diagnosis_errors.csv`.
+Multilingual 3-shot, loss-selected. The test split was already analysed several times, so these numbers only
+guide the next experiments and are not results. "Aligned" scores align the model's output to the gold words or
+morphemes by edit distance, so they use the gold answer: diagnostic only.
+
+Word accuracy on gold words whose input word was **seen** in training (rows with as many input words as gold
+words):
+
+| | Dictionary | Model | Model, aligned to gold |
+|---|---|---|---|
+| Tsez (85% of words) | 83.1% | 23.7% | 33.2% |
+| Ainu (26%) | 83.1% | 54.9% | 68.2% |
+| Jejueo (16%) | 76.9% | 29.4% | 34.6% |
+
+On **unseen** words the model gets 3–20% (Tsez 3.4%, Ainu 19.9%, Jejueo 3.6%).
+
+- **The gap is mainly vocabulary, not alignment.** Aligning the output to the gold words adds only 5–14 points
+  on seen words, and the model stays far below the dictionary for Tsez and Jejueo.
+- **Tsez errors** after word alignment: correct 28%; wrong gloss with a different number of morphemes 35%;
+  wrong gloss with the same number but a wrong stem 19%; stem right, affixes wrong 7%; missing word 6%; extra
+  word 4%. Wrong morpheme counts also shift every later morpheme under positional scoring (sentence-level
+  morpheme accuracy 18.8%, aligned 42.3%).
+- **Jejueo** has both problems: 31% of gold words are missing from the output, and 26% of words are unseen.
+- Open question: is this under-training or poor generalisation? The training-set sample
+  (`lora_multilingual.py predict --split train`) will tell.
+
+## Data properties per language (3 Dec 2026)
+
+`python evaluation/gloss_consistency.py` → `results/evaluation/gloss_consistency.csv` (training split; word
+statistics on rows with as many input words as gloss words).
+
+| | Ainu | Tsez | Jejueo |
+|---|---|---|---|
+| Training rows (aligned to input) | 6,726 (2,247) | 3,558 (3,485) | 704 (403) |
+| Morphemes per word | 1.21 | 1.99 | 1.78 |
+| Word types / type-token ratio | 1,429 / 0.10 | 8,411 / 0.23 | 666 / 0.56 |
+| Repeated word tokens with their majority gloss | 85% | 85% | 95% |
+| Test words seen in training | 86% | 87% | 37% |
+
+- **Gloss consistency does not explain why Ainu is easier.** Ainu and Tsez words keep their majority gloss
+  equally often (85%).
+- **Ainu words are simpler and repeat more.** Ainu has 1.2 morphemes per word and 1,429 word types; Tsez has
+  2.0 morphemes per word and 8,411 types. So the model sees each Ainu word much more often.
+- **Jejueo has little data.** Most of its word types occur once, and only 37% of test words occur in training.
+- Script, pretraining coverage and transliteration difficulty are not measured here.
+
 ## Dictionary baseline, and dictionary + model (test and dev, 3 Dec 2026)
 
 `python evaluation/lexicon_baseline.py` → `results/evaluation/lexicon_test_scores.csv`, `lexicon_bootstrap.csv` (no GPU; tests: `python evaluation/test_lexicon.py`).
