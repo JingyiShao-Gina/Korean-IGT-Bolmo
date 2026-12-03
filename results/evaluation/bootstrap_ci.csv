@@ -46,3 +46,8 @@ jejueo,"LoRA 6 epochs vs 3 epochs (all-in-one, loss-selected)",712,0.0670,0.0485
 jejueo,"LoRA 3-shot trained vs LoRA (all-in-one, loss-selected)",712,0.0883,0.0485,0.0398,0.0311,0.0490,True,0.178188095774225,0.1278909480778067,0.0503,0.0384,0.0626,True
 jejueo,"LoRA 3-shot trained vs LoRA 6 epochs (all-in-one, loss-selected)",712,0.0883,0.0670,0.0213,0.0121,0.0309,True,0.178188095774225,0.18474984930681132,-0.0066,-0.0190,0.0060,False
 jejueo,LoRA 3-shot trained vs ICL-21 (all-in-one),712,0.0883,0.0569,0.0315,0.0229,0.0397,True,0.178188095774225,0.1651044801788632,0.0131,0.0003,0.0260,True
+tsez,"LoRA 6 epochs vs 3 epochs (all-in-one, line, loss-selected)",445,0.0969,0.0779,0.0191,0.0100,0.0283,True,0.4832506549244747,0.4386596199257843,0.0446,0.0342,0.0548,True
+tsez,"LoRA word 6 epochs vs word 3 epochs (all-in-one, loss-selected)",445,0.3221,0.1848,0.1373,0.1142,0.1605,True,0.6793309703145769,0.5424143103160936,0.1369,0.1243,0.1495,True
+tsez,"LoRA word vs line, 6 epochs (all-in-one, loss-selected)",445,0.3221,0.0969,0.2252,0.2011,0.2499,True,0.6793309703145769,0.4832506549244747,0.1961,0.1812,0.2104,True
+tsez,"LoRA word 3-shot trained vs line 3-shot trained (all-in-one, loss-selected)",445,0.2356,0.1214,0.1142,0.0951,0.1342,True,0.5992592183094698,0.4819645293315143,0.1173,0.1057,0.1292,True
+tsez,"LoRA word 3-shot trained vs word (all-in-one, loss-selected)",445,0.2356,0.1848,0.0508,0.0304,0.0715,True,0.5992592183094698,0.5424143103160936,0.0568,0.0443,0.0693,True
