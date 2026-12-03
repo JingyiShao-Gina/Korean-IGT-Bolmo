@@ -1,0 +1,428 @@
+{
+  "run": "3shot",
+  "lang": "multilingual",
+  "strategy": "all_in_one",
+  "format": "line",
+  "run_id": "bolmo-1b_multi-ainu-tsez-jejueo+korean_all_in_one_r16_lr2e-4_eval1_train3shotret_s42",
+  "adapter": {
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "bias": "none",
+    "target_modules_regex": "model\\.layers\\.\\d+\\.self_attn\\.(q_proj|v_proj)",
+    "target_modules_note": "Bolmo-1B = byte-level local encoder/decoder (xLSTM) around a 16-layer global transformer. LoRA goes on q_proj/v_proj of the 16 global layers only (32 modules); the regex excludes the boundary predictor's q_proj_layer and the xLSTM q/k/v. The runner fails if the match count is 0 and records the matched names.",
+    "verify_architecture_before_run": true
+  },
+  "training": {
+    "learning_rate": 0.0002,
+    "num_train_epochs": 3,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 16,
+    "effective_batch_size_single_gpu": 16,
+    "max_seq_bytes": 4096,
+    "max_seq_bytes_note": "Bolmo is byte-level: <bos> + prompt + answer + <eos>. Longer train/dev examples are left out of training / validation loss and listed in run_meta.json (never truncated); a warning is printed above 1%. lora/check_data.py (26 Nov): 2048 leaves out 2 of 6726 Ainu and 2 of 3558 Tsez train rows (longest 2911 bytes), no Jejueo rows and no dev rows.",
+    "optimizer": "adamw_torch",
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "warmup_ratio": 0.03,
+    "lr_scheduler_type": "linear",
+    "gradient_checkpointing": true,
+    "precision": "bf16 on GPUs with compute capability >= 8 (A100, L4), else float32 (T4)",
+    "quantization": null,
+    "seed": 42,
+    "mask_prompt_tokens": true,
+    "train_shots": 3,
+    "train_example_selection": "retrieved",
+    "train_shots_note": "Number of in-context examples in the TRAINING prompt (0 = the zero-shot prompt, all runs up to 1 Dec). With K > 0 the same K-shot prompt is used for training, dev (validation loss, checkpoint selection) and test. train_example_selection 'retrieved': per row, the K most similar train examples by word overlap, exactly as icl/run_icl.py (same pool: train rows with the few-shot filters and no dev/test text; a training row never sees itself); run id '_train<K>shotret'. 'fixed': the K fixed train examples of `run_zero_shot.py --shots K` (the 3-shot baseline), left out of the training rows; run id '_train<K>shot'. Line format only.",
+    "drop_train_rows_with_dev_test_text": true,
+    "drop_train_rows_with_dev_test_text_note": "true: train rows whose text (whitespace-normalised) also occurs in the dev or test split are left out of training (Jejueo 18, Tsez 11, Ainu 34 rows), so no evaluated sentence is trained on. false for the runs up to 1 Dec (baseline, ep6), so their results and resumed runs stay exactly as they were; true for the 3-shot runs.",
+    "eval_every_epochs": 1.0,
+    "eval_every_epochs_note": "The plan saves after each epoch; every 0.5 epoch is a superset (epochs 1, 2, 3 are among the six checkpoints) and is kept for all runs so they stay comparable.",
+    "resume_every_steps": 20,
+    "resume_every_steps_note": "Quick resume save (adapter + optimizer state, overwritten each time, not evaluated) so a Colab disconnect loses at most 20 optimizer steps."
+  },
+  "langs": [
+    "ainu",
+    "tsez",
+    "jejueo"
+  ],
+  "train_only": [
+    "korean"
+  ],
+  "train_langs": [
+    "ainu",
+    "tsez",
+    "jejueo",
+    "korean"
+  ],
+  "multi_tag": "ainu-tsez-jejueo+korean",
+  "upsample": {
+    "ainu": 1,
+    "tsez": 1,
+    "jejueo": 1,
+    "korean": 1
+  },
+  "shots": 3,
+  "smoke": false,
+  "model": {
+    "size": "1B",
+    "model_id": "allenai/Bolmo-1B",
+    "revision": "452690a8cfab1dd1ec27b74f2667632f17a21b46"
+  },
+  "experiment": "multilingual LoRA (one adapter, all languages), 3-shot prompt (examples retrieved per row, own language), all-in-one",
+  "train_shots": 3,
+  "train_example_selection": "retrieved",
+  "retrieval_pool_size": {
+    "ainu": 5388,
+    "tsez": 1177,
+    "jejueo": 316,
+    "korean": 1916
+  },
+  "train_rows_left_out_dev_test_text": {
+    "ainu": [
+      "K7708241UP.123",
+      "K7807151KY.158",
+      "K7803231UP.054",
+      "K7803231UP.067",
+      "K7803231UP.091",
+      "K7803231UP.104",
+      "K7803231UP.114",
+      "K7803231UP.254",
+      "K7807151UP.016",
+      "K7807151UP.097",
+      "K7807151UP.115",
+      "K7807151UP.148",
+      "K7807151UP.168",
+      "K7807151UP.178",
+      "K7807151UP.181",
+      "K7807151UP.211",
+      "K7807151UP.231",
+      "K7807151UP.289",
+      "K8106231UP.002",
+      "K8106231UP.004",
+      "OI990317UP.003",
+      "OI990317UP.009",
+      "OI990317UP.026",
+      "OI990317UP.028",
+      "OI990317UP.040",
+      "OI990317UP.055",
+      "OI990317UP.063",
+      "OI990317UP.085",
+      "OI990317UP.091",
+      "OI990317UP.101",
+      "OI990317UP.106",
+      "OI990423KY.015",
+      "OI990423KY.033",
+      "OI990423KY.053"
+    ],
+    "tsez": [
+      1002,
+      1269,
+      1415,
+      1621,
+      1774,
+      2239,
+      2312,
+      2650,
+      2760,
+      3286,
+      3474
+    ],
+    "jejueo": [
+      "DoReCo_doreco_jeju1234_jeju0060-05_0023",
+      "DoReCo_doreco_jeju1234_jeju0060-05_0039",
+      "DoReCo_doreco_jeju1234_jeju0060-05_0089",
+      "DoReCo_doreco_jeju1234_jeju0063-01-02_0023",
+      "DoReCo_doreco_jeju1234_jeju0063-01-02_0026",
+      "DoReCo_doreco_jeju1234_jeju0063-01-02_0064",
+      "DoReCo_doreco_jeju1234_jeju0063-01-02_0100",
+      "DoReCo_doreco_jeju1234_jeju0063-01-02_0191",
+      "DoReCo_doreco_jeju1234_jeju0063-01-02_0255",
+      "DoReCo_doreco_jeju1234_jeju0063-01-02_0282",
+      "DoReCo_doreco_jeju1234_jeju0063-01-02_0283",
+      "DoReCo_doreco_jeju1234_jeju0085-05_0005",
+      "DoReCo_doreco_jeju1234_jeju0085-05_0006",
+      "DoReCo_doreco_jeju1234_jeju0157-01_0021",
+      "DoReCo_doreco_jeju1234_jeju0157-01_0108",
+      "DoReCo_doreco_jeju1234_jeju0157-01_0148",
+      "DoReCo_doreco_jeju1234_jeju0157-01_0200",
+      "DoReCo_doreco_jeju1234_jeju0157-01_0202"
+    ],
+    "korean": []
+  },
+  "selection_note": "val_loss / val_gloss_chrfpp in metrics.csv are macro averages over the languages",
+  "dataset_manifests": {
+    "ainu": {
+      "dataset_id": "lowresource-igt/Ainu_igt_dataset",
+      "dataset_config": "default",
+      "revision": "bf06682cd822f0218940e7d907638cad3c87a58e",
+      "language": "Hokkaido Ainu (ainu1240)",
+      "license": "not stated upstream",
+      "cleaned": false,
+      "cleaning_note": "Original upstream data, not cleaned by the team. Known issues: inconsistent gloss labels (1SG / 1s / 1sA), extra spaces, half-width katakana, some broken glosses; only 180/750 test rows have equal word counts in transcription and gloss.",
+      "gloss_affixes_detached": true,
+      "gloss_affixes_note": "Like Jejueo, the glosses often write affixes and clitics as separate tokens ('APASS- do', '4.A= COP', 'place -POSS'; 550/750 test rows). Scoring re-attaches tokens that start with '-' or '=' to the previous token (and tokens ending in '-' or '=' to the next one) before word-level metrics; a lone '-' (a pause, '...' in the transcription; 110 tokens in 70 test rows) stays a word of its own. Morphemes are unchanged. Added 27 Nov 2026 (Soyeong); earlier Ainu word accuracy, WER and chrF++ were computed without re-joining. The transcription also writes clitics apart ('a= kor'); it is scored as it is.",
+      "field_mapping": {
+        "source": "text",
+        "transliteration": "transcription",
+        "gloss": "glosses"
+      },
+      "split_mapping": {
+        "train": "train",
+        "validation": "eval",
+        "test": "test"
+      },
+      "split_counts": {
+        "train": 6726,
+        "validation": 218,
+        "test": 750
+      }
+    },
+    "tsez": {
+      "dataset_id": "lowresource-igt/Tsez_igt_dataset",
+      "dataset_config": "default",
+      "revision": "4a17dc9e0ab7d524504168ebaf45c6d6e3c2cb7f",
+      "language": "Tsez (dido1241)",
+      "license": "not stated upstream",
+      "cleaned": false,
+      "cleaning_note": "Original upstream data (source: GlossLM), not cleaned by the team. Source text is Cyrillic; gold transcription is Latin script. Glosses are unsegmented (is_segmented = no).",
+      "field_mapping": {
+        "source": "text",
+        "transliteration": "transcription",
+        "gloss": "glosses"
+      },
+      "split_mapping": {
+        "train": "train",
+        "validation": "eval",
+        "test": "test"
+      },
+      "split_counts": {
+        "train": 3558,
+        "validation": 445,
+        "test": 445
+      }
+    },
+    "jejueo": {
+      "dataset_id": "lowresource-igt/Jejueo_igt_dataset",
+      "dataset_config": "default",
+      "revision": "c90ef54b75d2d32d2aa73e344e3229290055d1bf",
+      "language": "Jejueo (jeju1234)",
+      "license": "not stated upstream",
+      "cleaned": false,
+      "cleaning_note": "Original upstream data (source: wav2gloss / DoReCo spoken corpus), not cleaned by the team. Known issues: (1) glosses write suffixes as separate tokens ('eat -PST -POL -DECL'), see gloss_affixes_detached; (2) the gold transcription is IPA ('məkəsʰuta'), not a romanization, so transliteration scores are expected to be near zero; (3) spoken data with hesitations and false starts ('찾-'); (4) 113/712 test texts contain archaic Hangul jamo; (5) 25 test texts also appear in train (irrelevant for zero-shot); (6) at least one dev row has the empty placeholder text '[ ]' (no test rows do).",
+      "gloss_affixes_detached": true,
+      "gloss_affixes_note": "Scoring re-attaches tokens that start with '-' or '=' to the previous token (and tokens ending in '-' or '=' to the next one) before word-level metrics; morphemes are unchanged. After joining, 648/712 test rows (91%) have the same number of words in transcription and gloss (14% before).",
+      "field_mapping": {
+        "source": "text",
+        "transliteration": "transcription",
+        "gloss": "glosses"
+      },
+      "split_mapping": {
+        "train": "train",
+        "validation": "eval",
+        "test": "test"
+      },
+      "split_counts": {
+        "train": 704,
+        "validation": 211,
+        "test": 712
+      }
+    },
+    "korean": {
+      "dataset_id": "Soyyeongg/Korean_igt_cleaned",
+      "dataset_config": "default",
+      "revision": "4c26198c2a996eede96cab781282af3ae2eaadf7",
+      "license": "not stated upstream; inherits ODIN and IMTVault terms",
+      "field_mapping": {
+        "source": "text",
+        "transliteration": "transcription",
+        "gloss": "glosses"
+      },
+      "split_mapping": {
+        "train": "train",
+        "validation": "dev",
+        "test": "test"
+      },
+      "split_policy": "grouped 80/10/10, seed 42; rows sharing a translation or a Hangul text stay in one split; validation/test only hold rows whose transliteration and gloss have the same word count; Yale romanization only",
+      "split_counts": {
+        "train": 2079,
+        "validation": 262,
+        "test": 263
+      },
+      "split_sha256": {
+        "train": "694f9a3179899d6604b78049a9f42c60e947ba8dca236bc24780e54c798fe052",
+        "validation": "90fb5b6a121ad2003a2b1f985d310be5d3afb6ea460c07354ef25d5760eb4acd",
+        "test": "e4fb526cd8213cab19a46c43291d49a87a77b2a92dba6d3fa660a092168294a6"
+      },
+      "audit_log": "https://huggingface.co/datasets/Soyyeongg/Korean_igt_cleaned/tree/main/cleaning",
+      "upstream": {
+        "dataset_id": "lowresource-igt/Korean_igt_dataset",
+        "revision": "2b830f7ece7fb5221cb50ae45da6c5e96a1ddfdd"
+      }
+    }
+  },
+  "prompt_version": "v5",
+  "prompt_file": "zero_shot/prompts/all_in_one.txt",
+  "prompt_sha256": {
+    "ainu": "f642b8255e8f904a9848ba6d4fe6fd932cf5caf023e3cc61bf0d28a4b4a8499a",
+    "tsez": "f293a1b54bba10f3a4b7f25c35c2fb006ac0f2794627c75fd44545ba133e2572",
+    "jejueo": "bae6b0ec556396cf42d80a7fc5da98d2fe5bc1ecc11b4c7a2a105d01e27edfca",
+    "korean": "5ac6eb2fc391fa4c0ea5f8b541792f26ba136bfee5fe1daa43f63dec9f0a45dd"
+  },
+  "train_data": {
+    "ainu": {
+      "n_rows": 6692,
+      "n_examples": 6692,
+      "dropped_empty_field": [],
+      "dropped_not_word_aligned": [],
+      "dropped_too_long": [],
+      "max_example_bytes": 3782,
+      "max_seq_bytes": 4096
+    },
+    "tsez": {
+      "n_rows": 3547,
+      "n_examples": 3546,
+      "dropped_empty_field": [
+        875
+      ],
+      "dropped_not_word_aligned": [],
+      "dropped_too_long": [],
+      "max_example_bytes": 3842,
+      "max_seq_bytes": 4096
+    },
+    "jejueo": {
+      "n_rows": 686,
+      "n_examples": 686,
+      "dropped_empty_field": [],
+      "dropped_not_word_aligned": [],
+      "dropped_too_long": [],
+      "max_example_bytes": 2210,
+      "max_seq_bytes": 4096
+    },
+    "korean": {
+      "n_rows": 2079,
+      "n_examples": 2079,
+      "dropped_empty_field": [],
+      "dropped_not_word_aligned": [],
+      "dropped_too_long": [],
+      "max_example_bytes": 2289,
+      "max_seq_bytes": 4096
+    }
+  },
+  "dev_data": {
+    "ainu": {
+      "n_rows": 218,
+      "n_examples": 218,
+      "dropped_empty_field": [],
+      "dropped_not_word_aligned": [],
+      "dropped_too_long": [],
+      "max_example_bytes": 1994,
+      "max_seq_bytes": 4096
+    },
+    "tsez": {
+      "n_rows": 445,
+      "n_examples": 444,
+      "dropped_empty_field": [
+        182
+      ],
+      "dropped_not_word_aligned": [],
+      "dropped_too_long": [],
+      "max_example_bytes": 2889,
+      "max_seq_bytes": 4096
+    },
+    "jejueo": {
+      "n_rows": 211,
+      "n_examples": 211,
+      "dropped_empty_field": [],
+      "dropped_not_word_aligned": [],
+      "dropped_too_long": [],
+      "max_example_bytes": 2401,
+      "max_seq_bytes": 4096
+    }
+  },
+  "n_train_examples_per_language": {
+    "ainu": 6692,
+    "tsez": 3546,
+    "jejueo": 686,
+    "korean": 2079
+  },
+  "train_share_after_upsampling": {
+    "ainu": 0.5147,
+    "tsez": 0.2727,
+    "jejueo": 0.0528,
+    "korean": 0.1599
+  },
+  "lora_modules": [
+    "model.layers.0.self_attn.q_proj",
+    "model.layers.0.self_attn.v_proj",
+    "model.layers.1.self_attn.q_proj",
+    "model.layers.1.self_attn.v_proj",
+    "model.layers.2.self_attn.q_proj",
+    "model.layers.2.self_attn.v_proj",
+    "model.layers.3.self_attn.q_proj",
+    "model.layers.3.self_attn.v_proj",
+    "model.layers.4.self_attn.q_proj",
+    "model.layers.4.self_attn.v_proj",
+    "model.layers.5.self_attn.q_proj",
+    "model.layers.5.self_attn.v_proj",
+    "model.layers.6.self_attn.q_proj",
+    "model.layers.6.self_attn.v_proj",
+    "model.layers.7.self_attn.q_proj",
+    "model.layers.7.self_attn.v_proj",
+    "model.layers.8.self_attn.q_proj",
+    "model.layers.8.self_attn.v_proj",
+    "model.layers.9.self_attn.q_proj",
+    "model.layers.9.self_attn.v_proj",
+    "model.layers.10.self_attn.q_proj",
+    "model.layers.10.self_attn.v_proj",
+    "model.layers.11.self_attn.q_proj",
+    "model.layers.11.self_attn.v_proj",
+    "model.layers.12.self_attn.q_proj",
+    "model.layers.12.self_attn.v_proj",
+    "model.layers.13.self_attn.q_proj",
+    "model.layers.13.self_attn.v_proj",
+    "model.layers.14.self_attn.q_proj",
+    "model.layers.14.self_attn.v_proj",
+    "model.layers.15.self_attn.q_proj",
+    "model.layers.15.self_attn.v_proj"
+  ],
+  "trainable_parameters": 2097152,
+  "total_parameters": 1471008928,
+  "dtype": "torch.bfloat16",
+  "n_train_examples": 13003,
+  "n_dev_examples": 873,
+  "effective_batch_size": 16,
+  "total_optimizer_steps": 2439,
+  "checkpoint_steps": [
+    813,
+    1625,
+    2439
+  ],
+  "generation": {
+    "do_sample": false,
+    "num_beams": 1,
+    "batch_size": 8,
+    "max_new_bytes": 1024,
+    "max_new_bytes_note": "Same budget for both strategies (one call: transliteration line + gloss line). Longest gold answer (lora/check_data.py, 26 Nov): test Ainu 819, Tsez 677, Jejueo 454 bytes; dev Tsez 658 (9 dev rows > 512), so 1024 covers every dev/test answer. Training appends an end-of-sequence byte, so the model learns to stop; the budget only matters for outputs that do not stop.",
+    "max_new_bytes_word": 1536,
+    "max_new_bytes_word_note": "--format word: one 'word = gloss' line per word, so answers are about twice as long. Longest gold word-format answer (Tsez, 28 Nov): test 978, dev 975, train 1706 bytes; 1536 leaves room above every dev/test answer."
+  },
+  "chrf": {
+    "char_order": 6,
+    "word_order": 2,
+    "beta": 2,
+    "lowercase": false,
+    "whitespace": false
+  },
+  "git_sha": "640d2326c79fef420793423c6692c86d41209bcd",
+  "versions": {
+    "python": "3.13.16",
+    "platform": "Linux-6.6.159+-x86_64-with-glibc2.39",
+    "torch": "2.14.1+cu130",
+    "transformers": "4.57.3",
+    "datasets": "4.8.5",
+    "xlstm": "2.0.3",
+    "pandas": "2.2.3",
+    "gpu": "NVIDIA L4"
+  }
+}

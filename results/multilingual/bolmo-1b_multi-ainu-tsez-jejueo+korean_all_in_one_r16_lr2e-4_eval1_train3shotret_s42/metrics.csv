@@ -1,0 +1,4 @@
+step,epoch,val_loss,val_gloss_chrfpp,val_transliteration_chrfpp,val_loss_pooled,eval_seconds,val_loss_ainu,val_gloss_chrfpp_ainu,val_transliteration_chrfpp_ainu,parse_failure_rate_ainu,val_loss_tsez,val_gloss_chrfpp_tsez,val_transliteration_chrfpp_tsez,parse_failure_rate_tsez,val_loss_jejueo,val_gloss_chrfpp_jejueo,val_transliteration_chrfpp_jejueo,parse_failure_rate_jejueo
+813,1.0004,0.644504,26.0764,60.5439,0.582343,3077.0,0.433212,32.3382,88.7897,0.0,0.435977,34.4039,78.5774,0.0045,1.064323,11.4872,14.2647,0.1991
+1625,1.9995,0.563635,35.7273,63.5846,0.497507,2317.3,0.382255,49.3755,89.2289,0.0,0.355131,43.3936,85.1628,0.0,0.953518,14.4129,16.3621,0.1754
+2439,3.0,0.538092,37.4469,64.4335,0.47123,2261.6,0.366434,49.4693,87.0245,0.0046,0.330878,45.144,86.8226,0.0022,0.916964,17.7275,19.4533,0.128
