@@ -1,0 +1,7 @@
+language,selection,multi_gloss_morpheme_accuracy,multi_gloss_word_accuracy,multi_gloss_chrfpp,multi_gloss_morpheme_bag_f1,multi_gloss_mer,multi_gloss_wer,multi_transliteration_chrfpp,multi_transliteration_word_accuracy,multi_parse_failure_rate,mono_gloss_morpheme_accuracy,mono_gloss_word_accuracy,mono_gloss_chrfpp,mono_gloss_morpheme_bag_f1,mono_gloss_mer,mono_gloss_wer,mono_transliteration_chrfpp,mono_transliteration_word_accuracy,mono_parse_failure_rate,morph_acc_morph_acc_diff,morph_acc_ci_low,morph_acc_ci_high,morph_acc_significant
+ainu,chrf,0.3093,0.3235,44.1980,0.5348,0.6114,0.6347,84.7346,0.7804,0.0253,0.3181,0.3524,46.0811,0.5608,0.5727,0.6021,85.4774,0.7990,0.0160,-0.0088,-0.0271,0.0096,False
+ainu,loss,0.3093,0.3235,44.1980,0.5348,0.6114,0.6347,84.7346,0.7804,0.0253,0.3181,0.3524,46.0811,0.5608,0.5727,0.6021,85.4774,0.7990,0.0160,-0.0088,-0.0271,0.0096,False
+jejueo,chrf,0.0624,0.0251,14.6284,0.1500,1.2604,1.0440,20.2796,0.0674,0.0281,0.0485,0.0101,12.1303,0.1279,1.2804,1.0487,19.6999,0.0496,0.0871,0.0139,0.0072,0.0208,True
+jejueo,loss,0.0624,0.0251,14.6284,0.1500,1.2604,1.0440,20.2796,0.0674,0.0281,0.0485,0.0101,12.1303,0.1279,1.2804,1.0487,19.6999,0.0496,0.0871,0.0139,0.0072,0.0208,True
+tsez,chrf,0.0889,0.0791,34.3773,0.4442,0.8287,0.9234,85.0279,0.7749,0.0112,0.0779,0.0655,33.1062,0.4387,0.8269,0.9364,83.2320,0.7462,0.0112,0.0110,0.0022,0.0197,True
+tsez,loss,0.0889,0.0791,34.3773,0.4442,0.8287,0.9234,85.0279,0.7749,0.0112,0.0779,0.0655,33.1062,0.4387,0.8269,0.9364,83.2320,0.7462,0.0112,0.0110,0.0022,0.0197,True
