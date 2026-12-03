@@ -51,6 +51,33 @@ from `configs/lora.json`, so the only difference from the monolingual 3-shot run
 `--shots 0` (the default) is the zero-shot run above, unchanged: same settings, run id, prompts and file names.
 Training is slower with `--shots 3` (prompts 3-4 times longer); an A100 is recommended.
 
+## Results (test, 3 Dec)
+
+All-in-one, line format, loss-selected checkpoint, loop-stopped (`score_multilingual.py`). Each multilingual run
+is compared with the monolingual run that uses the same prompt. Morpheme accuracy (word accuracy, gloss chrF++):
+
+| Language | mono, 0-shot | **multi, 0-shot** | mono, 3-shot | **multi, 3-shot** |
+|---|---|---|---|---|
+| Ainu | 31.8% (35.2%, 46.1) | 30.9% (32.4%, 44.2) | 45.3% (49.8%, 60.2) | 45.6% (49.0%, 59.1) |
+| Tsez | 7.8% (6.6%, 33.1) | 8.9% (7.9%, 34.4) | 12.1% (12.4%, 39.2) | **18.8%** (21.0%, 45.5) |
+| Jejueo | 4.9% (1.0%, 12.1) | 6.2% (2.5%, 14.6) | 8.8% (5.9%, 16.5) | **11.0%** (9.4%, 19.4) |
+
+Multi minus mono, morpheme accuracy, paired bootstrap 95% CI (`comparison.csv` in each run folder):
+
+| Language | 0-shot | 3-shot |
+|---|---|---|
+| Ainu | -0.9 [-2.7, +1.0] | +0.3 [-1.6, +2.1] |
+| Tsez | +1.1 [+0.2, +2.0] | **+6.7 [+5.3, +8.1]** |
+| Jejueo | +1.4 [+0.7, +2.1] | **+2.2 [+1.4, +3.1]** |
+
+- **Sharing one adapter helps the two smaller languages and does not hurt Ainu**, with both prompts. With the
+  3-shot prompt the gain is larger: Tsez +6.7 points, Jejueo +2.2.
+- **The 3-shot multilingual run is the best result so far for Tsez and Jejueo** (line format). Jejueo: 11.0%
+  morpheme accuracy, 9.4% word accuracy (ICL-21: 5.7%, 4.7%).
+- Both selection rules pick the last checkpoint (step 2049, epoch 3); dev scores were still rising.
+  Loop rate on test: Ainu 4.5%, Tsez 3.4%, Jejueo 24.3%.
+- One seed each; the intervals cover sentence sampling only.
+
 ## Run
 
 Colab notebook `multilingual/lora_multilingual.ipynb` (L4 or A100), or from the repository root:
