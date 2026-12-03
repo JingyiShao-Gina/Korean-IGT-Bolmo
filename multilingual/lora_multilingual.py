@@ -28,6 +28,10 @@ Options: --langs ainu tsez jejueo (default), --upsample jejueo=5 (default: none)
 most similar train rows OF ITS OWN LANGUAGE (word overlap, exactly as icl/run_icl.py; a row never sees itself)
 for training, dev and test; train rows whose text is in that language's dev/test are left out; max_seq_bytes
 4096. Run id gets "_train3shotret". --shots 0 is the zero-shot run above, unchanged.
+--aligned tsez jejueo (3 Dec): for these languages the prompt also lists the input words with their analyses
+in the training data, and the answer has one line per input word (multilingual/aligned_format.py); training
+rows that cannot be written that way keep the line format. max_seq_bytes 6144. Run id gets
+"_aligned-tsez-jejueo". Without --aligned nothing changes.
 """
 from __future__ import annotations
 
@@ -44,6 +48,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "lora"))
 import lora_bolmo as lb  # noqa: E402  (monolingual LoRA code, used read-only)
+sys.path.insert(0, str(ROOT / "multilingual"))
+import aligned_format as af  # noqa: E402  (input-aligned answer format with word hints, --aligned)
 
 rz = lb.rz
 STRATEGY = "all_in_one"
@@ -51,6 +57,7 @@ FMT = "line"
 DEFAULT_LANGS = ("ainu", "tsez", "jejueo")
 DEFAULT_EVAL_EVERY = 1.0  # epochs; the monolingual runs use 0.5, but dev generation for 3 languages is slow
 SHOT_RUNS = {0: "baseline", 3: "3shot"}  # --shots -> the monolingual run in configs/lora.json whose settings are used
+ALIGNED_MAX_SEQ_BYTES = 6144  # --aligned: the words block adds up to ~1.5 KB to the 3-shot prompt (Tsez)
 
 
 # ============================================================================ settings (no torch)
@@ -73,7 +80,8 @@ def parse_upsample(spec: str | None, langs: list[str]) -> dict[str, int]:
 
 
 def run_settings(cfg: dict, langs: list[str], upsample: dict[str, int], seed: int | None,
-                 eval_every: float, train_only: list[str] | None = None, shots: int = 0) -> dict:
+                 eval_every: float, train_only: list[str] | None = None, shots: int = 0,
+                 aligned: list[str] | None = None) -> dict:
     """The monolingual settings (lb.run_settings, run 'baseline' for shots 0, '3shot' for shots 3) plus a
     multilingual run id. langs: evaluated languages; train_only: extra training languages (not evaluated,
     not predicted)."""
@@ -84,20 +92,26 @@ def run_settings(cfg: dict, langs: list[str], upsample: dict[str, int], seed: in
         raise SystemExit(f"--langs needs at least two different languages, got {langs}")
     if len(set(train_only)) != len(train_only) or set(train_only) & set(langs):
         raise SystemExit(f"--train-only must differ from --langs and from each other, got {train_only}")
+    aligned = list(aligned or [])
+    if len(set(aligned)) != len(aligned) or not set(aligned) <= set(langs):
+        raise SystemExit(f"--aligned must be evaluated languages (--langs), each once, got {aligned}")
     all_langs = list(langs) + train_only
     for lang in all_langs:
         lb.lang_info(lang)
     s = lb.run_settings(cfg, SHOT_RUNS[shots], STRATEGY, langs[0], seed, FMT)
     tr = s["training"]
     tr["eval_every_epochs"] = eval_every
+    if aligned:
+        tr["max_seq_bytes"] = max(tr["max_seq_bytes"], ALIGNED_MAX_SEQ_BYTES)
     up_tag = "".join(f"_up{lang}{upsample[lang]}" for lang in all_langs if upsample[lang] != 1)
     ev_tag = "" if eval_every == cfg["training"]["eval_every_epochs"] else f"_eval{eval_every:g}"
     tag = "-".join(langs) + "".join(f"+{l}" for l in train_only)  # e.g. ainu-tsez-jejueo+korean
     shot_tag = f"_train{shots}shotret" if shots else ""  # as the monolingual 3-shot run id
+    al_tag = f"_aligned-{'-'.join(aligned)}" if aligned else ""
     run_id = (f"bolmo-{cfg['model']['size'].lower()}_multi-{tag}_{STRATEGY}_r{s['adapter']['r']}"
-              f"_lr{lb.fmt_lr(tr['learning_rate'])}{up_tag}{ev_tag}{shot_tag}_s{tr['seed']}")
+              f"_lr{lb.fmt_lr(tr['learning_rate'])}{up_tag}{ev_tag}{shot_tag}{al_tag}_s{tr['seed']}")
     return {**s, "lang": "multilingual", "langs": list(langs), "train_only": train_only, "train_langs": all_langs,
-            "multi_tag": tag, "upsample": upsample, "shots": shots, "run_id": run_id}
+            "multi_tag": tag, "upsample": upsample, "shots": shots, "aligned": aligned, "run_id": run_id}
 
 
 def run_path(args, cfg: dict, s: dict) -> Path:
@@ -111,20 +125,55 @@ def lang_run_id(s: dict, lang: str) -> str:
                                                                               f"_multi_s{s['training']['seed']}")
 
 
-def language_prompt(lang: str, shots: int = 0):
+def language_prompt(lang: str, shots: int = 0, aligned: bool = False):
     """row -> prompt of one language: its zero-shot all-in-one prompt (shots 0), or the same prompt with
-    `shots` examples retrieved per row from that language's ICL pool (lb.RetrievedPrompt, as --run 3shot)."""
-    if not shots:
-        return lb._zero_shot_prompt(lang, STRATEGY, FMT)
-    return lb.train_prompt(lang, STRATEGY, FMT, shots, "retrieved")[0]
+    `shots` examples retrieved per row from that language's ICL pool (lb.RetrievedPrompt, as --run 3shot).
+    aligned: the same prompt with the input-aligned answer instruction and the words block (af.AlignedPrompt);
+    the hints come from the training rows whose text does not occur in dev or test."""
+    if not aligned:
+        if not shots:
+            return lb._zero_shot_prompt(lang, STRATEGY, FMT)
+        return lb.train_prompt(lang, STRATEGY, FMT, shots, "retrieved")[0]
+    template = af.aligned_instructions(lb.load_templates(lang, FMT)[STRATEGY])
+    name = lb.lang_info(lang)["language_name"]
+    base = (lb.RetrievedPrompt(template, name, lb.example_pool(lang), shots) if shots
+            else lb.prompt_fn({STRATEGY: template}, STRATEGY, name))
+    hints = af.Hints(lb.without_dev_test_texts(lb._rows(lang, "train", None), lang), lb.join_affixes(lang))
+    return af.AlignedPrompt(base, hints)
+
+
+def aligned_examples(rows: list[dict], make_prompt, max_bytes: int, aj: bool, kind: str) -> tuple[list[dict], dict]:
+    """(prompt, target) pairs in the input-aligned format for the usable aligned rows, and a report."""
+    examples = [{"row_id": r["id"], "kind": kind, "prompt": make_prompt(r), "target": af.target(r, aj)}
+                for r in rows if lb.usable(r) and af.aligned_row(r, aj)]
+    kept = [ex for ex in examples if lb.example_bytes(ex) <= max_bytes]
+    return kept, {"n_rows": len(rows), "n_examples": len(kept),
+                  "dropped_too_long": [ex["row_id"] for ex in examples if lb.example_bytes(ex) > max_bytes],
+                  "max_example_bytes": max((lb.example_bytes(ex) for ex in examples), default=0)}
+
+
+def predict_rows(model, rows: list[dict], make_prompt, gen_cfg: dict, fmt: str) -> list[dict]:
+    """model.predict_rows for the line format; for the aligned format the same columns, with af's stop rule and
+    parser and the word-format byte budget."""
+    if fmt != af.KIND:
+        return model.predict_rows(rows, STRATEGY, make_prompt, gen_cfg, FMT)
+    outs = model.generate([make_prompt(r) for r in rows], af.KIND, gen_cfg["max_new_bytes_word"], gen_cfg["batch_size"])
+    recs = []
+    for r, (raw, n_new, trunc) in zip(rows, outs):
+        translit, gloss, status = af.parse_aligned(raw)
+        recs.append({**rz._gold(r), "pred_transliteration": translit, "pred_gloss": gloss,
+                     "parse_status": status, "truncated": trunc, "raw_output": raw, "n_new_tokens": n_new})
+    return recs
 
 
 def language_data(lang: str, max_bytes: int, smoke: bool, train_only: bool = False, shots: int = 0,
-                  drop_dev_test_text: bool = False) -> dict:
+                  drop_dev_test_text: bool = False, aligned: bool = False) -> dict:
     """Train / dev rows and examples of one language with its own all-in-one prompt (language_prompt).
     Each example's 'kind' is set to the language, so Bolmo.validation_loss reports a loss per language.
     train_only: no dev rows (the language is not evaluated). drop_dev_test_text: leave out train rows whose
-    text also occurs in that language's dev or test split (as the monolingual 3-shot runs)."""
+    text also occurs in that language's dev or test split (as the monolingual 3-shot runs).
+    aligned: rows whose input, transcription and gloss have the same number of words get the aligned prompt and
+    target; the other rows keep the line format and its prompt. Dev/test generation uses the aligned prompt."""
     make_prompt = language_prompt(lang, shots)
     aj = lb.join_affixes(lang)
     train_rows = lb._rows(lang, "train", 32 if smoke else None)
@@ -135,12 +184,36 @@ def language_data(lang: str, max_bytes: int, smoke: bool, train_only: bool = Fal
         left_out = [r["id"] for r in train_rows if r["id"] not in kept_ids]
         train_rows = kept
     dev_rows = [] if train_only else lb._rows(lang, "dev", 4 if smoke else None)
-    train_ex, train_rep = lb.prepare_examples(train_rows, STRATEGY, make_prompt, max_bytes, FMT, aj)
-    dev_ex, dev_rep = lb.prepare_examples(dev_rows, STRATEGY, make_prompt, max_bytes, FMT, aj)
+    if not aligned:
+        train_ex, train_rep = lb.prepare_examples(train_rows, STRATEGY, make_prompt, max_bytes, FMT, aj)
+        dev_ex, dev_rep = lb.prepare_examples(dev_rows, STRATEGY, make_prompt, max_bytes, FMT, aj)
+        al_rep = {}
+        gen_prompt, fmt = make_prompt, FMT
+    else:
+        gen_prompt, fmt = language_prompt(lang, shots, aligned=True), af.KIND
+        is_al = lambda r: lb.usable(r) and af.aligned_row(r, aj)  # noqa: E731
+        reps = {}
+        for split, rows in (("train", train_rows), ("dev", dev_rows)):
+            a_ex, a_rep = aligned_examples([r for r in rows if is_al(r)], gen_prompt, max_bytes, aj, lang)
+            l_ex, l_rep = lb.prepare_examples([r for r in rows if not is_al(r)], STRATEGY, make_prompt, max_bytes,
+                                              FMT, aj)
+            l_rep["n_rows"] = len(rows)  # so the printed report counts all rows of the split
+            l_rep["n_examples"] += a_rep["n_examples"]
+            l_rep["dropped_too_long"] += a_rep["dropped_too_long"]
+            l_rep["max_example_bytes"] = max(l_rep["max_example_bytes"], a_rep["max_example_bytes"])
+            reps[split] = (a_ex + l_ex, l_rep, a_rep["n_examples"])
+        (train_ex, train_rep, n_tr), (dev_ex, dev_rep, n_dev) = reps["train"], reps["dev"]
+        al_rep = {"train_aligned_examples": n_tr, "dev_aligned_examples": n_dev}
     for ex in train_ex + dev_ex:
         ex["kind"] = lang
-    return {"prompt": make_prompt, "train_ex": train_ex, "dev_ex": dev_ex, "dev_rows": dev_rows,
-            "train_rep": train_rep, "dev_rep": dev_rep, "train_rows_left_out_dev_test_text": left_out}
+    return {"prompt": gen_prompt, "fmt": fmt, "train_ex": train_ex, "dev_ex": dev_ex, "dev_rows": dev_rows,
+            "train_rep": train_rep, "dev_rep": dev_rep, "aligned_report": al_rep,
+            "pool_size": len(example_pool_of(make_prompt)) if shots else None,
+            "train_rows_left_out_dev_test_text": left_out}
+
+
+def example_pool_of(prompt) -> list[dict]:
+    return prompt.retriever.pool
 
 
 def combine_training(data: dict[str, dict], upsample: dict[str, int]) -> list[dict]:
@@ -193,7 +266,7 @@ def evaluate_checkpoint(model, run: RunDir, step: int, epoch: float, data: dict,
     losses = model.validation_loss(dev_enc)  # {"all": pooled, <lang>: per language}
     per_lang = {}
     for lang, d in data.items():
-        recs = model.predict_rows(d["dev_rows"], STRATEGY, d["prompt"], cfg["generation"], FMT)
+        recs = predict_rows(model, d["dev_rows"], d["prompt"], cfg["generation"], d["fmt"])
         sc = lb.chrf_scores(recs, cfg["chrf"])
         rz.write_outputs(recs, run.dev_pred / f"{lang}_step-{step:06d}.csv",
                          {"split": "dev", "language": lang, "step": step, "epoch": epoch, **sc})
@@ -221,11 +294,14 @@ def cmd_train(args, cfg) -> Path:
     torch.manual_seed(seed)
 
     shots, drop = s["shots"], bool(tr.get("drop_train_rows_with_dev_test_text", False))
-    data = {lang: language_data(lang, tr["max_seq_bytes"], args.smoke, lang in s["train_only"], shots, drop)
+    data = {lang: language_data(lang, tr["max_seq_bytes"], args.smoke, lang in s["train_only"], shots, drop,
+                                lang in s["aligned"])
             for lang in s["train_langs"]}
     if shots:
         print(f"Prompt: {shots}-shot, examples retrieved per row by word overlap from the row's own language "
-              f"(pool rows: { {l: len(d['prompt'].retriever.pool) for l, d in data.items()} }; a row never sees itself)")
+              f"(pool rows: { {l: d['pool_size'] for l, d in data.items()} }; a row never sees itself)")
+    for lang in s["aligned"]:
+        print(f"{lang}: input-aligned answers with word hints; aligned examples {data[lang]['aligned_report']}")
     for lang, d in data.items():
         if drop:
             print(f"{lang}: left out {len(d['train_rows_left_out_dev_test_text'])} train rows whose text also occurs in dev or test")
@@ -262,7 +338,9 @@ def cmd_train(args, cfg) -> Path:
                            f"{f'{shots}-shot prompt (examples retrieved per row, own language)' if shots else 'zero-shot prompt'}"
                            ", all-in-one"),
             "train_shots": shots, "train_example_selection": "retrieved" if shots else None,
-            "retrieval_pool_size": {l: len(d["prompt"].retriever.pool) for l, d in data.items()} if shots else None,
+            "retrieval_pool_size": {l: d["pool_size"] for l, d in data.items()} if shots else None,
+            "aligned_langs": s["aligned"], "answer_format": {l: d["fmt"] for l, d in data.items()},
+            "aligned_examples": {l: d["aligned_report"] for l, d in data.items() if d["aligned_report"]},
             "train_rows_left_out_dev_test_text": {l: d["train_rows_left_out_dev_test_text"] for l, d in data.items()},
             "selection_note": "val_loss / val_gloss_chrfpp in metrics.csv are macro averages over the languages",
             "dataset_manifests": {l: json.loads(lb.lang_info(l)["manifest_path"].read_text(encoding="utf-8"))
@@ -388,7 +466,8 @@ def cmd_predict(args, cfg) -> list[Path]:
     rules = ["loss", "chrf"] if args.rule == "both" else [args.rule]
     targets = [(f"{rule}-selected", int(sel[rule]["step"])) for rule in rules]
     shots = s["shots"]  # tested with the prompt it was trained with
-    prompts = {lang: language_prompt(lang, shots) for lang in s["langs"]}
+    prompts = {lang: language_prompt(lang, shots, lang in s["aligned"]) for lang in s["langs"]}
+    fmts = {lang: af.KIND if lang in s["aligned"] else FMT for lang in s["langs"]}
     written, cache = [], {}
     for label, step in targets:
         model = None
@@ -405,11 +484,11 @@ def cmd_predict(args, cfg) -> list[Path]:
                 model = lb._load_for_checkpoint(cfg, run, step)
             rows = lb._rows(lang, args.split, 4 if args.smoke else args.limit)
             t0 = time.time()
-            recs = model.predict_rows(rows, STRATEGY, prompts[lang], cfg["generation"], FMT)
+            recs = predict_rows(model, rows, prompts[lang], cfg["generation"], fmts[lang])
             if shots:  # which examples each row saw (most similar last), as in the ICL output files
                 for rec, r in zip(recs, rows):
                     rec["icl_example_ids"] = " ".join(str(e["id"]) for e in prompts[lang].examples(r))
-            meta = {"run_id": run.path.name, "language": lang, "strategy": STRATEGY, "answer_format": FMT,
+            meta = {"run_id": run.path.name, "language": lang, "strategy": STRATEGY, "answer_format": fmts[lang],
                     "selection": label, "step": step, "split": args.split, "limit": args.limit, "model": cfg["model"],
                     "shots": shots, "train_shots": shots, "example_selection": "retrieved" if shots else None,
                     "multilingual_langs": s["langs"], "train_only_langs": s["train_only"],
@@ -447,7 +526,7 @@ def cmd_export(args, cfg) -> Path:
 
 def settings_from_args(args, cfg) -> dict:
     return run_settings(cfg, args.langs, parse_upsample(args.upsample, args.langs + args.train_only), args.seed,
-                        args.eval_every, args.train_only, args.shots)
+                        args.eval_every, args.train_only, args.shots, getattr(args, "aligned", []))
 
 
 def main(argv: list[str] | None = None):
@@ -461,6 +540,9 @@ def main(argv: list[str] | None = None):
     ap.add_argument("--shots", type=int, default=0, choices=sorted(SHOT_RUNS),
                     help="examples in the prompt for training, dev and test: 0 (default, zero-shot) or 3 (retrieved "
                          "per row from the row's own language, as lora_bolmo.py --run 3shot)")
+    ap.add_argument("--aligned", nargs="*", default=[],
+                    help="languages answered one line per input word, with word hints (e.g. tsez jejueo); "
+                         "multilingual/aligned_format.py")
     ap.add_argument("--seed", type=int, default=None)
     ap.add_argument("--out-root", default=None, help="default: Google Drive on Colab, else outputs/lora/")
     ap.add_argument("--smoke", action="store_true", help="tiny pipeline check (2 steps, 4 dev rows); not a result")
