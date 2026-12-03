@@ -1,0 +1,21 @@
+{
+  "run_id": "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_s42",
+  "language": "ainu",
+  "selection": "loss-selected",
+  "step": 2049,
+  "answer_format": "line",
+  "hints": false,
+  "diagnostic": true,
+  "dtype": "torch.float32",
+  "training_dtype": "torch.bfloat16",
+  "split": "train",
+  "sample_seed": 42,
+  "gloss_chrfpp": 61.9787,
+  "transliteration_chrfpp": 92.1885,
+  "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "n_examples": 200,
+  "parse_status_counts": {
+    "ok": 200
+  },
+  "truncation_rate": 0.01
+}

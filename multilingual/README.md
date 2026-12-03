@@ -177,6 +177,34 @@ loads the selected checkpoint once and writes, to `<run>/diagnostics/<rule>-sele
 - Tests: `python multilingual/test_diagnostics.py` (CPU, 8, including a fake-model check that the region losses
   add up to `example_loss`).
 
+### Diagnostic results, run A (3-shot, loss-selected step 2049), session 1 (`loss,train`, T4, 3 Dec)
+
+Files: `results/multilingual/bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_s42/diagnostics/loss-selected_step2049/`
+(predictions, `region_losses.csv`, `diagnostics_meta.json`, and the outputs of `score_diagnostics.py`).
+Generated in float32 on a T4 (the run was trained in bf16). Diagnostic numbers, not results.
+
+| | Train sample (200 rows the run trained on) | Test (reported) |
+|---|---|---|
+| Ainu morpheme accuracy | 47.7 | 45.6 |
+| Tsez morpheme accuracy | 19.5 | 18.8 |
+| Jejueo morpheme accuracy | 18.0 | 11.0 |
+
+| Train sample, words seen elsewhere in training | Dictionary word acc. | Model word acc. |
+|---|---|---|
+| Ainu | 81.5 | 59.1 |
+| Tsez | 82.3 | 23.3 |
+| Jejueo | 81.4 | 44.1 |
+
+Teacher-forced loss per byte (train sample / dev): Tsez gloss 0.442 / 0.461, transliteration 0.161 / 0.186;
+Ainu gloss 0.332 / 0.574; Jejueo gloss 0.786 / 0.975, transliteration 0.793 / 0.986. The dev loss was still
+falling at the last checkpoint (macro 0.662, 0.576, 0.550 after epochs 1, 2, 3).
+
+Reading: the adapter does not reproduce its own training data (Tsez almost not at all), so the low scores are
+not only a generalisation problem; the model is under-trained on this data. Whether the cause is the number of
+epochs, the LoRA scope (q/v only) or something else is not separated by this diagnostic; see
+`capacity/README.md` (small-data capacity test). Jejueo also has a train/test gap and a high transliteration
+loss even on training rows. Session 2 (`dev,oracle`) is pending.
+
 Tests: `python multilingual/test_aligned.py` (CPU, 11). Expect each of B/C/D to take about 1.3–1.5× the A run.
 
 ## Run
