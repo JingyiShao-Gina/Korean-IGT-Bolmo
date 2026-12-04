@@ -80,3 +80,33 @@ Decomposing Hangul helps the transcription, not the gloss. Files: the `_jamo_` r
 
 Each changes one thing; the 3 examples of a row are always retrieved on the original script as in A, so only
 how the input is shown changes. Tests: `python lexicon_hints/test_lexicon_hints.py` (9).
+
+## Where E2 still loses accuracy, and E4 (5 Dec)
+
+`python lexicon_hints/headroom.py` → `results/lexicon_hints/headroom.txt` (CPU, E2's test predictions).
+
+- **Word count.** Morpheme accuracy compares morphemes by position, so one missing or extra gloss word shifts every
+  later morpheme. In 82 of 445 Tsez test sentences E2's gloss has a different number of words than the gold.
+  Scored word by word, the same predictions reach 74.6 instead of 60.5. Where the word count is right, E2 glosses
+  88.6% of seen words correctly, above the dictionary (83.1%): the model knows the words, the answer format loses
+  them.
+- **Unseen words.** A rule that takes the stem from the training word with the longest common prefix and the rest
+  of the gloss from the one with the longest common suffix (on jamo for Hangul) glosses 29.1% of unseen Tsez words
+  correctly (E2: 11.3%; stem 78.6 vs 52.5%), and 18.3% of Jejueo unseen words that have a prefix match (E2: 5.6%).
+- **Post-processing E2** with the dictionary (seen words) and the rule (unseen words): Tsez 60.5 → 62.9, Jejueo
+  15.2 → 19.1.
+- **Jejueo ignores its hints.** In sentences with the right word count, the gold gloss of a seen word is among its
+  hints 80% of the time, but E2 outputs one of the hints only about half the time (Tsez: nearly always).
+
+**E4 = E2 + `--answer words`**: one `N. transliteration = gloss` line per input word, so the gloss cannot lose or
+add a word (the format of `lora_multilingual.py --aligned`, which raised q/v Tsez by +10.7). Same training rows,
+prompts and hints as E2; the 3,472 Tsez training rows whose input, transcription and gloss have the same number of
+words are answered word by word (the instruction line says so), the other 74 keep E2's example exactly.
+`max_seq_bytes` 7168 (longest example 6,820 bytes). Tests: `python lexicon_hints/test_lexicon_hints.py` (11).
+
+```
+python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints --answer words --smoke   # check, ~5 min
+python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints --answer words           # E4, ~2-2.5 h on L4
+```
+
+Output: `bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_aligned-tsez_s42.zip`.

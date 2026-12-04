@@ -131,6 +131,47 @@ def test_latin_and_jamo_train_on_a_rows_and_nothing_left_out():
         assert [e["target"] for e in d["train_ex"]] == [e["target"] for e in D[(lang, True)]["train_ex"]]
 
 
+def test_words_answer_same_rows_and_prompts_as_e2_except_the_answer():
+    s = lh.settings("tsez", "all-linear", True, answer="words")
+    assert s["run_id"] == "bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_aligned-tsez_s42"
+    assert s["training"]["max_seq_bytes"] == lh.WORDS_MAX_SEQ_BYTES and s["answer"] == "words"
+    for bad in (("ainu", "all-linear", False), ("tsez", "all-linear", True, None, "latin")):
+        try:
+            lh.settings(*bad, answer="words")
+        except SystemExit:
+            continue
+        raise AssertionError(bad)
+    d, e2 = lh.data("tsez", True, answer="words"), D[("tsez", True)]
+    assert not d["train_report"]["dropped_too_long"] and not d["dev_report"]["dropped_too_long"]
+    assert sorted(str(e["row_id"]) for e in d["train_ex"]) == sorted(str(e["row_id"]) for e in e2["train_ex"])
+    by_id = {str(e["row_id"]): e for e in e2["train_ex"]}
+    n_words = 0
+    for e in d["train_ex"]:
+        ref = by_id[str(e["row_id"])]
+        if e["target"].startswith("\n1. "):  # word-by-word: E2's prompt with the word-by-word instruction
+            n_words += 1
+            assert e["prompt"] == ref["prompt"].replace(af.wf.ANSWER_LINES, af.ANSWER_ALIGNED)
+        else:  # rows that cannot be written word by word: exactly E2's example
+            assert (e["prompt"], e["target"]) == (ref["prompt"], ref["target"])
+    assert n_words == d["aligned_report"]["train_aligned_examples"] > 3000
+
+
+def test_words_output_is_scored_as_one_gloss_line():
+    import tempfile
+    sys.path.insert(0, str(lh.ROOT / "evaluation"))
+    import lexicon_baseline as lx
+    rows = [r for r in lb._rows("tsez", "test", 40) if af.aligned_row(r, False)][:10]
+    name = lb.prediction_name(lh.settings("tsez", "all-linear", True, answer="words")["run_id"],
+                              "loss-selected", 665, 3, "test")
+    with tempfile.TemporaryDirectory() as t:
+        f = Path(t) / name
+        lx.pd.DataFrame([{**rz._gold(r), "pred_transliteration": "", "pred_gloss": "", "parse_status": "",
+                          "truncated": False, "raw_output": af.target(r, False) + "\n\nTranslation: x",
+                          "n_new_tokens": 0} for r in rows]).to_csv(f, index=False)
+        d = lx.stopped("tsez", "all_in_one", f)
+    assert lx.score("tsez", d)["gloss_morpheme_accuracy"] == 1.0
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
