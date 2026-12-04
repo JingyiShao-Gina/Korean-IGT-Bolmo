@@ -1,7 +1,46 @@
-language,split,seen_words,correct,missing word,"lexical right, grammatical wrong","lexical wrong, a gloss this word has in training","lexical wrong, a gloss this word never has in training"
-ainu,test,1382,0.6823,0.0680,0.0210,0.0376,0.1910
-tsez,test,3985,0.3325,0.0662,0.1189,0.0141,0.4683
-jejueo,test,555,0.3459,0.1856,0.1171,0.0378,0.3135
-ainu,train,464,0.7134,0.0409,0.0216,0.0345,0.1897
-jejueo,train,102,0.4608,0.1765,0.0686,0.0098,0.2843
-tsez,train,1745,0.3370,0.0579,0.1255,0.0097,0.4699
+language,system,split,n,value,ci_low,ci_high,error
+ainu,multi 3-shot,test,1382,0.6823,0.6494,0.7152,correct
+ainu,multi 3-shot,test,1382,0.0680,0.0464,0.0922,missing word
+ainu,multi 3-shot,test,1382,0.0210,0.0133,0.0293,"lexical right, grammatical wrong"
+ainu,multi 3-shot,test,1382,0.0376,0.0275,0.0488,"lexical wrong, a gloss this word has in training"
+ainu,multi 3-shot,test,1382,0.1910,0.1659,0.2161,"lexical wrong, a gloss this word never has in training"
+tsez,multi 3-shot,test,3985,0.3325,0.3133,0.3520,correct
+tsez,multi 3-shot,test,3985,0.0662,0.0533,0.0811,missing word
+tsez,multi 3-shot,test,3985,0.1189,0.1086,0.1298,"lexical right, grammatical wrong"
+tsez,multi 3-shot,test,3985,0.0141,0.0105,0.0179,"lexical wrong, a gloss this word has in training"
+tsez,multi 3-shot,test,3985,0.4683,0.4434,0.4929,"lexical wrong, a gloss this word never has in training"
+jejueo,multi 3-shot,test,555,0.3459,0.3027,0.3916,correct
+jejueo,multi 3-shot,test,555,0.1856,0.1382,0.2365,missing word
+jejueo,multi 3-shot,test,555,0.1171,0.0894,0.1463,"lexical right, grammatical wrong"
+jejueo,multi 3-shot,test,555,0.0378,0.0213,0.0569,"lexical wrong, a gloss this word has in training"
+jejueo,multi 3-shot,test,555,0.3135,0.2654,0.3640,"lexical wrong, a gloss this word never has in training"
+ainu,mono 3-shot,test,1382,0.6780,0.6449,0.7110,correct
+ainu,mono 3-shot,test,1382,0.0810,0.0577,0.1068,missing word
+ainu,mono 3-shot,test,1382,0.0203,0.0126,0.0285,"lexical right, grammatical wrong"
+ainu,mono 3-shot,test,1382,0.0405,0.0305,0.0513,"lexical wrong, a gloss this word has in training"
+ainu,mono 3-shot,test,1382,0.1802,0.1556,0.2051,"lexical wrong, a gloss this word never has in training"
+tsez,mono 3-shot,test,3985,0.2314,0.2156,0.2479,correct
+tsez,mono 3-shot,test,3985,0.0926,0.0768,0.1103,missing word
+tsez,mono 3-shot,test,3985,0.0941,0.0843,0.1042,"lexical right, grammatical wrong"
+tsez,mono 3-shot,test,3985,0.0053,0.0032,0.0076,"lexical wrong, a gloss this word has in training"
+tsez,mono 3-shot,test,3985,0.5767,0.5529,0.5998,"lexical wrong, a gloss this word never has in training"
+jejueo,mono 3-shot,test,555,0.2450,0.2079,0.2857,correct
+jejueo,mono 3-shot,test,555,0.3315,0.2743,0.3905,missing word
+jejueo,mono 3-shot,test,555,0.0955,0.0706,0.1227,"lexical right, grammatical wrong"
+jejueo,mono 3-shot,test,555,0.0054,0.0000,0.0125,"lexical wrong, a gloss this word has in training"
+jejueo,mono 3-shot,test,555,0.3225,0.2756,0.3708,"lexical wrong, a gloss this word never has in training"
+ainu,"multi 3-shot, train sample",train,464,0.7134,0.6651,0.7642,correct
+ainu,"multi 3-shot, train sample",train,464,0.0409,0.0198,0.0646,missing word
+ainu,"multi 3-shot, train sample",train,464,0.0216,0.0089,0.0363,"lexical right, grammatical wrong"
+ainu,"multi 3-shot, train sample",train,464,0.0345,0.0186,0.0524,"lexical wrong, a gloss this word has in training"
+ainu,"multi 3-shot, train sample",train,464,0.1897,0.1476,0.2289,"lexical wrong, a gloss this word never has in training"
+jejueo,"multi 3-shot, train sample",train,102,0.4608,0.3375,0.5977,correct
+jejueo,"multi 3-shot, train sample",train,102,0.1765,0.0600,0.2991,missing word
+jejueo,"multi 3-shot, train sample",train,102,0.0686,0.0196,0.1300,"lexical right, grammatical wrong"
+jejueo,"multi 3-shot, train sample",train,102,0.0098,0.0000,0.0337,"lexical wrong, a gloss this word has in training"
+jejueo,"multi 3-shot, train sample",train,102,0.2843,0.1807,0.3929,"lexical wrong, a gloss this word never has in training"
+tsez,"multi 3-shot, train sample",train,1745,0.3370,0.3082,0.3678,correct
+tsez,"multi 3-shot, train sample",train,1745,0.0579,0.0446,0.0738,missing word
+tsez,"multi 3-shot, train sample",train,1745,0.1255,0.1081,0.1438,"lexical right, grammatical wrong"
+tsez,"multi 3-shot, train sample",train,1745,0.0097,0.0051,0.0153,"lexical wrong, a gloss this word has in training"
+tsez,"multi 3-shot, train sample",train,1745,0.4699,0.4307,0.5076,"lexical wrong, a gloss this word never has in training"
