@@ -10,6 +10,18 @@ E2 vs E1 = the effect of the lexicon in the prompt; E1 vs A (the existing q/v ru
 results/lora/<lang>/bolmo-1b_<lang>_all_in_one_r16_lr2e-4_train3shotret_s42) = the effect of the LoRA scope.
 `--scope qv --hints` is also possible (hints on A's adapter).
 
+Further options (5 Dec), each changing ONE thing against the run without it:
+    --seed 43 / 44      the same run with another training seed (run id ends with _s43 / _s44)
+    --input latin       the input field holds the gold Latin transcription instead of the original script
+                        (diagnostic only: the task gives the original script). Same prompt, same 3 example rows
+                        (retrieved on the original script, as A), shown in Latin; hints keyed by the Latin words.
+    --input jamo        Hangul syllables decomposed into jamo (Unicode NFD of the Hangul syllable block only), so
+                        that stem and suffix boundaries inside a syllable are visible to a byte-level model.
+                        Same example rows; hints keyed by the jamo words. Jejueo only.
+    --lang ainu         allowed for E1 (all-linear); hints are not meaningful for Ainu (only ~12% of its
+                        sentences have as many input words as gloss words) and are refused.
+Every option is recorded in run_meta.json and the run id.
+
 Equal to A (configs/lora.json '3shot'): training rows (train minus rows whose text is in dev or test, minus rows
 with an empty field), seed and order, the 3 retrieved examples of every row (lb.RetrievedPrompt), the answer
 format (' <transliteration>\\nGloss: <gloss>'), r16 / alpha 32 / dropout 0.05, lr 2e-4, 3 epochs, linear decay
@@ -25,6 +37,10 @@ validation loss (A's rule; A's loss-selected checkpoint was its last), on test (
 Usage (Colab, repository root; lexicon_hints/lexicon_hints.ipynb):
     python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear            # E1
     python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints    # E2
+    python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints --seed 43
+    python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints --input latin
+    python lexicon_hints/lexicon_hints.py --lang jejueo --scope all-linear --hints --input jamo
+    python lexicon_hints/lexicon_hints.py --lang ainu --scope all-linear
     ... --smoke                                                                     # pipeline check, not a result
 Resumable (run the same command again). Outputs: <Drive>/igt-lora/lexicon_hints/<lang>/<run_id>/ and a zip of the
 small files (no adapters).
@@ -38,6 +54,7 @@ import random
 import shutil
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -46,7 +63,9 @@ import lora_multilingual as ml  # noqa: E402  (language_prompt: the 3-shot promp
 
 lb, af, rz = ml.lb, ml.af, ml.lb.rz
 STRATEGY, FMT, RUN = "all_in_one", "line", "3shot"
-LANGS = ("tsez", "jejueo")
+LANGS = ("tsez", "jejueo", "ainu")
+HINT_LANGS = ("tsez", "jejueo")  # word-aligned enough for hints
+INPUTS = ("native", "latin", "jamo")
 SCOPES = {
     "qv": r"model\.layers\.\d+\.self_attn\.(q_proj|v_proj)",  # = configs/lora.json (A)
     "all-linear": r"model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))",
@@ -54,33 +73,85 @@ SCOPES = {
 MAX_SEQ_BYTES = 6656  # longest Tsez example with hints: 6,475 bytes (6144 would leave it out)
 
 
-def settings(lang: str, scope: str, hints: bool) -> dict:
-    """A's settings with this run's scope, hints and max_seq_bytes."""
+def settings(lang: str, scope: str, hints: bool, seed: int | None = None, form: str = "native") -> dict:
+    """A's settings with this run's scope, hints, seed, input form and max_seq_bytes."""
     if lang not in LANGS:
         raise SystemExit(f"--lang: choose from {LANGS}")
     if scope not in SCOPES:
         raise SystemExit(f"--scope: choose from {list(SCOPES)}")
-    s = lb.run_settings(lb.load_config(), RUN, STRATEGY, lang, None, FMT)
+    if form not in INPUTS:
+        raise SystemExit(f"--input: choose from {INPUTS}")
+    if hints and lang not in HINT_LANGS:
+        raise SystemExit(f"--hints is not meaningful for {lang} (few sentences have as many input as gloss words)")
+    if form == "jamo" and lang != "jejueo":
+        raise SystemExit("--input jamo is for Jejueo (Hangul) only")
+    a = lb.run_settings(lb.load_config(), RUN, STRATEGY, lang, None, FMT)  # A, seed 42
+    s = lb.run_settings(lb.load_config(), RUN, STRATEGY, lang, seed, FMT)
     if s["adapter"]["target_modules_regex"] != SCOPES["qv"]:
         raise AssertionError("A's scope must be q/v")
-    a_id = s["run_id"]
     s["adapter"]["target_modules_regex"] = SCOPES[scope]
     s["training"]["max_seq_bytes"] = MAX_SEQ_BYTES
-    tag = ("_alllinear" if scope == "all-linear" else "") + ("_hints" if hints else "")
+    tag = (("_alllinear" if scope == "all-linear" else "") + ("_hints" if hints else "")
+           + ("" if form == "native" else f"_{form}"))
     if not tag:
-        raise SystemExit("this is A (q/v, no hints); it exists already")
-    s.update({"scope": scope, "hints": hints, "baseline_run_id": a_id,
-              "run_id": a_id.replace(f"_s{s['training']['seed']}", f"{tag}_s{s['training']['seed']}")})
+        raise SystemExit("this is A (q/v, no hints, original script); it exists already")
+    sd = s["training"]["seed"]
+    s.update({"scope": scope, "hints": hints, "input_form": form, "baseline_run_id": a["run_id"],
+              "run_id": s["run_id"].replace(f"_s{sd}", f"{tag}_s{sd}")})
     return s
 
 
-def prompt(lang: str, hints: bool):
-    """A's 3-shot retrieved prompt; with hints, the words block before the final 'Transliteration:'."""
-    return ml.language_prompt(lang, 3, False, hints)
+def hangul_jamo(text: str) -> str:
+    """Decompose precomposed Hangul syllables (U+AC00-U+D7A3) into conjoining jamo; everything else unchanged."""
+    return "".join(unicodedata.normalize("NFD", ch) if "\uac00" <= ch <= "\ud7a3" else ch for ch in text or "")
 
 
-def data(lang: str, hints: bool, smoke: bool = False) -> dict:
-    make_prompt = prompt(lang, hints)
+def transform(r: dict, form: str) -> dict:
+    """The row as the model sees it: the input field ('text') in the chosen form. Gold fields are unchanged."""
+    if form == "native":
+        return r
+    if form == "latin":
+        return {**r, "text": r.get("transcription") or ""}
+    if form == "jamo":
+        return {**r, "text": hangul_jamo(r.get("text"))}
+    raise ValueError(form)
+
+
+class FormPrompt:
+    """A's 3-shot prompt with the input in another form. The 3 examples of a row are retrieved on the ORIGINAL
+    script exactly as A (lb.RetrievedPrompt), so only how the row and its examples are shown changes. With hints,
+    the words block lists the words of the transformed input, with analyses counted on the transformed training
+    rows (a training row never sees its own; af.Hints). Rows passed in are the original rows."""
+
+    def __init__(self, lang: str, hints: bool, form: str):
+        self.form, self.name = form, lb.lang_info(lang)["language_name"]
+        self.native = ml.language_prompt(lang, 3, False, False)  # lb.RetrievedPrompt on the original script
+        self.template = self.native.template
+        self.hints = (af.Hints([transform(r, form) for r in lb.without_dev_test_texts(lb._rows(lang, "train", None), lang)],
+                               lb.join_affixes(lang)) if hints else None)
+
+    def examples(self, r: dict) -> list[dict]:
+        return self.native.examples(r)
+
+    def __call__(self, r: dict) -> str:
+        rt = transform(r, self.form)
+        block = rz.examples_block([transform(e, self.form) for e in self.examples(r)], self.name)
+        p = rz.render(rz.add_examples(self.template, block, self.name), original_script=rt["text"] or "",
+                      translation=rt["translation"] or "")
+        if self.hints is None:
+            return p
+        tail = "Transliteration:"
+        return p[: -len(tail)] + self.hints.block(rt) + "\n" + tail
+
+
+def prompt(lang: str, hints: bool, form: str = "native"):
+    """A's 3-shot retrieved prompt; with hints, the words block before the final 'Transliteration:'.
+    form != native: the same prompt with the input field in another form (FormPrompt)."""
+    return ml.language_prompt(lang, 3, False, hints) if form == "native" else FormPrompt(lang, hints, form)
+
+
+def data(lang: str, hints: bool, smoke: bool = False, form: str = "native") -> dict:
+    make_prompt = prompt(lang, hints, form)
     all_rows = lb._rows(lang, "train", 32 if smoke else None)
     rows = lb.without_dev_test_texts(all_rows, lang)
     dev_rows = lb._rows(lang, "dev", 4 if smoke else None)
@@ -123,14 +194,14 @@ def run(args) -> Path:
     from transformers import get_linear_schedule_with_warmup
 
     cfg = lb.load_config()
-    s = settings(args.lang, args.scope, args.hints)
+    s = settings(args.lang, args.scope, args.hints, args.seed, args.input)
     tr = s["training"]
     rd = lb.RunDir(out_root(args) / args.lang / (s["run_id"] + ("_smoke" if args.smoke else "")))
     print(f"Run {rd.path.name} -> {rd.path}")
     seed = tr["seed"]
     random.seed(seed)
     torch.manual_seed(seed)
-    d = data(args.lang, args.hints, args.smoke)
+    d = data(args.lang, args.hints, args.smoke, args.input)
     print(f"Left out {len(d['all_rows']) - len(d['rows'])} train rows whose text also occurs in dev or test")
     lb._print_report("train", d["train_report"])
     lb._print_report("dev (validation loss)", d["dev_report"])
@@ -138,7 +209,7 @@ def run(args) -> Path:
     model = lb.Bolmo(cfg, s, trainable=True)
     trainable, total = model.trainable_parameters()
     print(f"LoRA {args.scope} on {len(model.lora_modules)} modules; trainable {trainable:,} / {total:,}; "
-          f"dtype {model.dtype}; hints {args.hints}")
+          f"dtype {model.dtype}; hints {args.hints}; input {args.input}; seed {seed}")
     model.check_encoding(d["train_ex"][0]["prompt"], d["train_ex"][0]["target"])
     train_enc, dev_enc = lb._encode_all(model, d["train_ex"]), lb._encode_all(model, d["dev_ex"])
     accum, epochs = tr["gradient_accumulation_steps"], tr["num_train_epochs"]
@@ -156,7 +227,9 @@ def run(args) -> Path:
             **s, "smoke": args.smoke, "model": cfg["model"], "language_name": lb.lang_info(args.lang)["language_name"],
             "prompt_version": lb.load_zs_config()["prompt_version"], "answer_format": FMT,
             "train_shots": 3, "train_example_selection": "retrieved (as A)",
-            "retrieval_pool_size": len(ml.example_pool_of(d["prompt"])),
+            "retrieval_pool_size": len(ml.example_pool_of(d["prompt"].native if isinstance(d["prompt"], FormPrompt)
+                                                          else d["prompt"])),
+            "input_form": args.input,
             "word_hints": "multilingual/aligned_format.py Hints (up to 3 analyses per input word; a training row's own "
                           "group left out)" if args.hints else None,
             "train_rows_left_out_dev_test_text": sorted({r["id"] for r in d["all_rows"]} - {r["id"] for r in d["rows"]},
@@ -278,7 +351,7 @@ def run(args) -> Path:
             rec["icl_example_ids"] = " ".join(str(e["id"]) for e in d["prompt"].examples(r))
         rz.write_outputs(recs, out_csv, {
             "run_id": rd.path.name, "language": args.lang, "strategy": STRATEGY, "answer_format": FMT,
-            "scope": args.scope, "hints": args.hints, "baseline_run_id": s["baseline_run_id"],
+            "scope": args.scope, "hints": args.hints, "input_form": args.input, "seed": seed, "baseline_run_id": s["baseline_run_id"],
             "selection": "loss-selected", "step": sel_step, "split": split, "shots": 3,
             "example_selection": "retrieved (as A)", "adapter": s["adapter"], "training": s["training"],
             "generation": cfg["generation"], "dtype": str(model.dtype), **lb.chrf_scores(recs, cfg["chrf"]),
@@ -292,6 +365,9 @@ def main(argv=None):
     ap.add_argument("--lang", required=True, choices=LANGS)
     ap.add_argument("--scope", required=True, choices=list(SCOPES), help="LoRA scope (A: qv)")
     ap.add_argument("--hints", action="store_true", help="word hints in the prompt (E2)")
+    ap.add_argument("--seed", type=int, default=None, help="training seed (default: the config's, 42)")
+    ap.add_argument("--input", default="native", choices=INPUTS,
+                    help="input field: original script (default), gold Latin transcription (diagnostic), Hangul jamo")
     ap.add_argument("--with-dev", action="store_true", help="also generate dev predictions (selected checkpoint)")
     ap.add_argument("--out-root", default=None,
                     help="default: <Drive>/igt-lora/lexicon_hints on Colab, else outputs/lexicon_hints")

@@ -7,12 +7,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lexicon_hints as lh  # noqa: E402
 
 lb, af, rz = lh.lb, lh.af, lh.rz
-A = {lang: lb.train_prompt(lang, "all_in_one", "line", 3, "retrieved")[0] for lang in lh.LANGS}
-D = {(lang, h): lh.data(lang, h) for lang in lh.LANGS for h in (False, True)}
+A = {lang: lb.train_prompt(lang, "all_in_one", "line", 3, "retrieved")[0] for lang in lh.HINT_LANGS}
+D = {(lang, h): lh.data(lang, h) for lang in lh.HINT_LANGS for h in (False, True)}
 
 
 def test_settings_differ_from_a_only_in_scope_hints_and_length():
-    for lang in lh.LANGS:
+    for lang in lh.HINT_LANGS:
         a = lb.run_settings(lb.load_config(), "3shot", "all_in_one", lang, None, "line")
         for scope, hints, tag in (("all-linear", False, "_alllinear"), ("all-linear", True, "_alllinear_hints"),
                                   ("qv", True, "_hints")):
@@ -49,7 +49,7 @@ def test_same_training_rows_as_a_and_nothing_left_out():
 
 
 def test_prompts_equal_a_except_the_words_block():
-    for lang in lh.LANGS:
+    for lang in lh.HINT_LANGS:
         rows = lb._rows(lang, "train", 30) + lb._rows(lang, "test", 30)
         e1, e2 = D[(lang, False)]["prompt"], D[(lang, True)]["prompt"]
         for r in rows:
@@ -81,6 +81,54 @@ def test_test_rows_see_all_training_analyses():
     words = af.input_words(r["text"])
     assert any(h.candidates(w, r) for w in words)
     assert re.search(r"\(\d+x\)", h.block(r))
+
+
+def test_seed_ainu_and_input_options():
+    import unicodedata
+    assert lh.settings("tsez", "all-linear", True, 43)["run_id"] == \
+        "bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_s43"
+    assert lh.settings("tsez", "all-linear", True, 43)["training"]["seed"] == 43
+    assert lh.settings("tsez", "all-linear", True, None, "latin")["run_id"].endswith("_alllinear_hints_latin_s42")
+    assert lh.settings("jejueo", "all-linear", True, None, "jamo")["run_id"].endswith("_alllinear_hints_jamo_s42")
+    assert lh.settings("ainu", "all-linear", False)["run_id"] == "bolmo-1b_ainu_all_in_one_r16_lr2e-4_train3shotret_alllinear_s42"
+    for bad in (("ainu", "all-linear", True), ("tsez", "all-linear", True, None, "jamo")):
+        try:
+            lh.settings(*bad)
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError(bad)
+    assert lh.hangul_jamo("우린 Межи") == unicodedata.normalize("NFD", "우린") + " Межи"
+
+
+def test_form_prompt_is_a_with_only_the_input_field_changed():
+    import unicodedata
+    for lang in ("tsez", "jejueo"):
+        rows = lb._rows(lang, "train", 20) + lb._rows(lang, "test", 20)
+        native = lh.FormPrompt(lang, False, "native")  # sanity: the class reproduces A's prompt exactly
+        for r in rows:
+            assert native(r) == A[lang](r)
+        lat = lh.FormPrompt(lang, True, "latin")
+        for r in rows:
+            p = lat(r)
+            assert [e["id"] for e in lat.examples(r)] == [e["id"] for e in A[lang].examples(r)]
+            assert rz._one_line(r["transcription"]) in p and rz._one_line(r["text"]) not in p
+            words = p.split(af.HINTS_HEADER)[1].split("\nTransliteration:")[0]
+            assert [ln.split(". ", 1)[1].split(": ", 1)[0] for ln in words.strip().split("\n")] == \
+                af.input_words(r["transcription"])  # the words block lists the Latin words
+    jam = lh.FormPrompt("jejueo", True, "jamo")
+    nat = D[("jejueo", True)]["prompt"]
+    for r in lb._rows("jejueo", "train", 20) + lb._rows("jejueo", "test", 20):
+        p = jam(r)
+        assert not any("\uac00" <= ch <= "\ud7a3" for ch in p)        # no precomposed syllable left
+        assert unicodedata.normalize("NFC", p) == nat(r)                # same prompt, analyses and examples
+
+
+def test_latin_and_jamo_train_on_a_rows_and_nothing_left_out():
+    for lang, form, n in (("tsez", "latin", 3546), ("jejueo", "jamo", 686)):
+        d = lh.data(lang, True, False, form)
+        assert len(d["train_ex"]) == n and not d["train_report"]["dropped_too_long"]
+        assert [e["target"] for e in d["train_ex"]] == [e["target"] for e in D[(lang, True)]["train_ex"]]
 
 
 if __name__ == "__main__":

@@ -36,3 +36,28 @@ word-aligned, which hints need). Hints help only words seen in training; unseen 
 data)".
 
 Tests (CPU): `python lexicon_hints/test_lexicon_hints.py` (6).
+
+## Results so far (Tsez, test, L4, seed 42)
+
+| Run | Morpheme acc. | Word acc. | + dictionary | Seen words | Unseen words |
+|---|---|---|---|---|---|
+| A: q/v | 12.1 | 12.4 | 49.6 | 13.8 | 3.1 |
+| E1: all-linear | 39.9 | 45.7 | 61.6 | 49.2 | 20.2 |
+| E2: all-linear + hints | **60.5** | 70.2 | 61.2 | 78.8 | 11.2 |
+| Dictionary | 41.6 | 71.4 | – | 83.1 | 0.0 |
+
+E2 − E1 +20.6 [+16.8, +24.3]; E2 − dictionary +18.8 [+15.7, +22.0] (paired bootstrap). Seen words whose gloss
+the model invents (a gloss the word never has in training): 19.9% (E1) → 1.7% (E2). Unseen words drop with hints
+(20.2 → 11.2). Files: Soyeong's scratch scoring; to be added under `results/lexicon_hints/`.
+
+## More runs (5 Dec; `lexicon_hints/runs_5dec.ipynb`)
+
+| Option | Question | Runs |
+|---|---|---|
+| `--seed 43/44` | Is E2 stable across training seeds? | Tsez E2 × 2 |
+| `--lang ainu` | Does all-linear help the largest language too? | Ainu E1 |
+| `--input latin` | Is the original script a handicap once the bottleneck is fixed? (diagnostic: gold Latin input) | Tsez E2 |
+| `--input jamo` | Does decomposing Hangul syllables into jamo help a byte-level model? | Jejueo E2 |
+
+Each changes one thing; the 3 examples of a row are always retrieved on the original script as in A, so only
+how the input is shown changes. Tests: `python lexicon_hints/test_lexicon_hints.py` (9).
