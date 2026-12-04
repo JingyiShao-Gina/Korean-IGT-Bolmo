@@ -106,6 +106,40 @@ SIMILAR_MAX_SEQ_BYTES = 9728  # --similar: one Tsez training example (row 1978, 
 #                               (E2: 6,475); the next longest 6,451. Jejueo's longest: 4,306.
 
 
+# --answer words, generation (fix of 5 Dec). The word-by-word answer starts with a newline right after
+# 'Transliteration:'. In the first E4 run (Tsez, seed 42) the trained model produced that newline and stopped at
+# once for all 445 test and dev rows (raw output '\n'), although training and validation loss were normal. Every
+# format that generates well starts its answer after a space. So generation now puts the start of the answer,
+# '\n1.', into the prompt; the model continues with ' <transliteration> = <gloss>' as after any other '.' in
+# its training answers, and the prefix is put back before parsing. Training is unchanged.
+WORDS_PREFIX = "\n1."
+WORDS_KIND = "aligned_prefixed"
+_is_complete_before = rz.is_complete
+
+
+def _is_complete(kind: str, completion: str) -> bool:
+    if kind == WORDS_KIND:  # the generated text continues WORDS_PREFIX
+        return af.aligned_complete(WORDS_PREFIX + completion)
+    return _is_complete_before(kind, completion)
+
+
+rz.is_complete = _is_complete  # lora_bolmo's stopping rule and truncation flag look it up here
+
+
+def predict_words(model, rows: list[dict], make_prompt, gen_cfg: dict) -> list[dict]:
+    """Generation for --answer words: prompt + WORDS_PREFIX, then the answer parsed with the prefix put back
+    (raw_output keeps the full answer, so evaluation/rescore_loop_stop.py re-parses it as before)."""
+    outs = model.generate([make_prompt(r) + WORDS_PREFIX for r in rows], WORDS_KIND, gen_cfg["max_new_bytes_word"],
+                          gen_cfg["batch_size"])
+    recs = []
+    for r, (raw, n_new, trunc) in zip(rows, outs):
+        full = WORDS_PREFIX + raw
+        translit, gloss, status = af.parse_aligned(full)
+        recs.append({**rz._gold(r), "pred_transliteration": translit, "pred_gloss": gloss, "parse_status": status,
+                     "truncated": trunc, "raw_output": full, "n_new_tokens": n_new})
+    return recs
+
+
 def max_bytes(answer: str, similar: bool) -> int:
     """E1/E2 keep 6656, --answer words 7168, --similar 9728, so that no training row is left out (tests)."""
     return SIMILAR_MAX_SEQ_BYTES if similar else WORDS_MAX_SEQ_BYTES if answer == "words" else MAX_SEQ_BYTES
@@ -475,12 +509,20 @@ def run(args) -> Path:
     model.base.eval()
     for split in ["test"] + (["dev"] if args.with_dev else []):
         out_csv = rd.pred / lb.prediction_name(rd.path.name, "loss-selected", sel_step, 3, split)
+        if out_csv.exists() and args.repredict:  # keep the old files next to the run, outside predictions/
+            old = rd.path / "old_predictions"
+            old.mkdir(exist_ok=True)
+            for f in (out_csv, out_csv.with_suffix(".meta.json")):
+                if f.exists():
+                    f.rename(old / f.name)
+            print("Moved old predictions to", old)
         if out_csv.exists():
             print("Already predicted:", out_csv.name)
             continue
         split_rows = lb._rows(args.lang, split, 4 if args.smoke else None)
         t0 = time.time()
-        recs = ml.predict_rows(model, split_rows, d["prompt"], cfg["generation"], d["fmt"])
+        recs = (predict_words(model, split_rows, d["prompt"], cfg["generation"]) if args.answer == "words"
+                else ml.predict_rows(model, split_rows, d["prompt"], cfg["generation"], d["fmt"]))
         for rec, r in zip(recs, split_rows):
             rec["icl_example_ids"] = " ".join(str(e["id"]) for e in d["prompt"].examples(r))
         rz.write_outputs(recs, out_csv, {
@@ -506,6 +548,8 @@ def main(argv=None):
                     help="line (default): transliteration and gloss lines; words: one line per input word (E4)")
     ap.add_argument("--similar", action="store_true",
                     help="with --hints: similar training words for words not in the training data (E5)")
+    ap.add_argument("--repredict", action="store_true",
+                    help="generate again with the selected checkpoint (old prediction files are kept in old_predictions/)")
     ap.add_argument("--with-dev", action="store_true", help="also generate dev predictions (selected checkpoint)")
     ap.add_argument("--out-root", default=None,
                     help="default: <Drive>/igt-lora/lexicon_hints on Colab, else outputs/lexicon_hints")

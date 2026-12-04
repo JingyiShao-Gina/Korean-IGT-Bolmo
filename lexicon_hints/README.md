@@ -140,3 +140,17 @@ Tests: `python lexicon_hints/test_lexicon_hints.py` (13).
 The paper renumbers the runs so that there is no gap: code/README **E4** (`--answer words`, run id tag
 `_aligned-<lang>`) = paper **E3**; code/README **E5** (`--similar`, tag `_similar`) = paper **E4**. A, E1 and E2 are
 the same in both.
+
+## E4 generation fix (5 Dec)
+
+The first E4 run (Tsez, seed 42) trained normally (validation loss 0.098) but generated only a newline for all
+445 test and 445 dev rows: the word-by-word answer starts with a newline right after `Transliteration:`, and the
+model stopped after it. Every format that generates well starts its answer after a space. Generation now puts
+`\n1.` into the prompt and the model continues with ` <transliteration> = <gloss>`; the prefix is put back before
+parsing (`raw_output` holds the full answer). Training is unchanged, so the same checkpoint is used:
+
+```
+python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints --answer words --with-dev --repredict
+```
+
+`--repredict` keeps the old prediction files in `old_predictions/`. Tests: 14.

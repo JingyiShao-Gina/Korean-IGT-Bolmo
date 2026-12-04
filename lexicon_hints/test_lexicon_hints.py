@@ -208,6 +208,17 @@ def test_similar_words_respect_the_leave_out():
                     assert h.candidates(k, r) and k != af.key(w)  # a neighbour has analyses outside the row's group
 
 
+def test_words_generation_continues_the_prefix():
+    k, P = lh.WORDS_KIND, lh.WORDS_PREFIX
+    assert not rz.is_complete(k, "") and not rz.is_complete(k, " Meži = you.PL") and not rz.is_complete(k, " Meži = you.PL\n")
+    assert not rz.is_complete(k, " Meži = you.PL\n2. di = me\n")
+    assert rz.is_complete(k, " Meži = you.PL\n2. di = me\n\n") and rz.is_complete(k, " Meži = you.PL\nTranslation: x\n")
+    assert af.parse_aligned(P + " Meži = you.PL\n2. di = me\n\n") == ("Meži di", "you.PL me", "ok")
+    assert rz.is_complete("aligned", "\n1. a = b\n2. c = d\n\n") and not rz.is_complete("all_in_one", " a b")
+    r = [r for r in lb._rows("tsez", "test", 20) if af.aligned_row(r, False)][0]
+    assert af.target(r, False).startswith(P + " ")  # the trained answer continues the prefix with a space
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
