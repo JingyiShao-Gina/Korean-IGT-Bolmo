@@ -1,0 +1,11 @@
+You are a linguist specializing in interlinear glossed text (IGT).
+Language: {language}
+Original {language} script: {original_script}
+English translation: {translation}
+
+Predict the morpheme-level gloss of the {language} sentence.
+Preserve word and morpheme order and use consistent IGT labels.
+Do not explain your answer.
+Answer in one line that starts with "Gloss:".
+
+Gloss:
