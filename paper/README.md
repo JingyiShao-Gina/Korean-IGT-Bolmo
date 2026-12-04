@@ -1,25 +1,23 @@
-# Paper draft (Field Matters 2027, short paper)
+# Paper draft (Field Matters 2027, short paper, 4 pages)
 
 `main.tex`, `references.bib`, `figures/`, and the official ACL style (`acl.sty`, `acl_natbib.bst`, from
-(it contains `acl.sty` and `acl_natbib.bst`).
+acl-org/acl-style-files). Overleaf: New Project → Upload Project → the zip of this folder; compiler pdfLaTeX.
 
-**Overleaf:** New Project → Upload Project → the zip of this folder; then add `acl.sty` and `acl_natbib.bst` from
-the ACL template (Menu → Copy project from the template, or download them from
-https://github.com/acl-org/acl-style-files). Compiler: pdfLaTeX.
+## Red = not final
+- `\pred{}` / `\pend` (shown as red ??.?): a number from a run that has not finished.
+- `\predtext{}`: a sentence whose claim depends on such a run. If the result disagrees, rewrite the sentence.
+- `\todo{}` (orange): something to write or check.
+Before submission `grep -n "\\pred\|\\pend\|\\todo" main.tex` must return nothing.
 
-## Expected numbers (red, `\pred{}`): replace before submission
-
-| Where | Expected | Comes from |
+| Where | Waiting for | Who |
 |---|---|---|
-| Table 2, multi 3-shot 6 epochs | 46.5 / 21.0 / 12.5 | Gina's run |
-| Table 2 and §4, Tsez mono 3-shot 6 epochs | 16.5 | Gina / Theo |
-| Table 6 and §6, E1 (all-linear) | 16.0 (seen 20, unseen 4) | `lexicon_hints`, Soyeong |
-| Table 6, abstract and §6, E2 (all-linear + hints) | 38.0 (seen 70, unseen 4; "almost entirely on seen words") | `lexicon_hints`, Soyeong |
-| Table 6, E2 + dictionary | 55 (and "adds 17 points" in §6) | CPU after E2 |
+| Abstract, §1, §6 (Table 4), §7 (Table 5), Conclusion, Limitations | Jejueo E1/E2; Ainu E1; Tsez E2 seeds 43/44; Tsez Latin input; Jejueo jamo input | Soyeong, Gina, Theo |
+| §5, last paragraph | Tsez mono 3-shot 6 epochs | Theo |
+| Table 1, bibliography | Ainu corpus source and licences | team |
 
-The text around each expected number states a finding (e.g. "the hints raise accuracy ... almost all on seen
-words"). If the real number disagrees, rewrite that sentence, not only the number.
-
-Every other number comes from `results/` (unified test scores, `evaluation/lexical_*.csv`,
-`results/capacity/`, the multilingual diagnostics). Orange `[TODO]` marks text to write or check; every
-reference in `references.bib` must be checked against the paper itself.
+## Sources
+- Every number not in red comes from `results/` on the `soyeong/*` branches (unified test scores, multilingual
+  diagnostics, `results/capacity/`, `results/lexicon_hints/`, `evaluation/lexical_*`).
+- `references.bib`: ACL Anthology entries are the Anthology's own BibTeX; arXiv entries are arXiv's BibTeX with
+  the published venue added. Only `ainu-corpus` is a placeholder.
+- Figure 1: `python paper/figures/make_fig_frequency.py` (data in `figures/data/`).
