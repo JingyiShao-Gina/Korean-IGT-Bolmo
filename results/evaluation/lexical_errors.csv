@@ -1,0 +1,7 @@
+language,split,seen_words,correct,missing word,"lexical right, grammatical wrong","lexical wrong, a gloss this word has in training","lexical wrong, a gloss this word never has in training"
+ainu,test,1382,0.6823,0.0680,0.0210,0.0376,0.1910
+tsez,test,3985,0.3325,0.0662,0.1189,0.0141,0.4683
+jejueo,test,555,0.3459,0.1856,0.1171,0.0378,0.3135
+ainu,train,464,0.7134,0.0409,0.0216,0.0345,0.1897
+jejueo,train,102,0.4608,0.1765,0.0686,0.0098,0.2843
+tsez,train,1745,0.3370,0.0579,0.1255,0.0097,0.4699
