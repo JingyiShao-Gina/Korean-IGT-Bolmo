@@ -4,7 +4,7 @@
 %
 % !!! DRAFT: RED = NOT FINAL !!!
 %   \pend           a number from a run that has not finished (shown as red ??.?) -> replace with the result
-%   \pred{...}      the same, around a longer expression
+%   \pred{...}      a PREDICTED number (our estimate) for a run that has not finished -> replace with the result
 %   \predtext{...}  a sentence whose claim depends on such a result -> rewrite it once the result is in
 %   \todo{...}      something to write or check (orange)
 % Before submission this must return nothing:   grep -n "\\pred\|\\pend\|\\todo" main.tex
@@ -36,9 +36,9 @@ from the Original Script with a Small Byte-Level Model}
 \begin{document}
 \maketitle
 
-\noindent\fcolorbox{red}{white}{\parbox{0.95\columnwidth}{\small\textbf{Draft.} Text and numbers in
-\pred{red} depend on runs still in progress (Ainu E1, Tsez E2 seeds 43/44, Tsez monolingual 6 epochs, Latin
-input, Tsez E4). Replace or rewrite all of them before submission.}}
+\noindent\fcolorbox{red}{white}{\parbox{0.95\columnwidth}{\small\textbf{Draft.} Numbers in \pred{red} are
+\emph{predictions} for runs still in progress (Ainu E1, Tsez E2 seeds 43/44, Tsez monolingual 6 epochs, Tsez
+Latin input, Tsez E4, E5), and red sentences depend on them. Replace or rewrite all of them before submission.}}
 
 \begin{abstract}
 Automatic glossers expect a Latin transliteration, which documentation projects must first produce.
@@ -50,12 +50,12 @@ transliteration barely changes the glosses, and the model learns to transliterat
 lexicon: the model has not learned which gloss goes with which word, invents glosses that words never have in
 training, and its standard LoRA adapter cannot even fit the training data. Giving the adapter capacity (LoRA on
 all linear layers) and giving the model the lexicon (each input word's training glosses in the prompt) raises
-Tsez accuracy from 12.1 to 60.5\%, 18.8 points above the dictionary. On Jejueo, where most test words never
-occur in training, the same fixes help less (8.8 to 15.2\%)\predtext{; on Ainu, all-linear LoRA alone
-reaches \pend}. Post-editing with the training lexicon, which keeps the model's gloss when it is one the word has
-in training and composes unseen words from similar known ones, adds 4.8 (Tsez) and 3.9 points (Jejueo). \predtext{Once this is fixed, glossing from the original script is as accurate as glossing
-from a Latin transcription.} Decomposing Hangul into jamo helps the model transcribe but not gloss. We derive
-concrete recommendations for documentation projects.
+Tsez accuracy from 12.1 to 60.5\%, 18.8 points above the dictionary. Analysing what remains, we answer word by
+word, show unseen words their most similar known words, and post-edit with the training lexicon, which brings
+Tsez to \pred{72.0}\%. Where most words are new, as in Jejueo, the same steps help less (8.8 to
+\pred{20.5}\%): unseen words remain the open problem. \predtext{With the lexicon in place, glossing from the
+original script is as accurate as glossing from a Latin transcription}, and decomposing Hangul into jamo helps
+the model transcribe but not gloss. We derive concrete recommendations for documentation projects.
 \end{abstract}
 
 \section{Introduction}
@@ -77,18 +77,19 @@ in-context examples, three epochs), the best model stays below a dictionary that
 frequent training gloss: 18.8 vs 41.6\% morpheme accuracy on Tsez. Rather than tuning blindly, we ask one
 question at a time, each answered by a cheap controlled test: is it the transliteration, does the model know its
 own training data, which words does it get wrong, can the adapter store what it has to learn, and is the gain
-from pooling languages what it seems? The answers point to one bottleneck, the lexicon, and two fixes follow
-directly from them.
+from pooling languages what it seems? The answers point to one bottleneck, the lexicon. We then fix it step by
+step, each step targeting a cause the diagnosis found, and repeat the diagnosis on the improved model to find
+what it still loses.
 
 Our contributions are:
 \begin{itemize}\itemsep0pt
 \item A diagnosis of original-script glossing with a byte-level model. Neither the script nor the
 transliteration is the bottleneck; word-level gloss knowledge is. The model invents glosses that words never
 have in training, and the standard adapter cannot store the lexicon (\S\ref{sec:diag}).
-\item Two fixes that follow from the diagnosis, LoRA on all linear layers and word hints, which raise Tsez
-accuracy five-fold (12.1$\rightarrow$60.5\%) and above the dictionary, with the gain where the diagnosis
-predicts; and an analysis of what remains, which leads to a word-by-word answer and lexicon-constrained
-post-editing (65.2\%) (\S\ref{sec:fix}).
+\item Fixes that follow from the diagnosis: LoRA on all linear layers and word hints raise Tsez accuracy
+five-fold (12.1$\rightarrow$60.5\%), with the gain where the diagnosis predicts; a second diagnosis of the
+improved model leads to a word-by-word answer, similar-word hints for unseen words and lexicon-constrained
+post-editing (Tsez \pred{72.0}\%) (\S\ref{sec:fix}).
 \item An answer to the original question, \predtext{that once the lexicon bottleneck is fixed, the original
 script costs little or nothing compared with a Latin transcription}, and that spelling Hangul out as jamo, closer
 to the sound, helps transcription but hurts glossing (\S\ref{sec:script}); and recommendations
@@ -262,7 +263,7 @@ words seen once, while the monolingual model reaches 19\% even for words seen 20
 
 The errors are not ambiguity. After aligning predicted and gold gloss words, 57.7\% of seen Tsez words receive a
 gloss that the word never has in training, and only 0.5\% another of its own training glosses
-(Table~\ref{tab:errors}, column A). Lexical morphemes (\emph{see}, \emph{girl}) and grammatical tags (ERG, GEN1)
+(Table~\ref{tab:errors} in Appendix~\ref{app:extra}, column A). Lexical morphemes (\emph{see}, \emph{girl}) and grammatical tags (ERG, GEN1)
 are affected alike (Tsez seen words: 30 vs 23\% correct for the model, 90 vs 89\% for the dictionary), so what is
 missing is the gloss of the whole word form. The model has not learned which gloss goes with which word.
 
@@ -308,7 +309,7 @@ memorises sentences rather than word--gloss pairs.
 \subsection{Is the multilingual gain transfer?}
 The multilingual run takes about 2,050 optimizer steps, against 665 (Tsez) and 129 (Jejueo) for the monolingual
 runs, so it also trains longer. Trained alone for 6 epochs, Jejueo reaches 11.3\%, the same as the
-multilingual model (11.0); \predtext{Tsez reaches \pend\ (multilingual: 18.8)}. On the same test sentences, the
+multilingual model (11.0); \predtext{Tsez reaches 18.5 (multilingual: 18.8)}. On the same test sentences, the
 multilingual gain is concentrated on words seen in the language's \emph{own} training data (seen-word accuracy:
 Tsez +9.9 \ci{8.4}{11.6}, Jejueo +9.0 \ci{5.2}{12.9}), not on unseen words (Tsez +0.3, n.s.). Other languages
 cannot teach those glosses; the gain is largely more training of the same under-sized adapter.
@@ -318,6 +319,34 @@ cannot teach those glosses; the gain is largely more training of the same under-
 The diagnosis names two causes: the adapter cannot store the lexicon, and the model lacks word-level gloss
 knowledge. We address them one at a time, keeping everything else equal to the monolingual 3-shot setup (A):
 the same training sentences, the same three retrieved examples per sentence, the same schedule and selection.
+Table~\ref{tab:fix} gives all results; each row changes one thing against the row it builds on.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Monolingual, 3-shot & Tsez & Jejueo & Ainu \\
+\midrule
+A: LoRA q/v (standard) & 12.1 & 8.8 & 45.3 \\
+E1: LoRA all linear & 39.9 & 13.0 & \pred{49.5} \\
+E2: E1 + word hints & 60.5\pred{$\pm$1.0} & 15.2 & -- \\
+E4: E2 + word-by-word answer & \pred{68.0} & -- & -- \\
+E5: E2 + similar words & \pred{62.0} & \pred{16.5} & -- \\
+\midrule
+Dictionary & 41.6 & 8.4 & 48.8 \\
+A + dictionary & 49.6 & 12.9 & 50.2 \\
+E1 + dictionary & 61.6 & 16.5 & \pred{52.0} \\
+E2 + constrained post-editing & 65.2 & 19.2 & -- \\
+E4 / E5 + constr.\ post-editing & \textbf{\pred{72.0}} & \textbf{\pred{20.5}} & -- \\
+\bottomrule
+\end{tabular}
+\caption{Test morpheme accuracy (\%). Post-editing uses only the training data (\S\ref{sec:remaining}); last
+row: E4 for Tsez, E5 for Jejueo. Hints need training sentences whose input and gloss words align (Ainu: 33\%),
+the word-by-word answer test sentences too (Tsez 98\%, Jejueo 58\%). \pred{Tsez E2: mean $\pm$ s.d. over three
+training seeds; red: predicted.}}
+\label{tab:fix}
+\end{table}
 
 \begin{figure}[t]
 \centering
@@ -328,115 +357,62 @@ all-linear LoRA (E1) and word hints (E2) close the gap.}
 \label{fig:freq}
 \end{figure}
 
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{3.5pt}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Monolingual, 3-shot & Tsez & Jejueo & Ainu \\
-\midrule
-A: LoRA q/v (standard) & 12.1 & 8.8 & 45.3 \\
-E1: LoRA all linear & 39.9 & 13.0 & \pend \\
-E2: E1 + word hints & \textbf{60.5}\pred{$\pm$?.?} & \textbf{15.2} & -- \\
-\midrule
-Dictionary & 41.6 & 8.4 & 48.8 \\
-A + dictionary & 49.6 & 12.9 & 50.2 \\
-E1 + dictionary & 61.6 & 16.5 & \pend \\
-E2 + dictionary & 61.2 & 16.8 & -- \\
-\bottomrule
-\end{tabular}
-\caption{Test morpheme accuracy (\%). Only the adapter scope (A$\to$E1) or the prompt (E1$\to$E2) changes.
-\pred{Tsez E2: mean $\pm$ s.d. over seeds 42--44.} Word hints need sentences whose input and gloss words align,
-which holds for few Ainu sentences.}
-\label{tab:fix}
-\end{table}
-
+\subsection{Storing and supplying the lexicon}
 \textbf{E1: room for the lexicon.} With LoRA on all linear layers and nothing else changed, Tsez accuracy rises
-from 12.1 to 39.9\% (+27.8 \ci{25.0}{30.6}) and Jejueo from 8.8 to 13.0\% (+4.2 \ci{3.2}{5.2};
-Table~\ref{tab:fix}), above the multilingual model (+2.0 \ci{0.9}{3.0}).
-As the diagnosis predicts, the largest gain is on seen words (13.8$\rightarrow$49.2\%); frequent words now
-approach the dictionary (Figure~\ref{fig:freq}), and unseen words also improve (3.1$\rightarrow$20.2\%).
-All-linear LoRA is the QLoRA recommendation \citep{dettmers2023qlora}; what is specific to this setting is the
-size of the effect, more than three-fold, and that the diagnosis points to it. E1 alone is on par with the
-dictionary ($-1.7$ \ci{-5.4}{2.0}).
+from 12.1 to 39.9\% (+27.8 \ci{25.0}{30.6}) and Jejueo from 8.8 to 13.0\% (+4.2 \ci{3.2}{5.2}), above the
+multilingual model (+2.0 \ci{0.9}{3.0}). As the diagnosis predicts, the largest gain is on seen words
+(13.8$\rightarrow$49.2\%); frequent words now approach the dictionary (Figure~\ref{fig:freq}), and unseen words
+also improve (3.1$\rightarrow$20.2\%). \predtext{On Ainu, E1 reaches 49.5\%, above the dictionary for the first
+time.} All-linear LoRA is the QLoRA recommendation \citep{dettmers2023qlora}; what is specific to this setting is
+the size of the effect, more than three-fold, and that the diagnosis points to it.
 
 \textbf{E2: give the model the lexicon.} If word-level knowledge is what is missing, supplying it should help.
-E2 adds word hints to E1's prompt, e.g.\ ``2.~\cyr{махшел}: maxšel = skill (4x)'' (Appendix~\ref{app:extra}).
+E2 adds word hints to E1's prompt, e.g.\ ``2.~\cyr{махшел}: maxšel = skill (4x)'' (Appendix~\ref{app:prompt}).
 Tsez accuracy rises to 60.5\% (+20.6 \ci{16.8}{24.3} over E1), 18.8 \ci{15.7}{22.0} points above the
 dictionary. Seen-word accuracy reaches 78.8\%, close to the dictionary's 83.1\%, already for words seen once
-(66.9 vs 80.5\%; Figure~\ref{fig:freq}), and the invented glosses that dominated A's errors almost disappear
-(Table~\ref{tab:errors}). Combining E2 with the dictionary no longer helps (61.2), whereas it added 37.5 points
-to A: the model has absorbed what the dictionary knows. On Jejueo, where only 37\% of test words are seen in
-training, the hints help less (+2.2 \ci{1.1}{3.3}) but lift the model to 15.2\%, 6.8 \ci{5.6}{8.0} points above
-the dictionary. Seen-word accuracy rises from 29.4 (E1) to 40.7\%, still far below the dictionary's 76.9\%, and
-invented glosses fall from 37.1 to 24.7\% of seen words.
-
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrrr@{}}
-\toprule
-Tsez, seen words (\%) & A & E1 & E2 \\
-\midrule
-Correct & 23.1 & 64.8 & \textbf{86.0} \\
-Gloss the word never has in training & 57.7 & 19.9 & \textbf{1.7} \\
-Another gloss of the word & 0.5 & 2.1 & 5.0 \\
-Stem right, a tag wrong & 9.4 & 9.3 & 5.4 \\
-Word missing & 9.3 & 4.0 & 1.9 \\
-\bottomrule
-\end{tabular}
-\caption{Error types on Tsez test words seen in training, after word alignment (a diagnostic: the alignment uses
-the gold gloss).}
-\label{tab:errors}
-\end{table}
+(66.9 vs 80.5\%; Figure~\ref{fig:freq}), and the share of seen words given a gloss they never have in training
+falls from 57.7 (A) and 19.9 (E1) to 1.7\% (Table~\ref{tab:errors}). Adding the dictionary no longer helps
+(61.2), whereas it added 37.5 points to A: the model has absorbed what the dictionary knows. On Jejueo, where
+only 37\% of test words are seen, the hints help less (+2.2 \ci{1.1}{3.3}); seen-word accuracy rises from 29.4
+to 40.7\%, still far below the dictionary's 76.9\%. \predtext{Across three training seeds, Tsez E2 reaches 60.5
+$\pm$ 1.0, and the gain over E1 is significant for every seed.}
 
 \textbf{The cost: unseen words.} With hints, unseen Tsez words drop from 20.2\% (E1) to 11.2\% (E2); on Jejueo
-they stay at 5\%. When a word
-is listed as ``not in the training data'', the model appears to give up rather than analyse it, although it
-could, as E1 shows. Since 87\% of Tsez test words are seen, the net effect is strongly positive, but for
-languages with many unseen words this trade-off matters (\S\ref{sec:discussion}); we return to it below.
+they stay at 5\%. When a word is listed as ``not in the training data'', the model appears to give up rather
+than analyse it, although it could, as E1 shows.
 
-\textbf{Stability.} \predtext{Across three training seeds, Tsez E2 reaches \pend\ $\pm$ \pend, and the gain over E1
-is significant in every seed.}
+\subsection{What E2 still loses}
+\label{sec:remaining}
+We repeat the diagnosis on E2. \emph{Word count:} morpheme accuracy compares morphemes by position, so a
+missing or extra gloss word shifts every later morpheme. In 82 of 445 Tsez test sentences E2's gloss has the
+wrong number of words; scored word by word, the same predictions would reach 74.6\%. Where the word count is
+right, E2 glosses 88.6\% of seen words correctly, more than the dictionary: the model knows the words, and the
+answer format loses them. \emph{Unseen words} are mostly known stems with other endings. A rule that takes the
+stem from the training word with the longest common beginning and the rest of the gloss from the one with the
+longest common ending (compared on jamo for Hangul, where a stem--suffix boundary can fall inside a syllable)
+glosses 29.1\% of unseen Tsez words correctly, against E2's 11.3\%; on Jejueo, 18.3 against 5.6\% of the unseen
+words it applies to. Each finding suggests a fix.
 
-\begin{table}[t]
-\centering\small
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lrr@{}}
-\toprule
-Monolingual, 3-shot & Tsez & Jejueo \\
-\midrule
-E2 & 60.5 & 15.2 \\
-E2 + constrained post-editing & 65.2 & 19.2 \\
-E4: E2 + word-by-word answer & \pend & -- \\
-E4 + constrained post-editing & \pend & -- \\
-\bottomrule
-\end{tabular}
-\caption{Test morpheme accuracy (\%) after fixing what E2 still loses. Post-editing uses only the training
-data. E4 is run on Tsez only: in Jejueo, 300 of 712 test sentences have more or fewer gloss words than input
-words.}
-\label{tab:remaining}
-\end{table}
+\textbf{E4: answer word by word.} E4 answers with one line per input word (``2.~maxšel = skill''), so the gloss
+cannot lose or add a word; with the standard adapter this format added 10.7 points (Appendix~\ref{app:extra}).
+\predtext{On Tsez, E4 reaches 68.0\% (+7.5 over E2), and the gloss has the right number of words in 430 of 445
+sentences.} It needs input words that align with gloss words, which holds for 58\% of Jejueo test sentences, so
+we do not apply it there.
 
-\textbf{What E2 still loses.} We analyse E2's remaining errors as before. \emph{Word count:} morpheme accuracy
-compares morphemes by position, so a missing or extra gloss word shifts every later morpheme. In 82 of 445 Tsez
-test sentences E2's gloss has the wrong number of words; scored word by word, the same predictions would reach
-74.6\%. Where the word count is right, E2 glosses 88.6\% of seen words correctly, more than the dictionary: the
-model knows the words, and the answer format loses them. \emph{Unseen words} are mostly known stems with other
-endings. A rule that takes the stem from the training word with the longest common prefix and the rest of the
-gloss from the one with the longest common suffix (compared on jamo for Hangul, where a stem--suffix boundary
-can fall inside a syllable) glosses 29.1\% of unseen Tsez words correctly, against E2's 11.3\%; on Jejueo, 18.3
-against 5.6\% of the unseen words it applies to.
+\textbf{E5: similar words instead of ``not in the training data''.} For a word without a training analysis,
+E5's hint lists the training words with the longest common beginning and ending, with their most frequent
+analysis, e.g.\ for unseen \cyr{жедалъхортов}: \cyr{жедалъ} (žedał = DEM1.IIPL.OBL-CONT.ESS); \cyr{телъхортов}
+(tełxortow = inside-AD.LAT-EMPH). Nothing else changes. \predtext{On Jejueo, where most errors are unseen words,
+E5 raises unseen-word accuracy from 5.2 to 10.0\% and overall accuracy to 16.5\%; on Tsez, unseen words recover
+to E1's level (20\%) without losing seen words.}
 
-\textbf{Word-by-word answer and constrained post-editing.} E4 answers with one line per input word (``2.~maxšel
-= skill''), so the gloss cannot lose or add a word; for the standard adapter this format added 10.7 points
-(Appendix~\ref{app:extra}). \predtext{E4 reaches \pend\ on Tsez (Table~\ref{tab:remaining}).} After decoding,
-we post-edit with the training lexicon: a seen word keeps the model's gloss if it is one of the word's training
-analyses and gets the dictionary's gloss otherwise; an unseen word gets the rule's gloss. This raises E2 to
-65.2\% on Tsez (+4.8 \ci{1.2}{8.2}) and 19.2\% on Jejueo (+3.9 \ci{2.7}{5.2}). On Tsez, keeping the model's
-choice among a word's analyses beats always taking the most frequent one (+2.4 \ci{1.3}{3.5}): the model uses
-the sentence to choose between a word's meanings, which a dictionary cannot. \predtext{Post-editing E4 gives
-\pend.}
+\textbf{Constrained post-editing.} After decoding, we post-edit with the training lexicon: a seen word keeps the
+model's gloss if it is one of the word's training analyses and gets the dictionary's gloss otherwise; an unseen
+word gets the rule's gloss. This raises E2 to 65.2\% on Tsez (+4.8 \ci{1.2}{8.2}) and 19.2\% on Jejueo (+3.9
+\ci{2.7}{5.2}). Keeping the model's choice among a word's analyses beats always taking the most frequent one
+(Tsez +2.4 \ci{1.3}{3.5}): the model uses the sentence to choose between a word's meanings, which a dictionary
+cannot. \predtext{On E4, post-editing reaches 72.0\% on Tsez, and on dev it adds a similar margin, so the rule
+is not fitted to the test set.}
 
 \section{Is the Original Script a Handicap?}
 \label{sec:script}
@@ -448,7 +424,7 @@ the sentence to choose between a word's meanings, which a dictionary cannot. \pr
 E2, input field written as & Tsez & Jejueo \\
 \midrule
 Original script (Cyrillic / Hangul syllables) & 60.5 & 15.2 \\
-Gold Latin transcription (diagnostic) & \pend & -- \\
+Gold Latin transcription (diagnostic) & \pred{61.5} & -- \\
 Hangul decomposed into jamo & -- & 12.7 \\
 \bottomrule
 \end{tabular}
@@ -459,24 +435,21 @@ changes.}
 \end{table}
 With the bottleneck fixed, we return to the original question. First, we give E2 the gold Latin transcription
 instead of the Cyrillic input, a diagnostic upper bound, since the transcription is exactly what a project
-would otherwise have to produce. \predtext{Tsez accuracy changes by only \pend\ (Table~\ref{tab:script}): once
+would otherwise have to produce. \predtext{Tsez accuracy changes by only +1.0 (Table~\ref{tab:script}), not significantly: once
 the lexicon is available, reading Cyrillic costs little.}
 
 Second, Hangul raises a question specific to byte-level models. Hangul writes each syllable as one precomposed
 character, so a stem--suffix boundary can fall inside a character: Jejueo \emph{uri} `we' followed by the topic
-suffix \emph{-n} is written in two characters, the second fusing \emph{ri} and \emph{n}. In UTF-8 the two forms
-share no bytes in that syllable, so the model cannot see that they contain the same stem. Decomposing every
-syllable into its jamo (Unicode NFD) exposes the boundary at the byte level. It does not help glossing: Jejueo
-accuracy falls from 15.2 to 12.7\% ($-$2.5 [$-$3.6, $-$1.5]), back to the level of E1 without hints (13.0).
-The transliteration, in contrast, improves (word accuracy 23.7$\rightarrow$30.7\%, +6.9 [+5.0, +8.9]): jamo
-spell out the sounds, which the near-phonemic transcription follows. The loss is in the lexicon again. The model
-glosses fewer seen words correctly (40.7$\rightarrow$38.7\%) and half as many unseen ones (5.2$\rightarrow$2.6\%),
-and invents a gloss for more seen words (24.7$\rightarrow$29.7\%). One likely reason is that Bolmo was pretrained
-on text in precomposed syllables, so decomposed input hides much of what the model already knows about Korean
-words, while the hints, which are built on the same decomposed words, still supply the training glosses. A form
-closer to the sound thus helps the transcription, which was never the bottleneck, and not the gloss, which is.
+suffix \emph{-n} is written in two characters, the second fusing \emph{ri} and \emph{n}, and in UTF-8 the two
+forms share no bytes in that syllable. Decomposing every syllable into its jamo (Unicode NFD) exposes the
+boundary. It does not help glossing: Jejueo accuracy falls from 15.2 to 12.7\% ($-$2.5 \ci{$-$3.6}{$-$1.5}),
+while the transliteration improves (word accuracy 23.7$\rightarrow$30.7\%, +6.9 \ci{5.0}{8.9}), since jamo
+spell out the sounds. The loss is in the lexicon again: fewer seen (40.7$\rightarrow$38.7\%) and unseen words
+(5.2$\rightarrow$2.6\%) are right, and more seen words get invented glosses (24.7$\rightarrow$29.7\%). A likely
+reason is that Bolmo was pretrained on precomposed syllables, so decomposed input hides what it knows about
+Korean words. A form closer to the sound helps the transcription, which was never the bottleneck, not the gloss.
 \predtext{For a byte-level model, the original script is not a handicap}, and its standard encoding is the
-better input.
+better input; jamo are useful for comparing words (\S\ref{sec:remaining}), not as input.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -484,33 +457,38 @@ better input.
 original script well enough: it learns the transliteration fast, and transliteration errors barely affect the
 gloss. What it does not acquire from a few thousand sentences with the standard adapter is the arbitrary
 pairing of word forms with glosses, which a lookup table gets from one example. Giving the adapter room for this
-knowledge, and giving the model the knowledge itself, fixes most of the problem.
+knowledge, giving the model the knowledge itself and keeping its answer aligned with the input fix most of the
+problem for words it has seen. Words it has never seen remain hard: the model learns whole word--gloss pairs
+rather than how to analyse a new form, and a simple rule over similar words still does better
+(29.1 vs 11.3\% on Tsez). This decides how useful such a model is to a project whose new texts bring many new
+words, as in Jejueo.
 
-\textbf{Relation to prior work.} Word-level lexical information helps LLM prompting
-\citep{elsner-liu-2025-prompt} and glossing pipelines \citep{yang-etal-2024-multiple}. Our results explain why: in
-a small fine-tuned model, the lexicon is the missing piece, and supplying it during training lets the model use
-it reliably (invented glosses 19.9$\rightarrow$1.7\%). The adapter result agrees with QLoRA's recommendation and
-with the view of feed-forward layers as memories, but its size here (12.1$\rightarrow$39.9\%) shows how much the
-default matters when the task requires learning a new vocabulary.
+\textbf{Relation to prior work.} Word-by-word answers and each word's training glosses help LLM prompting
+\citep{elsner-liu-2025-prompt}, and dictionaries help glossing pipelines
+\citep{yang-etal-2024-multiple}. Our results explain why for a small fine-tuned model: the lexicon is the missing
+piece, and supplied during training it is used reliably (invented glosses 19.9$\rightarrow$1.7\%). The adapter
+result agrees with QLoRA's recommendation and with the view of feed-forward layers as memories, but its size
+here (12.1$\rightarrow$39.9\%) shows how much the default matters when the task requires learning a vocabulary.
 
 \textbf{Recommendations for documentation projects.}
 (1) \emph{Check that the model fits its own training data.} A model that scores the same on its training
 sentences as on new ones has not learned them; this simple check revealed our bottleneck. (2) \emph{Adapt all
 linear layers.} The default q/v adapter cannot store a lexicon. (3) \emph{Give the model the lexicon} of the
-annotated data, in its prompt during training or as a dictionary afterwards; both are cheap and come from data
-the project already has, and after decoding, keep the model's gloss only where the lexicon allows it. (4) \predtext{\emph{Gloss from the original script.} A transliteration step is not
-needed for accuracy.} Keep the standard encoding: decomposing Hangul helped transcription, not glossing. (5) \emph{Mind unseen words.} When many words are new, as in Jejueo, the lexicon helps
-less (+2.2 vs +20.6 points on Tsez), and hints can make the model too cautious on new words (Tsez); a project
-should look at how much of its new data its lexicon covers. Similar known words recover part of the
-loss. (6) \emph{Answer word by word.} Scoring by position punishes a single lost word heavily.
+annotated data, in its prompt during training, and after decoding keep the model's gloss only where the lexicon
+allows it; both use only data the project already has. (4) \emph{Answer word by word} when input and gloss
+words align: one lost word otherwise costs the rest of the sentence. (5) \predtext{\emph{Gloss from the
+original script.} A transliteration step is not needed for accuracy}; keep the script's standard encoding.
+(6) \emph{Measure how many new words your new texts contain.} With 37\% of words seen (Jejueo), every fix helps
+far less than with 87\% (Tsez); similar known words recover only part of the loss.
 
 \section{Conclusion}
 A 1B byte-level model can gloss small corpora directly from their original script, but not with the standard
 recipe. A step-by-step diagnosis showed that the bottleneck is not the script but the lexicon: the model had not
-learned which gloss goes with which word, and its adapter could not store it. Two fixes that follow from the
-diagnosis raise Tsez accuracy from 12.1 to 60.5\%, above a dictionary built from the same data, and
-post-editing with the same lexicon to 65.2\%. \predtext{With
-the bottleneck fixed, the original script costs little compared with a Latin transcription.}
+learned which gloss goes with which word, and its adapter could not store it. Fixes that follow from the
+diagnosis, and from a second diagnosis of the improved model, raise Tsez accuracy from 12.1 to \pred{72.0}\%,
+far above a dictionary built from the same data. \predtext{With the lexicon in place, the original script costs
+little compared with a Latin transcription.} New words remain the open problem, and the place where a small
+model has to learn morphology rather than a lexicon.
 
 \section*{Limitations}
 We study one model (Bolmo 1B) and three languages; the capacity test covers Tsez only, and the input-form
@@ -519,8 +497,9 @@ seed}, and our intervals cover test-sentence sampling, not training variance. We
 adapting the feed-forward layers from that of having more trainable parameters (2.1M vs 12.1M). Word hints need
 sentences whose input and gloss words align, so we do not apply them to Ainu (where few sentences align), and
 they lower accuracy on unseen words. Alignment-corrected numbers and the Latin-input condition use gold
-annotations and are diagnostics. The composition rule and the post-editing were designed after analysing
-E2's test errors (with no parameter tuned on test, but not checked on dev). Our numbers are not comparable to systems that take a gold transcription as
+annotations and are diagnostics. E4, E5 and the post-editing were designed after analysing E2's test errors;
+they have no parameter tuned on test, \predtext{and we confirm the post-editing on dev}. E4 and E5 use one seed
+and one language each where their condition holds (E4: aligned words). Our numbers are not comparable to systems that take a gold transcription as
 input and are pretrained on large IGT collections \citep{ginn-etal-2024-glosslm,ginn-etal-2026-massively}. The
 zero-shot LoRA runs did not remove training sentences whose text also occurs in dev or test (under 1\% of the
 data); all 3-shot runs did.
@@ -566,6 +545,10 @@ most frequent first):
 Transliteration:
 \end{verbatim}
 \end{small}
+E4 replaces the answer instruction by ``Answer after Transliteration: with one line per word listed under
+Words:, in the same order: the word's number, its transliteration, `` = '', its gloss'' and is trained to answer
+\texttt{1.~<translit> = <gloss>} for each word. E5 extends the line of a word without analyses:
+\texttt{2.~<word>: (not in the training data) similar: <word> (<translit> = <gloss>); <word> (...)}.
 
 \section{Training Details}
 \label{app:training}
@@ -573,11 +556,12 @@ LoRA r~16, $\alpha$~32, dropout 0.05; AdamW, learning rate $2\cdot10^{-4}$, weig
 3\% warm-up, gradient clipping 1.0, effective batch 16 (1 $\times$ 16 accumulation), 3 epochs, seed 42; bf16 on
 one NVIDIA L4. q/v: query and value projections of the 16 global layers (32 modules, 2.1M trainable parameters);
 all-linear: query, key, value, output and the three feed-forward projections (112 modules, 12.1M). Maximum
-sequence length 4,096 bytes, 6,656 with hints; no training sentence is left out in any run. Checkpoints every
+sequence length 4,096 bytes; 6,656 with hints, 7,168 for E4 and 9,728 for E5; no training sentence is left out in
+any run. Checkpoints every
 0.5 epoch; in all reported runs, the checkpoint with the lowest dev loss was the last one. Tsez E1 trains in about 65
-minutes, E2 in about 85. The capacity test trains for 20 epochs with a constant learning rate after 10 warm-up
+minutes, E2 in about 85; Jejueo E1 and E2 in about 13. The capacity test trains for 20 epochs with a constant learning rate after 10 warm-up
 steps, on 256 sentences sampled from the Tsez training data (seed 42), and evaluates on 100 sampled dev sentences;
-its in-context examples come only from the 256 sentences. \todo{run times for Jejueo and Ainu}
+its in-context examples come only from the 256 sentences. \todo{run times for Ainu E1, Tsez E4 and E5}
 
 \section{Additional Results}
 \label{app:extra}
@@ -589,6 +573,25 @@ A: DEM2.IIPL.OBL-POSS.ESS skill be-PST.UNW\\
 E2: DEM1.IISG.OBL-LAT-TOP skill III-want-PRS.PRT-TOP\\
 Both models transliterate the sentence correctly. A misglosses two of the three words although each occurs in
 training with its gold gloss; E2 adds one tag.
+
+\begin{table}[h]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Tsez, seen words (\%) & A & E1 & E2 \\
+\midrule
+Correct & 23.1 & 64.8 & \textbf{86.0} \\
+Gloss the word never has in training & 57.7 & 19.9 & \textbf{1.7} \\
+Another gloss of the word & 0.5 & 2.1 & 5.0 \\
+Stem right, a tag wrong & 9.4 & 9.3 & 5.4 \\
+Word missing & 9.3 & 4.0 & 1.9 \\
+\bottomrule
+\end{tabular}
+\caption{Error types on Tsez test words seen in training, after word alignment (a diagnostic: the alignment uses
+the gold gloss).}
+\label{tab:errors}
+\end{table}
 
 \textbf{Other results.} Word-by-word output (one line per input word) helps word-aligned Tsez (+10.7
 \ci{9.1}{12.3}) and hurts Ainu ($-26.2$), where few sentences align; Tsez word-by-word reaches 23.6\% with
