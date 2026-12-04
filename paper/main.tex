@@ -33,7 +33,7 @@ Pooling Languages Helps, the Lexicon Limits}
 \maketitle
 
 \noindent\fcolorbox{red}{white}{\parbox{0.95\columnwidth}{\small\textbf{Draft.} Numbers in
-\pred{red} are expected values for runs in progress (multilingual 6 epochs, + Korean, Tsez monolingual 6
+\pred{red} are expected values for runs in progress (multilingual 6 epochs, Tsez monolingual 6
 epochs, E1/E2). Replace or remove every one, and the claims built on it, before submission.}}
 
 \begin{abstract}
@@ -137,7 +137,7 @@ Mono LoRA, 3-shot & 45.3 & 12.1 & 8.8 \\
 Multi LoRA, 0-shot & 30.9 & 8.9 & 6.2 \\
 Multi LoRA, 3-shot & \textbf{45.6} & \textbf{18.8} & \textbf{11.0} \\
 \quad 6 epochs & \pred{46.5} & \pred{21.0} & \pred{12.5} \\
-\quad + Korean (training only) & \pred{45.5} & \pred{18.5} & \pred{11.5} \\
+\quad + Korean (training only) & 46.2 & 18.9 & 11.8 \\
 \midrule
 Mono LoRA, 3-shot, 6 epochs & -- & \pred{16.5} & 11.3 \\
 \midrule
@@ -165,7 +165,9 @@ monolingual runs. Trained alone for 6 epochs, Jejueo reaches 11.3, the same as t
 reaches \pred{16.5}. On the same test sentences, the multilingual gain comes from words seen in the language's
 own training data (Tsez seen-word accuracy 13.8$\rightarrow$23.7, +9.9 \ci{8.4}{11.6}; Jejueo +9.0
 \ci{5.2}{12.9}), not from unseen words (Tsez 3.1$\rightarrow$3.4, n.s.). Other languages cannot teach Tsez or
-Jejueo word glosses, so we read the gain as mostly a training-length effect.
+Jejueo word glosses, so we read the gain as mostly a training-length effect. Adding Korean, a relative of
+Jejueo, to the training data (2,079 sentences, training only) changes nothing significantly: Jejueo +0.7
+\ci{-0.2}{1.6}, Tsez +0.0, Ainu +0.7 over the three-language model.
 
 \section{What Limits the Model?}
 \label{sec:diag}
@@ -324,7 +326,8 @@ remove training sentences that also occur in dev or test (under 1\% of the data)
 \label{app:extra}
 \todo{prompt templates; hyperparameters, run times, hardware (L4, bf16); step-by-step vs all-in-one (no
 difference); dev curves; ICL example overlap on Ainu; word-by-word output (Tsez +10.7 \ci{9.1}{12.3}, Ainu
-$-26.2$, as only 12\% of Ainu sentences align; Tsez word-by-word at 6 epochs: 32.2); Ainu segmentation; region
+$-26.2$, as only 12\% of Ainu sentences align; Tsez word-by-word with 3 retrieved examples: 23.6; at 6 epochs
+without examples: 32.2); Ainu segmentation; region
 losses; capacity-test curves; morpheme error rate (MER) for comparison with PolyGloss; more example outputs.}
 
 \end{document}

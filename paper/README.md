@@ -12,7 +12,6 @@ https://github.com/acl-org/acl-style-files). Compiler: pdfLaTeX.
 | Where | Expected | Comes from |
 |---|---|---|
 | Table 2, multi 3-shot 6 epochs | 46.5 / 21.0 / 12.5 | Gina's run |
-| Table 2, + Korean | 45.5 / 18.5 / 11.5 | Theo's run |
 | Table 2 and §4, Tsez mono 3-shot 6 epochs | 16.5 | Gina / Theo |
 | Table 6 and §6, E1 (all-linear) | 16.0 (seen 20, unseen 4) | `lexicon_hints`, Soyeong |
 | Table 6, abstract and §6, E2 (all-linear + hints) | 38.0 (seen 70, unseen 4; "almost entirely on seen words") | `lexicon_hints`, Soyeong |
