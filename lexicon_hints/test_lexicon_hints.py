@@ -172,6 +172,42 @@ def test_words_output_is_scored_as_one_gloss_line():
     assert lx.score("tsez", d)["gloss_morpheme_accuracy"] == 1.0
 
 
+def test_similar_hints_change_only_the_unseen_word_lines():
+    assert lh.settings("jejueo", "all-linear", True, similar=True)["run_id"] == \
+        "bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_similar_s42"
+    try:
+        lh.settings("jejueo", "all-linear", False, similar=True)
+    except SystemExit:
+        pass
+    else:
+        raise AssertionError("--similar needs --hints")
+    for lang in ("tsez", "jejueo"):
+        d, e2 = lh.data(lang, True, similar=True), D[(lang, True)]
+        assert lh.af.Hints is not lh.SimilarHints and isinstance(d["prompt"].hints, lh.SimilarHints)
+        assert not d["train_report"]["dropped_too_long"] and not d["dev_report"]["dropped_too_long"]
+        assert [e["row_id"] for e in d["train_ex"]] == [e["row_id"] for e in e2["train_ex"]]
+        assert [e["target"] for e in d["train_ex"]] == [e["target"] for e in e2["train_ex"]]
+        n_sim = 0
+        for e, f in zip(d["train_ex"], e2["train_ex"]):
+            a, b = e["prompt"].split("\n"), f["prompt"].split("\n")
+            assert len(a) == len(b)
+            for x, y in zip(a, b):
+                if x != y:  # only an unseen word's line, extended by its similar words
+                    assert y.endswith(af.NOT_SEEN) and x.startswith(y + " similar: ")
+                    n_sim += 1
+        assert n_sim > 100
+
+
+def test_similar_words_respect_the_leave_out():
+    h = lh.data("jejueo", True, similar=True)["prompt"].hints
+    rows = [r for r in lb._rows("jejueo", "train", None)][:300]
+    for r in rows:
+        for w in af.input_words(r["text"]):
+            if not h.candidates(w, r):
+                for k, t, g in h.similar(w, r):
+                    assert h.candidates(k, r) and k != af.key(w)  # a neighbour has analyses outside the row's group
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

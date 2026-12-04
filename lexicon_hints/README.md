@@ -105,7 +105,7 @@ how the input is shown changes. Tests: `python lexicon_hints/test_lexicon_hints.
 add a word (the format of `lora_multilingual.py --aligned`, which raised q/v Tsez by +10.7). Same training rows,
 prompts and hints as E2; the 3,472 Tsez training rows whose input, transcription and gloss have the same number of
 words are answered word by word (the instruction line says so), the other 74 keep E2's example exactly.
-`max_seq_bytes` 7168 (longest example 6,820 bytes). Tests: `python lexicon_hints/test_lexicon_hints.py` (11).
+`max_seq_bytes` 7168 (longest example 6,820 bytes).
 
 ```
 python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints --answer words --smoke   # check, ~5 min
@@ -113,3 +113,24 @@ python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints --a
 ```
 
 Output: `bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_aligned-tsez_s42.zip`.
+
+## E5: similar words for unseen words (5 Dec)
+
+With hints, unseen Tsez words drop from 20.2% (E1) to 11.2% (E2): a word listed as "(not in the training data)"
+seems to make the model give up, while a rule built from similar training words glosses 29.1% of them (above).
+**E5 = E2 + `--similar`**: such a word is shown with up to two similar training words and their most frequent
+analysis, the one with the longest common beginning (stem) and the one with the longest common ending (suffixes),
+compared on jamo for Hangul. Everything else is E2 (same rows, targets and prompts; only the lines of unseen words
+change, checked by the tests); a training row never sees its own group's words as neighbours. Example (Jejueo test):
+
+    3. 먹엇우다.: (not in the training data) similar: 먹어 (məkə = eat-CVB); 엇우다 (əsʰuta = NEG.EXIST-POL-DECL)
+
+`max_seq_bytes` 9728 (one Tsez training example grows to 9,591 bytes; Jejueo's longest is 4,306).
+Jejueo first (63% of its test words are unseen; ~30 min on an L4), Tsez if it helps.
+
+```
+python lexicon_hints/lexicon_hints.py --lang jejueo --scope all-linear --hints --similar --with-dev --smoke
+python lexicon_hints/lexicon_hints.py --lang jejueo --scope all-linear --hints --similar --with-dev
+```
+
+Tests: `python lexicon_hints/test_lexicon_hints.py` (13).
