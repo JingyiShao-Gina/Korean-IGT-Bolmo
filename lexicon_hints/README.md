@@ -94,7 +94,10 @@ how the input is shown changes. Tests: `python lexicon_hints/test_lexicon_hints.
   of the gloss from the one with the longest common suffix (on jamo for Hangul) glosses 29.1% of unseen Tsez words
   correctly (E2: 11.3%; stem 78.6 vs 52.5%), and 18.3% of Jejueo unseen words that have a prefix match (E2: 5.6%).
 - **Post-processing E2** with the dictionary (seen words) and the rule (unseen words): Tsez 60.5 → 62.9, Jejueo
-  15.2 → 19.1.
+  15.2 → 19.1. **Constrained** post-editing keeps the model's gloss of a seen word when it is one of the word's
+  training analyses (dictionary only otherwise): Tsez 63.6, +2.4 [+1.3, +3.5] over always taking the dictionary, so
+  the model's choice among a word's analyses beats the most frequent one. Constrained + rule: Tsez 65.2 (+4.8
+  [+1.2, +8.2] over E2), Jejueo 19.2 (+3.9 [+2.7, +5.2]).
 - **Jejueo ignores its hints.** In sentences with the right word count, the gold gloss of a seen word is among its
   hints 80% of the time, but E2 outputs one of the hints only about half the time (Tsez: nearly always).
 

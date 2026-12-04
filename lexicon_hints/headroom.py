@@ -13,13 +13,17 @@ python lexicon_hints/headroom.py  ->  results/lexicon_hints/headroom.txt
    Prefixes and suffixes are compared on Hangul decomposed into jamo (a stem-suffix boundary can fall inside a
    syllable), on characters otherwise. Minimum prefix: 2 characters (Tsez), 3 jamo (Jejueo).
 4. Post-processing E2 with the dictionary (seen words) and the rule (unseen words), and oracles that replace seen or
-   unseen words by the gold gloss (upper bounds of each part).
+   unseen words by the gold gloss (upper bounds of each part). 'Constrained' keeps the model's gloss of a seen word
+   when it is one of that word's training analyses and replaces it by the dictionary's only otherwise. Paired
+   bootstrap (10,000, seed 42) of the post-edited systems against E2 and against E2 + dictionary.
 Word-level numbers use the sentences whose input and gold gloss have the same number of words. Diagnostic only.
 """
 from __future__ import annotations
 
 import sys
 import unicodedata
+
+import numpy as np
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -85,6 +89,7 @@ def analyse(lang: str) -> list[str]:
     d = lx.stopped(lang, "all_in_one", f)
     lex = Lexicon(lang)
     systems = ["E2", "E2 + dictionary (seen)", "E2 + rule (unseen)", "E2 + dictionary + rule",
+               "E2 + constrained (seen)", "E2 + constrained + rule",
                "oracle: gold on seen words", "oracle: gold on unseen words"]
     out = {k: [] for k in systems}
     n = Counter()
@@ -105,6 +110,8 @@ def analyse(lang: str) -> list[str]:
             p = pg[i] if i < len(pg) else lx.UNKNOWN
             if w in lex.counts:
                 sent["E2 + dictionary (seen)"][i] = sent["E2 + dictionary + rule"][i] = lex.top[w]
+                if p not in lex.counts[w]:
+                    sent["E2 + constrained (seen)"][i] = sent["E2 + constrained + rule"][i] = lex.top[w]
                 if g:
                     sent["oracle: gold on seen words"][i] = g
                     a = acc["seen"]
@@ -117,6 +124,7 @@ def analyse(lang: str) -> list[str]:
                 c = lex.compose(w)
                 if c:
                     sent["E2 + rule (unseen)"][i] = sent["E2 + dictionary + rule"][i] = c
+                    sent["E2 + constrained + rule"][i] = c
                 if g:
                     sent["oracle: gold on unseen words"][i] = g
                     a = acc["unseen, rule applies" if c else "unseen, no prefix match"]
@@ -141,6 +149,12 @@ def analyse(lang: str) -> list[str]:
     for k in systems:
         s = lx.score(lang, d.assign(pred_gloss=out[k]))
         lines.append(f"  {k:32s} {s['gloss_morpheme_accuracy'] * 100:5.1f} {s['gloss_word_accuracy'] * 100:5.1f}")
+    rng = np.random.default_rng(42)
+    per = {k: lx.per_sentence(lang, out[k], d.gold_gloss) for k in systems}
+    for a, b in (("E2 + constrained + rule", "E2"), ("E2 + constrained (seen)", "E2"),
+                 ("E2 + constrained (seen)", "E2 + dictionary (seen)"), ("E2 + rule (unseen)", "E2")):
+        r = lx.bootstrap(per[a], per[b], rng)
+        lines.append(f"  {a} - {b}: {r['diff'] * 100:+.1f} [{r['ci_low'] * 100:+.1f}, {r['ci_high'] * 100:+.1f}]")
     return lines
 
 

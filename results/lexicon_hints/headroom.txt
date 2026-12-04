@@ -9,8 +9,14 @@ system (morpheme accuracy, word accuracy):
   E2 + dictionary (seen)            61.2  73.1
   E2 + rule (unseen)                60.3  72.3
   E2 + dictionary + rule            62.9  75.2
+  E2 + constrained (seen)           63.6  77.6
+  E2 + constrained + rule           65.2  79.7
   oracle: gold on seen words        70.0  88.2
   oracle: gold on unseen words      79.9  81.3
+  E2 + constrained + rule - E2: +4.8 [+1.2, +8.2]
+  E2 + constrained (seen) - E2: +3.2 [+1.9, +4.5]
+  E2 + constrained (seen) - E2 + dictionary (seen): +2.4 [+1.3, +3.5]
+  E2 + rule (unseen) - E2: -0.1 [-2.9, +2.6]
 
 == jejueo (E2 test predictions: bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_s42_loss-selected_step129_3shot_test.csv)
 sentences 712; input and gold have the same number of words: 412; E2 gloss has the gold number of words: 302
@@ -23,5 +29,11 @@ system (morpheme accuracy, word accuracy):
   E2 + dictionary (seen)            17.2  21.7
   E2 + rule (unseen)                17.3  15.4
   E2 + dictionary + rule            19.1  23.5
+  E2 + constrained (seen)           17.3  21.6
+  E2 + constrained + rule           19.2  23.5
   oracle: gold on seen words        18.0  22.8
   oracle: gold on unseen words      35.8  38.6
+  E2 + constrained + rule - E2: +3.9 [+2.7, +5.2]
+  E2 + constrained (seen) - E2: +2.0 [+1.2, +2.9]
+  E2 + constrained (seen) - E2 + dictionary (seen): +0.0 [-0.4, +0.4]
+  E2 + rule (unseen) - E2: +2.1 [+1.0, +3.1]
