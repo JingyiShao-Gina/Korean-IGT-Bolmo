@@ -34,7 +34,9 @@ Further options (5 Dec), each changing ONE thing against the run without it:
                         two similar training words instead of only "(not in the training data)": the word with the
                         longest common beginning (likely the same stem) and the one with the longest common ending
                         (likely the same suffixes), each with its most frequent analysis, e.g.
-                            3. бижан: (not in the training data) similar: бижал (bižaλ = III-lead-PST); ...
+                            4. жедалъхортов: (not in the training data) similar: жедалъ (žedał =
+                               DEM1.IIPL.OBL-CONT.ESS); телъхортов (tełxortow = inside-AD.LAT-EMPH)
+                        (a Tsez test sentence)
                         Why: with hints, unseen Tsez words drop from 20.2 (E1) to 11.2 (E2), the model seems to give
                         up on words listed as unseen, while a rule built from the same two neighbours glosses 29.1%
                         of them correctly (lexicon_hints/headroom.py). Compared on Hangul decomposed into jamo (a
