@@ -37,8 +37,8 @@ from the Original Script with a Small Byte-Level Model}
 \maketitle
 
 \noindent\fcolorbox{red}{white}{\parbox{0.95\columnwidth}{\small\textbf{Draft.} Text and numbers in
-\pred{red} depend on runs still in progress (Jejueo E1/E2, Ainu E1, Tsez E2 seeds 43/44, Tsez monolingual
-6 epochs, Latin and jamo input). Replace or rewrite all of them before submission.}}
+\pred{red} depend on runs still in progress (Ainu E1, Tsez E2 seeds 43/44, Tsez monolingual 6 epochs, Latin
+input). Replace or rewrite all of them before submission.}}
 
 \begin{abstract}
 Automatic glossers expect a Latin transliteration, which documentation projects must first produce.
@@ -53,7 +53,8 @@ all linear layers) and giving the model the lexicon (each input word's training 
 Tsez accuracy from 12.1 to 60.5\%, 18.8 points above the dictionary. On Jejueo, where most test words never
 occur in training, the same fixes help less (8.8 to 15.2\%)\predtext{;
 on Ainu, all-linear LoRA alone reaches \pend}. \predtext{Once this is fixed, glossing from the original script is as accurate as glossing
-from a Latin transcription.} We derive concrete recommendations for documentation projects.
+from a Latin transcription.} Decomposing Hangul into jamo helps the model transcribe but not gloss. We derive
+concrete recommendations for documentation projects.
 \end{abstract}
 
 \section{Introduction}
@@ -87,7 +88,8 @@ have in training, and the standard adapter cannot store the lexicon (\S\ref{sec:
 accuracy five-fold (12.1$\rightarrow$60.5\%) and above the dictionary, with the gain where the diagnosis
 predicts (\S\ref{sec:fix}).
 \item An answer to the original question, \predtext{that once the lexicon bottleneck is fixed, the original
-script costs little or nothing compared with a Latin transcription} (\S\ref{sec:script}), and recommendations
+script costs little or nothing compared with a Latin transcription}, and that spelling Hangul out as jamo, closer
+to the sound, helps transcription but hurts glossing (\S\ref{sec:script}); and recommendations
 for documentation projects (\S\ref{sec:discussion}).
 \end{itemize}
 
@@ -406,7 +408,7 @@ E2, input field written as & Tsez & Jejueo \\
 \midrule
 Original script (Cyrillic / Hangul syllables) & 60.5 & 15.2 \\
 Gold Latin transcription (diagnostic) & \pend & -- \\
-Hangul decomposed into jamo & -- & \pend \\
+Hangul decomposed into jamo & -- & 12.7 \\
 \bottomrule
 \end{tabular}
 \caption{The same E2 setup with the input field in another form. The three examples of each sentence are
@@ -423,9 +425,17 @@ Second, Hangul raises a question specific to byte-level models. Hangul writes ea
 character, so a stem--suffix boundary can fall inside a character: Jejueo \emph{uri} `we' followed by the topic
 suffix \emph{-n} is written in two characters, the second fusing \emph{ri} and \emph{n}. In UTF-8 the two forms
 share no bytes in that syllable, so the model cannot see that they contain the same stem. Decomposing every
-syllable into its jamo (Unicode NFD) exposes the boundary at the byte level. \predtext{This changes Jejueo
-accuracy by \pend.} \predtext{For a byte-level model, the original script is not a handicap, and how it is
-encoded can matter.}
+syllable into its jamo (Unicode NFD) exposes the boundary at the byte level. It does not help glossing: Jejueo
+accuracy falls from 15.2 to 12.7\% ($-$2.5 [$-$3.6, $-$1.5]), back to the level of E1 without hints (13.0).
+The transliteration, in contrast, improves (word accuracy 23.7$\rightarrow$30.7\%, +6.9 [+5.0, +8.9]): jamo
+spell out the sounds, which the near-phonemic transcription follows. The loss is in the lexicon again. The model
+glosses fewer seen words correctly (40.7$\rightarrow$38.7\%) and half as many unseen ones (5.2$\rightarrow$2.6\%),
+and invents a gloss for more seen words (24.7$\rightarrow$29.7\%). One likely reason is that Bolmo was pretrained
+on text in precomposed syllables, so decomposed input hides much of what the model already knows about Korean
+words, while the hints, which are built on the same decomposed words, still supply the training glosses. A form
+closer to the sound thus helps the transcription, which was never the bottleneck, and not the gloss, which is.
+\predtext{For a byte-level model, the original script is not a handicap}, and its standard encoding is the
+better input.
 
 \section{Discussion}
 \label{sec:discussion}
@@ -448,7 +458,7 @@ sentences as on new ones has not learned them; this simple check revealed our bo
 linear layers.} The default q/v adapter cannot store a lexicon. (3) \emph{Give the model the lexicon} of the
 annotated data, in its prompt during training or as a dictionary afterwards; both are cheap and come from data
 the project already has. (4) \predtext{\emph{Gloss from the original script.} A transliteration step is not
-needed for accuracy.} (5) \emph{Mind unseen words.} When many words are new, as in Jejueo, the lexicon helps
+needed for accuracy.} Keep the standard encoding: decomposing Hangul helped transcription, not glossing. (5) \emph{Mind unseen words.} When many words are new, as in Jejueo, the lexicon helps
 less (+2.2 vs +20.6 points on Tsez), and hints can make the model too cautious on new words (Tsez); a project
 should look at how much of its new data its lexicon covers.
 
