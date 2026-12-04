@@ -50,6 +50,19 @@ E2 − E1 +20.6 [+16.8, +24.3]; E2 − dictionary +18.8 [+15.7, +22.0] (paired b
 the model invents (a gloss the word never has in training): 19.9% (E1) → 1.7% (E2). Unseen words drop with hints
 (20.2 → 11.2). Files: `results/lexicon_hints/tsez/` (run folders with test predictions; lexical analysis of E1 and E2).
 
+## Jejueo (test, L4, seed 42)
+
+| Run | Morpheme acc. | Word acc. | + dictionary | Seen words | Unseen words |
+|---|---|---|---|---|---|
+| A: q/v | 8.8 | 5.9 | 12.9 | 20.4 | 2.4 |
+| E1: all-linear | 13.0 | 10.5 | 16.5 | 29.4 | 5.1 |
+| E2: all-linear + hints | **15.2** | 13.6 | 16.8 | 40.7 | 5.2 |
+| Dictionary | 8.4 | 18.5 | – | 76.9 | 0.0 |
+
+E1 − A +4.2 [+3.2, +5.2]; E2 − E1 +2.2 [+1.1, +3.3]; E2 − dictionary +6.8 [+5.6, +8.0] (paired bootstrap).
+Invented glosses on seen words: 37.1% (E1) → 24.7% (E2). Smaller effects than Tsez, as expected: only 37% of
+Jejueo test words occur in training. Files: `results/lexicon_hints/jejueo/`.
+
 ## More runs (5 Dec; `lexicon_hints/runs_5dec.ipynb`)
 
 | Option | Question | Runs |
