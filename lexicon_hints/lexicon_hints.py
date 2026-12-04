@@ -1,0 +1,303 @@
+"""Does giving the model the lexicon fix the bottleneck? Monolingual 3-shot LoRA with word hints (4 Dec).
+
+The diagnostics (multilingual/README.md, evaluation/lexical_analysis.py, capacity/README.md) show that the model
+has not learned which gloss goes with which word (Tsez: 24% on seen words vs a dictionary's 83%) and that LoRA on
+q/v is too small to fit its training data. Two runs per language, everything else equal:
+    E1  --scope all-linear              LoRA on every linear layer of the global transformer, no hints
+    E2  --scope all-linear --hints      the same, and the prompt lists each input word with up to 3 analyses
+                                        (transliteration = gloss, count) seen for it in training
+E2 vs E1 = the effect of the lexicon in the prompt; E1 vs A (the existing q/v run,
+results/lora/<lang>/bolmo-1b_<lang>_all_in_one_r16_lr2e-4_train3shotret_s42) = the effect of the LoRA scope.
+`--scope qv --hints` is also possible (hints on A's adapter).
+
+Equal to A (configs/lora.json '3shot'): training rows (train minus rows whose text is in dev or test, minus rows
+with an empty field), seed and order, the 3 retrieved examples of every row (lb.RetrievedPrompt), the answer
+format (' <transliteration>\\nGloss: <gloss>'), r16 / alpha 32 / dropout 0.05, lr 2e-4, 3 epochs, linear decay
+with 3% warmup, effective batch 16, checkpoints every 0.5 epoch, greedy generation, test split, output columns.
+Different: the LoRA scope (all-linear: q, k, v, o, gate, up, down of the 16 global layers, 12.1M parameters vs
+2.1M), and with --hints the words block of multilingual/aligned_format.py (af.Hints; a training row never sees its
+own analyses: its group is left out). max_seq_bytes is 6656 for every run here (the hints block adds up to
+~2.6 KB; the longest Tsez example with hints has 6,475 bytes), so no row is left out and E1, E2 and A train on
+the same rows (checked by the tests).
+Cheaper evaluation than A: validation loss at each checkpoint, generation once with the checkpoint of lowest
+validation loss (A's rule; A's loss-selected checkpoint was its last), on test (and dev with --with-dev).
+
+Usage (Colab, repository root; lexicon_hints/lexicon_hints.ipynb):
+    python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear            # E1
+    python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints    # E2
+    ... --smoke                                                                     # pipeline check, not a result
+Resumable (run the same command again). Outputs: <Drive>/igt-lora/lexicon_hints/<lang>/<run_id>/ and a zip of the
+small files (no adapters).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import random
+import shutil
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "multilingual"))
+import lora_multilingual as ml  # noqa: E402  (language_prompt: the 3-shot prompt with or without word hints)
+
+lb, af, rz = ml.lb, ml.af, ml.lb.rz
+STRATEGY, FMT, RUN = "all_in_one", "line", "3shot"
+LANGS = ("tsez", "jejueo")
+SCOPES = {
+    "qv": r"model\.layers\.\d+\.self_attn\.(q_proj|v_proj)",  # = configs/lora.json (A)
+    "all-linear": r"model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))",
+}
+MAX_SEQ_BYTES = 6656  # longest Tsez example with hints: 6,475 bytes (6144 would leave it out)
+
+
+def settings(lang: str, scope: str, hints: bool) -> dict:
+    """A's settings with this run's scope, hints and max_seq_bytes."""
+    if lang not in LANGS:
+        raise SystemExit(f"--lang: choose from {LANGS}")
+    if scope not in SCOPES:
+        raise SystemExit(f"--scope: choose from {list(SCOPES)}")
+    s = lb.run_settings(lb.load_config(), RUN, STRATEGY, lang, None, FMT)
+    if s["adapter"]["target_modules_regex"] != SCOPES["qv"]:
+        raise AssertionError("A's scope must be q/v")
+    a_id = s["run_id"]
+    s["adapter"]["target_modules_regex"] = SCOPES[scope]
+    s["training"]["max_seq_bytes"] = MAX_SEQ_BYTES
+    tag = ("_alllinear" if scope == "all-linear" else "") + ("_hints" if hints else "")
+    if not tag:
+        raise SystemExit("this is A (q/v, no hints); it exists already")
+    s.update({"scope": scope, "hints": hints, "baseline_run_id": a_id,
+              "run_id": a_id.replace(f"_s{s['training']['seed']}", f"{tag}_s{s['training']['seed']}")})
+    return s
+
+
+def prompt(lang: str, hints: bool):
+    """A's 3-shot retrieved prompt; with hints, the words block before the final 'Transliteration:'."""
+    return ml.language_prompt(lang, 3, False, hints)
+
+
+def data(lang: str, hints: bool, smoke: bool = False) -> dict:
+    make_prompt = prompt(lang, hints)
+    all_rows = lb._rows(lang, "train", 32 if smoke else None)
+    rows = lb.without_dev_test_texts(all_rows, lang)
+    dev_rows = lb._rows(lang, "dev", 4 if smoke else None)
+    train_ex, train_rep = lb.prepare_examples(rows, STRATEGY, make_prompt, MAX_SEQ_BYTES, FMT)
+    dev_ex, dev_rep = lb.prepare_examples(dev_rows, STRATEGY, make_prompt, MAX_SEQ_BYTES, FMT)
+    return {"prompt": make_prompt, "all_rows": all_rows, "rows": rows, "dev_rows": dev_rows, "train_ex": train_ex,
+            "dev_ex": dev_ex, "train_report": train_rep, "dev_report": dev_rep}
+
+
+def out_root(args) -> Path:
+    if args.out_root:
+        return Path(args.out_root)
+    cfg = lb.load_config()
+    return lb.default_out_root(cfg) / "lexicon_hints" if lb.COLAB_DRIVE.is_dir() else ROOT / "outputs" / "lexicon_hints"
+
+
+def zip_outputs(run_path: Path) -> Path:
+    """Zip the small files (no checkpoints) to /content and copy the zip next to the run."""
+    stage = run_path / "_zip"
+    shutil.rmtree(stage, ignore_errors=True)
+    stage.mkdir()
+    for p in run_path.iterdir():
+        if p.is_file():
+            shutil.copy(p, stage / p.name)
+    for p in (run_path / "predictions").glob("*"):
+        shutil.copy(p, stage / p.name)
+    base = Path("/content") if Path("/content").exists() else run_path.parent
+    z = Path(shutil.make_archive(str(base / run_path.name), "zip", stage))
+    shutil.rmtree(stage, ignore_errors=True)
+    if z.parent != run_path.parent:
+        shutil.copy(z, run_path.parent / z.name)
+    print("Zipped", z, flush=True)
+    return z
+
+
+def run(args) -> Path:
+    import torch
+    from peft import set_peft_model_state_dict
+    from safetensors.torch import load_file
+    from transformers import get_linear_schedule_with_warmup
+
+    cfg = lb.load_config()
+    s = settings(args.lang, args.scope, args.hints)
+    tr = s["training"]
+    rd = lb.RunDir(out_root(args) / args.lang / (s["run_id"] + ("_smoke" if args.smoke else "")))
+    print(f"Run {rd.path.name} -> {rd.path}")
+    seed = tr["seed"]
+    random.seed(seed)
+    torch.manual_seed(seed)
+    d = data(args.lang, args.hints, args.smoke)
+    print(f"Left out {len(d['all_rows']) - len(d['rows'])} train rows whose text also occurs in dev or test")
+    lb._print_report("train", d["train_report"])
+    lb._print_report("dev (validation loss)", d["dev_report"])
+
+    model = lb.Bolmo(cfg, s, trainable=True)
+    trainable, total = model.trainable_parameters()
+    print(f"LoRA {args.scope} on {len(model.lora_modules)} modules; trainable {trainable:,} / {total:,}; "
+          f"dtype {model.dtype}; hints {args.hints}")
+    model.check_encoding(d["train_ex"][0]["prompt"], d["train_ex"][0]["target"])
+    train_enc, dev_enc = lb._encode_all(model, d["train_ex"]), lb._encode_all(model, d["dev_ex"])
+    accum, epochs = tr["gradient_accumulation_steps"], tr["num_train_epochs"]
+    if args.smoke:
+        accum, epochs = 4, 8 / len(train_enc)  # 2 optimizer steps on 8 examples
+    total_steps, ckpt_steps = lb.eval_steps(len(train_enc), epochs, accum,
+                                            epochs if args.smoke else tr["eval_every_epochs"])
+    order = lb.micro_order(len(train_enc), epochs, seed)
+    print(f"{len(train_enc)} train / {len(dev_enc)} dev examples; {total_steps} optimizer steps; "
+          f"checkpoints at {ckpt_steps}")
+
+    meta_path = rd.path / "run_meta.json"
+    if not meta_path.exists():
+        meta_path.write_text(json.dumps({
+            **s, "smoke": args.smoke, "model": cfg["model"], "language_name": lb.lang_info(args.lang)["language_name"],
+            "prompt_version": lb.load_zs_config()["prompt_version"], "answer_format": FMT,
+            "train_shots": 3, "train_example_selection": "retrieved (as A)",
+            "retrieval_pool_size": len(ml.example_pool_of(d["prompt"])),
+            "word_hints": "multilingual/aligned_format.py Hints (up to 3 analyses per input word; a training row's own "
+                          "group left out)" if args.hints else None,
+            "train_rows_left_out_dev_test_text": sorted({r["id"] for r in d["all_rows"]} - {r["id"] for r in d["rows"]},
+                                                        key=str),
+            "lora_modules": model.lora_modules, "trainable_parameters": trainable, "total_parameters": total,
+            "dtype": str(model.dtype), "n_train_examples": len(train_enc), "n_dev_examples": len(dev_enc),
+            "train_data": d["train_report"], "dev_data": d["dev_report"],
+            "effective_batch_size": accum * tr["per_device_train_batch_size"], "total_optimizer_steps": total_steps,
+            "checkpoint_steps": ckpt_steps, "checkpoint_evaluation": "validation loss only",
+            "selection": "min validation loss (ties: earlier step)", "generation": cfg["generation"],
+            "chrf": cfg["chrf"], "git_sha": rz._git_sha(), "versions": rz._versions(),
+        }, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    params = [p for p in model.base.parameters() if p.requires_grad]
+    opt = torch.optim.AdamW([{"params": [p for p in params if p.ndim >= 2], "weight_decay": tr["weight_decay"]},
+                             {"params": [p for p in params if p.ndim < 2], "weight_decay": 0.0}],
+                            lr=tr["learning_rate"])
+    sched = get_linear_schedule_with_warmup(opt, math.ceil(tr["warmup_ratio"] * total_steps), total_steps)
+    if tr["gradient_checkpointing"]:
+        model.base.gradient_checkpointing_enable(gradient_checkpointing_kwargs={"use_reentrant": False})
+
+    def load_adapter(src: Path) -> None:
+        set_peft_model_state_dict(model.peft, load_file(str(src / "adapter_model.safetensors"), device=model.device))
+
+    def load_state(src: Path) -> dict:
+        return torch.load(src / "trainer_state.pt", map_location="cpu", weights_only=False)
+
+    def save_state(dst: Path, step: int, epoch: float, t_start: float) -> None:
+        tmp = dst.with_name(dst.name + ".tmp")
+        shutil.rmtree(tmp, ignore_errors=True)
+        model.peft.save_pretrained(str(tmp))
+        torch.save({"optimizer": opt.state_dict(), "scheduler": sched.state_dict(), "step": step, "epoch": epoch,
+                    "torch_rng": torch.get_rng_state(),
+                    "cuda_rng": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None,
+                    "python_rng": random.getstate(), "elapsed_seconds": time.time() - t_start}, tmp / "trainer_state.pt")
+        shutil.rmtree(dst, ignore_errors=True)
+        tmp.rename(dst)
+
+    def evaluate(step: int, epoch: float) -> None:
+        t0 = time.time()
+        loss = model.validation_loss(dev_enc)["all"]
+        rd.add_metrics({"step": step, "epoch": round(epoch, 4), "val_loss": round(loss, 6), "n_dev": len(dev_enc),
+                        "eval_seconds": round(time.time() - t0, 1)})
+        print(f"  [eval step {step}] val_loss={loss:.4f}  ({time.time() - t0:.0f}s)", flush=True)
+
+    # ---- resume (as lb.cmd_train): evaluate checkpoints a disconnect left without metrics, then continue
+    evaluated = {int(m["step"]) for m in rd.metrics()}
+    for st in rd.checkpoints():
+        if st not in evaluated:
+            print(f"Evaluating checkpoint {st}, which has no metrics yet")
+            load_adapter(rd.ckpt(st))
+            evaluate(st, load_state(rd.ckpt(st))["epoch"])
+    step, elapsed0 = 0, 0.0
+    sources = [(st, rd.ckpt(st)) for st in rd.checkpoints()]
+    if rd.resume_step() is not None:
+        sources.append((rd.resume_step(), rd.resume_dir))
+    if sources:
+        step, src = max(sources, key=lambda x: x[0])
+        load_adapter(src)
+        state = load_state(src)
+        opt.load_state_dict(state["optimizer"])
+        sched.load_state_dict(state["scheduler"])
+        torch.set_rng_state(state["torch_rng"])
+        if torch.cuda.is_available() and state.get("cuda_rng") is not None:
+            torch.cuda.set_rng_state_all(state["cuda_rng"])
+        random.setstate(state["python_rng"])
+        elapsed0 = state.get("elapsed_seconds", 0.0)
+        rd.trim_log(step)
+        print(f"Resumed from step {step}")
+    resume_every = 0 if args.smoke else int(tr.get("resume_every_steps", 0))
+    t_start = time.time() - elapsed0
+    while step < total_steps:
+        model.base.train()
+        group = order[step * accum:(step + 1) * accum]
+        n_tok = sum(train_enc[i]["n_target"] for i in group)
+        loss_total = 0.0
+        for i in group:
+            loss_sum, _ = model.example_loss(train_enc[i])
+            (loss_sum / n_tok).backward()
+            loss_total += loss_sum.item()
+        grad_norm = torch.nn.utils.clip_grad_norm_(params, tr["max_grad_norm"]).item()
+        lr_used = sched.get_last_lr()[0]
+        opt.step()
+        sched.step()
+        opt.zero_grad(set_to_none=True)
+        step += 1
+        epoch = min(step * accum, len(order)) / len(train_enc)
+        rd.log_step({"step": step, "epoch": round(epoch, 4), "train_loss": round(loss_total / n_tok, 6),
+                     "learning_rate": lr_used, "grad_norm": round(grad_norm, 4),
+                     "elapsed_seconds": round(time.time() - t_start, 1)})
+        if step % 10 == 0 or step == 1:
+            print(f"  step {step}/{total_steps}  epoch {epoch:.2f}  loss {loss_total / n_tok:.4f}  lr {lr_used:.2e}  "
+                  f"({time.time() - t_start:.0f}s)", flush=True)
+        if step in ckpt_steps:
+            save_state(rd.ckpt(step), step, epoch, t_start)
+            evaluate(step, epoch)
+        elif resume_every and step % resume_every == 0:
+            save_state(rd.resume_dir, step, epoch, t_start)
+    print("Training done")
+
+    # ---- selection (min validation loss, as A) and generation with the selected checkpoint
+    best = min(rd.metrics(), key=lambda m: (float(m["val_loss"]), int(m["step"])))
+    (rd.path / "selection.json").write_text(json.dumps(
+        {"loss": {k: best[k] for k in ("step", "epoch", "val_loss")}, "rule": "min validation loss"}, indent=2),
+        encoding="utf-8")
+    sel_step = int(best["step"])
+    print(f"Selected step {sel_step} (validation loss {best['val_loss']})")
+    load_adapter(rd.ckpt(sel_step))
+    model.base.eval()
+    for split in ["test"] + (["dev"] if args.with_dev else []):
+        out_csv = rd.pred / lb.prediction_name(rd.path.name, "loss-selected", sel_step, 3, split)
+        if out_csv.exists():
+            print("Already predicted:", out_csv.name)
+            continue
+        split_rows = lb._rows(args.lang, split, 4 if args.smoke else None)
+        t0 = time.time()
+        recs = model.predict_rows(split_rows, STRATEGY, d["prompt"], cfg["generation"], FMT)
+        for rec, r in zip(recs, split_rows):
+            rec["icl_example_ids"] = " ".join(str(e["id"]) for e in d["prompt"].examples(r))
+        rz.write_outputs(recs, out_csv, {
+            "run_id": rd.path.name, "language": args.lang, "strategy": STRATEGY, "answer_format": FMT,
+            "scope": args.scope, "hints": args.hints, "baseline_run_id": s["baseline_run_id"],
+            "selection": "loss-selected", "step": sel_step, "split": split, "shots": 3,
+            "example_selection": "retrieved (as A)", "adapter": s["adapter"], "training": s["training"],
+            "generation": cfg["generation"], "dtype": str(model.dtype), **lb.chrf_scores(recs, cfg["chrf"]),
+            "git_sha": rz._git_sha(), "runtime_seconds": round(time.time() - t0, 1), "versions": rz._versions()})
+        print(f"Wrote {out_csv.name} ({len(recs)} rows, {time.time() - t0:.0f}s)", flush=True)
+    return zip_outputs(rd.path)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--lang", required=True, choices=LANGS)
+    ap.add_argument("--scope", required=True, choices=list(SCOPES), help="LoRA scope (A: qv)")
+    ap.add_argument("--hints", action="store_true", help="word hints in the prompt (E2)")
+    ap.add_argument("--with-dev", action="store_true", help="also generate dev predictions (selected checkpoint)")
+    ap.add_argument("--out-root", default=None,
+                    help="default: <Drive>/igt-lora/lexicon_hints on Colab, else outputs/lexicon_hints")
+    ap.add_argument("--smoke", action="store_true", help="pipeline check: 2 steps, 4 dev and 4 test rows; not a result")
+    return run(ap.parse_args(argv))
+
+
+if __name__ == "__main__":
+    main()
