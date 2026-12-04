@@ -143,3 +143,26 @@ the existing 3-shot runs; the constant schedule resumes exactly; an evaluation c
 redone; the scorer reads every file and computes the comparisons. Also checked once on a tiny random Bolmo (CPU,
 not in the repository): both scopes train and evaluate end to end, the all-linear regex matches 7 modules per
 layer of the real architecture, resume after a cut-off evaluation works, and the zips score.
+
+## Follow-up: where the parameters are, or how many? (5 Dec)
+
+The q/v vs all-linear result changes scope and parameter count together (2.1M vs 12.1M). Same test, four more
+scopes; alpha = 2r everywhere, so alpha/r = 2 as in every other run (with alpha fixed at 32, r92 would train with
+a sixth of the update scale).
+
+| Scope | Modules | r / alpha | Trainable parameters | Question |
+|---|---|---|---|---|
+| `qv-r92` | q, v | 92 / 184 | 12,058,624 (= all-linear) | Is it only the number of parameters? |
+| `attn-r46` | q, k, v, o | 46 / 92 | 12,058,624 (= all-linear) | Can attention alone store the lexicon? |
+| `ffn` | gate, up, down | 16 / 32 | 7,864,320 (fewer) | Are the feed-forward layers what matters? |
+| `ffn-r24` | gate, up, down | 24 / 48 | 11,796,480 (about the same) | The same at almost equal size |
+
+Report the training-sentence fit and the seen-word accuracy in dev sentences (memorising vs learning words) for
+every scope. Tests: `python capacity/test_capacity.py` (10).
+
+```
+python capacity/capacity_test.py train --scope qv-r92
+python capacity/capacity_test.py train --scope attn-r46
+python capacity/capacity_test.py train --scope ffn
+python capacity/capacity_test.py train --scope ffn-r24
+```

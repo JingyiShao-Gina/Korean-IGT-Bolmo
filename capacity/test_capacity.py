@@ -188,6 +188,34 @@ def test_cli_needs_a_scope():
         raise AssertionError
 
 
+def test_follow_up_scopes_match_the_parameter_count():
+    """Real module shapes of Bolmo 1B's global transformer: q/k/v/o 2048x2048, gate/up 2048->8192, down 8192->2048."""
+    shapes = {"q_proj": (2048, 2048), "k_proj": (2048, 2048), "v_proj": (2048, 2048), "o_proj": (2048, 2048),
+              "gate_proj": (2048, 8192), "up_proj": (2048, 8192), "down_proj": (8192, 2048)}
+    names = [f"model.layers.{i}.{'self_attn' if m.endswith(('q_proj', 'k_proj', 'v_proj', 'o_proj')) else 'mlp'}.{m}"
+             for i in range(16) for m in shapes]
+    other = ["model.local_encoder.layers.0.mlp.up_proj", "lm_head", "model.layers.0.self_attn.q_norm"]
+
+    def count(scope):
+        s = ct.settings(scope)
+        r = s["adapter"]["r"]
+        hit = [n for n in names + other if re.fullmatch(s["adapter"]["target_modules_regex"], n)]
+        assert all(n in names for n in hit)
+        return sum(r * sum(shapes[n.rsplit(".", 1)[1]]) for n in hit), s
+
+    full, _ = count("all-linear")
+    assert full == 12_058_624 and count("qv")[0] == 2_097_152
+    for scope, n in (("qv-r92", full), ("attn-r46", full), ("ffn", 7_864_320), ("ffn-r24", 11_796_480)):
+        c, s = count(scope)
+        assert c == n and s["adapter"]["lora_alpha"] == 2 * s["adapter"]["r"], scope
+        assert f"_{scope}_r{s['adapter']['r']}_" in s["run_id"]
+        base = ct.settings("all-linear")
+        assert {k: v for k, v in s["training"].items()} == base["training"]
+        assert {k: v for k, v in s["adapter"].items() if k not in ("target_modules_regex", "r", "lora_alpha")} == \
+               {k: v for k, v in base["adapter"].items() if k not in ("target_modules_regex", "r", "lora_alpha")}
+    assert ct.settings("qv")["adapter"]["lora_alpha"] == 32 and ct.settings("all-linear")["adapter"]["r"] == 16
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

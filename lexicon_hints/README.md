@@ -134,3 +134,9 @@ python lexicon_hints/lexicon_hints.py --lang jejueo --scope all-linear --hints -
 ```
 
 Tests: `python lexicon_hints/test_lexicon_hints.py` (13).
+
+## Run names in the paper
+
+The paper renumbers the runs so that there is no gap: code/README **E4** (`--answer words`, run id tag
+`_aligned-<lang>`) = paper **E3**; code/README **E5** (`--similar`, tag `_similar`) = paper **E4**. A, E1 and E2 are
+the same in both.
