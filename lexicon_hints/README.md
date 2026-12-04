@@ -63,6 +63,12 @@ E1 − A +4.2 [+3.2, +5.2]; E2 − E1 +2.2 [+1.1, +3.3]; E2 − dictionary +6.8 
 Invented glosses on seen words: 37.1% (E1) → 24.7% (E2). Smaller effects than Tsez, as expected: only 37% of
 Jejueo test words occur in training. Files: `results/lexicon_hints/jejueo/`.
 
+**Jamo input (E2, `--input jamo`).** Morpheme accuracy 12.7 (word 11.8; + dictionary 14.9; seen words 38.7,
+unseen 2.6). Jamo − E2 −2.5 [−3.6, −1.5]; jamo − E1 −0.3 [−1.5, +0.9] (not significant). Transliteration word
+accuracy rises (23.7 → 30.7, +6.9 [+5.0, +8.9]); invented glosses on seen words rise too (24.7% → 29.7%).
+Decomposing Hangul helps the transcription, not the gloss. Files: the `_jamo_` run folder and
+`lexical_*_E2_jamo.csv`.
+
 ## More runs (5 Dec; `lexicon_hints/runs_5dec.ipynb`)
 
 | Option | Question | Runs |
