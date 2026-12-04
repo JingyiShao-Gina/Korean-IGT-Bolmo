@@ -48,7 +48,7 @@ Tests (CPU): `python lexicon_hints/test_lexicon_hints.py` (6).
 
 E2 − E1 +20.6 [+16.8, +24.3]; E2 − dictionary +18.8 [+15.7, +22.0] (paired bootstrap). Seen words whose gloss
 the model invents (a gloss the word never has in training): 19.9% (E1) → 1.7% (E2). Unseen words drop with hints
-(20.2 → 11.2). Files: Soyeong's scratch scoring; to be added under `results/lexicon_hints/`.
+(20.2 → 11.2). Files: `results/lexicon_hints/tsez/` (run folders with test predictions; lexical analysis of E1 and E2).
 
 ## More runs (5 Dec; `lexicon_hints/runs_5dec.ipynb`)
 
