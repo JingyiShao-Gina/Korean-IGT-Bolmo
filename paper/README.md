@@ -1,6 +1,6 @@
 # Paper draft (Field Matters 2027, short paper)
 
-`main.tex`, `references.bib`, `figures/`. ACL style: not included here; use Overleaf's official ACL template
+`main.tex`, `references.bib`, `figures/`, and the official ACL style (`acl.sty`, `acl_natbib.bst`, from
 (it contains `acl.sty` and `acl_natbib.bst`).
 
 **Overleaf:** New Project → Upload Project → the zip of this folder; then add `acl.sty` and `acl_natbib.bst` from
