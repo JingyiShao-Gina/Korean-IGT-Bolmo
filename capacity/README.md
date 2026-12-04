@@ -62,6 +62,26 @@ Two training runs give four conditions (scope × amount of training); the base m
 Train accuracy is compared with the dictionary built from the 256 rows (`score_capacity.py`: word diagnosis,
 `seen` = in the 256 rows, for a training row in another of them), the reference for memorisation.
 
+## Results (4 Dec, L4, bf16 for all three parts)
+
+Files: `results/capacity/` (`python capacity/score_capacity.py <base> <qv> <all-linear> --out results/capacity`).
+Diagnostic numbers, not results.
+
+| Morpheme accuracy (%) | Base model (epoch 0) | q/v, epoch 3 | q/v, epoch 20 | all-linear, epoch 3 | all-linear, epoch 20 |
+|---|---|---|---|---|---|
+| 256 training sentences | 12.0 | 16.1 | 54.6 | 20.6 | **97.5** |
+| 100 dev sentences | 3.1 | 5.5 | 5.9 | 5.7 | 8.4 |
+| Seen words in dev sentences (word acc.; dictionary 76.3) | 5.4 | 7.4 | 9.4 | 10.8 | 16.3 |
+
+- **q/v is a bottleneck.** At epoch 20, all-linear fits the training sentences (97.5; transliteration 99.9%),
+  q/v only 54.6 (all-linear − q/v +42.9 [+38.8, +47.0]); q/v's training loss is still falling, all-linear's has
+  converged (0.004 per byte). Training time is similar (48 vs 44 min on an L4).
+- **Fitting is not learning words.** All-linear glosses 98.9% of seen words inside its training sentences but
+  16.3% of seen words in new sentences, where the dictionary of the same 256 rows gets 76.3%.
+- **Dev:** all-linear epoch 20 is above q/v (+2.5 [+0.9, +4.2]) and the base model (+5.3 [+3.8, +6.9]); both
+  dev losses are lowest at epoch 5-10 and then rise (overfitting 256 sentences).
+- Transliteration is learned much faster than the gloss (q/v epoch 20: transliteration 92.8%, gloss 54.6%).
+
 ## Limits (state them with any number from this test)
 
 - **Not a controlled comparison with the existing runs.** They used a linear decay schedule, all Tsez rows, the
