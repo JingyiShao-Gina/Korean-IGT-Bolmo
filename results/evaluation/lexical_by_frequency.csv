@@ -1,0 +1,163 @@
+language,system,split,predictor,n,value,ci_low,ci_high,training_occurrences
+ainu,multi 3-shot,test,dictionary,231,0.0000,0.0000,0.0000,0 (unseen)
+ainu,multi 3-shot,test,model,231,0.1991,0.1421,0.2607,0 (unseen)
+ainu,multi 3-shot,test,model_aligned,231,0.2511,0.1893,0.3168,0 (unseen)
+ainu,multi 3-shot,test,dictionary,46,0.8261,0.6829,0.9487,1
+ainu,multi 3-shot,test,model,46,0.3043,0.1833,0.4318,1
+ainu,multi 3-shot,test,model_aligned,46,0.3261,0.2045,0.4545,1
+ainu,multi 3-shot,test,dictionary,87,0.8506,0.7614,0.9306,2-4
+ainu,multi 3-shot,test,model,87,0.2299,0.1386,0.3295,2-4
+ainu,multi 3-shot,test,model_aligned,87,0.2759,0.1786,0.3836,2-4
+ainu,multi 3-shot,test,dictionary,228,0.8596,0.8044,0.9082,5-19
+ainu,multi 3-shot,test,model,228,0.4693,0.3968,0.5407,5-19
+ainu,multi 3-shot,test,model_aligned,228,0.5395,0.4729,0.6059,5-19
+ainu,multi 3-shot,test,dictionary,1021,0.8237,0.7953,0.8506,20+
+ainu,multi 3-shot,test,model,1021,0.6043,0.5550,0.6539,20+
+ainu,multi 3-shot,test,model_aligned,1021,0.7649,0.7318,0.7980,20+
+ainu,multi 3-shot,test,dictionary,1382,0.8314,0.8042,0.8570,all seen
+ainu,multi 3-shot,test,model,1382,0.5485,0.5041,0.5939,all seen
+ainu,multi 3-shot,test,model_aligned,1382,0.6823,0.6494,0.7152,all seen
+tsez,multi 3-shot,test,dictionary,589,0.0000,0.0000,0.0000,0 (unseen)
+tsez,multi 3-shot,test,model,589,0.0340,0.0206,0.0490,0 (unseen)
+tsez,multi 3-shot,test,model_aligned,589,0.0475,0.0310,0.0648,0 (unseen)
+tsez,multi 3-shot,test,dictionary,323,0.8050,0.7581,0.8502,1
+tsez,multi 3-shot,test,model,323,0.0774,0.0494,0.1082,1
+tsez,multi 3-shot,test,model_aligned,323,0.1084,0.0755,0.1433,1
+tsez,multi 3-shot,test,dictionary,573,0.8482,0.8153,0.8799,2-4
+tsez,multi 3-shot,test,model,573,0.0785,0.0554,0.1033,2-4
+tsez,multi 3-shot,test,model_aligned,573,0.1187,0.0911,0.1474,2-4
+tsez,multi 3-shot,test,dictionary,977,0.8444,0.8215,0.8666,5-19
+tsez,multi 3-shot,test,model,977,0.1730,0.1472,0.1996,5-19
+tsez,multi 3-shot,test,model_aligned,977,0.2590,0.2302,0.2883,5-19
+tsez,multi 3-shot,test,dictionary,2112,0.8234,0.8056,0.8403,20+
+tsez,multi 3-shot,test,model,2112,0.3348,0.3079,0.3625,20+
+tsez,multi 3-shot,test,model_aligned,2112,0.4588,0.4330,0.4847,20+
+tsez,multi 3-shot,test,dictionary,3985,0.8306,0.8177,0.8430,all seen
+tsez,multi 3-shot,test,model,3985,0.2374,0.2187,0.2568,all seen
+tsez,multi 3-shot,test,model_aligned,3985,0.3325,0.3133,0.3520,all seen
+jejueo,multi 3-shot,test,dictionary,938,0.0000,0.0000,0.0000,0 (unseen)
+jejueo,multi 3-shot,test,model,938,0.0362,0.0247,0.0484,0 (unseen)
+jejueo,multi 3-shot,test,model_aligned,938,0.0458,0.0334,0.0592,0 (unseen)
+jejueo,multi 3-shot,test,dictionary,158,0.7342,0.6610,0.8027,1
+jejueo,multi 3-shot,test,model,158,0.1203,0.0705,0.1742,1
+jejueo,multi 3-shot,test,model_aligned,158,0.1582,0.1032,0.2152,1
+jejueo,multi 3-shot,test,dictionary,122,0.6967,0.6054,0.7857,2-4
+jejueo,multi 3-shot,test,model,122,0.2787,0.1933,0.3750,2-4
+jejueo,multi 3-shot,test,model_aligned,122,0.3115,0.2214,0.4118,2-4
+jejueo,multi 3-shot,test,dictionary,275,0.8218,0.7634,0.8742,5-19
+jejueo,multi 3-shot,test,model,275,0.4000,0.3381,0.4657,5-19
+jejueo,multi 3-shot,test,model_aligned,275,0.4691,0.4045,0.5333,5-19
+jejueo,multi 3-shot,test,dictionary,0,,,,20+
+jejueo,multi 3-shot,test,model,0,,,,20+
+jejueo,multi 3-shot,test,model_aligned,0,,,,20+
+jejueo,multi 3-shot,test,dictionary,555,0.7694,0.7243,0.8128,all seen
+jejueo,multi 3-shot,test,model,555,0.2937,0.2517,0.3385,all seen
+jejueo,multi 3-shot,test,model_aligned,555,0.3459,0.3027,0.3916,all seen
+ainu,mono 3-shot,test,dictionary,231,0.0000,0.0000,0.0000,0 (unseen)
+ainu,mono 3-shot,test,model,231,0.1558,0.1053,0.2131,0 (unseen)
+ainu,mono 3-shot,test,model_aligned,231,0.2165,0.1576,0.2802,0 (unseen)
+ainu,mono 3-shot,test,dictionary,46,0.8261,0.6829,0.9487,1
+ainu,mono 3-shot,test,model,46,0.2391,0.1277,0.3585,1
+ainu,mono 3-shot,test,model_aligned,46,0.3043,0.1724,0.4444,1
+ainu,mono 3-shot,test,dictionary,87,0.8506,0.7614,0.9306,2-4
+ainu,mono 3-shot,test,model,87,0.2069,0.1134,0.3103,2-4
+ainu,mono 3-shot,test,model_aligned,87,0.2299,0.1326,0.3370,2-4
+ainu,mono 3-shot,test,dictionary,228,0.8596,0.8044,0.9082,5-19
+ainu,mono 3-shot,test,model,228,0.4737,0.4038,0.5458,5-19
+ainu,mono 3-shot,test,model_aligned,228,0.5482,0.4811,0.6175,5-19
+ainu,mono 3-shot,test,dictionary,1021,0.8237,0.7953,0.8506,20+
+ainu,mono 3-shot,test,model,1021,0.6053,0.5558,0.6569,20+
+ainu,mono 3-shot,test,model_aligned,1021,0.7620,0.7285,0.7945,20+
+ainu,mono 3-shot,test,dictionary,1382,0.8314,0.8042,0.8570,all seen
+ainu,mono 3-shot,test,model,1382,0.5463,0.5014,0.5933,all seen
+ainu,mono 3-shot,test,model_aligned,1382,0.6780,0.6449,0.7110,all seen
+tsez,mono 3-shot,test,dictionary,589,0.0000,0.0000,0.0000,0 (unseen)
+tsez,mono 3-shot,test,model,589,0.0306,0.0175,0.0450,0 (unseen)
+tsez,mono 3-shot,test,model_aligned,589,0.0424,0.0264,0.0602,0 (unseen)
+tsez,mono 3-shot,test,dictionary,323,0.8050,0.7581,0.8502,1
+tsez,mono 3-shot,test,model,323,0.0372,0.0183,0.0588,1
+tsez,mono 3-shot,test,model_aligned,323,0.0774,0.0500,0.1069,1
+tsez,mono 3-shot,test,dictionary,573,0.8482,0.8153,0.8799,2-4
+tsez,mono 3-shot,test,model,573,0.0611,0.0417,0.0824,2-4
+tsez,mono 3-shot,test,model_aligned,573,0.0942,0.0704,0.1187,2-4
+tsez,mono 3-shot,test,dictionary,977,0.8444,0.8215,0.8666,5-19
+tsez,mono 3-shot,test,model,977,0.0962,0.0762,0.1175,5-19
+tsez,mono 3-shot,test,model_aligned,977,0.1730,0.1478,0.1985,5-19
+tsez,mono 3-shot,test,dictionary,2112,0.8234,0.8056,0.8403,20+
+tsez,mono 3-shot,test,model,2112,0.1937,0.1740,0.2142,20+
+tsez,mono 3-shot,test,model_aligned,2112,0.3191,0.2973,0.3419,20+
+tsez,mono 3-shot,test,dictionary,3985,0.8306,0.8177,0.8430,all seen
+tsez,mono 3-shot,test,model,3985,0.1380,0.1235,0.1532,all seen
+tsez,mono 3-shot,test,model_aligned,3985,0.2314,0.2156,0.2479,all seen
+jejueo,mono 3-shot,test,dictionary,938,0.0000,0.0000,0.0000,0 (unseen)
+jejueo,mono 3-shot,test,model,938,0.0235,0.0144,0.0330,0 (unseen)
+jejueo,mono 3-shot,test,model_aligned,938,0.0277,0.0182,0.0380,0 (unseen)
+jejueo,mono 3-shot,test,dictionary,158,0.7342,0.6610,0.8027,1
+jejueo,mono 3-shot,test,model,158,0.0759,0.0377,0.1183,1
+jejueo,mono 3-shot,test,model_aligned,158,0.0886,0.0473,0.1346,1
+jejueo,mono 3-shot,test,dictionary,122,0.6967,0.6054,0.7857,2-4
+jejueo,mono 3-shot,test,model,122,0.1639,0.0966,0.2397,2-4
+jejueo,mono 3-shot,test,model_aligned,122,0.2377,0.1616,0.3208,2-4
+jejueo,mono 3-shot,test,dictionary,275,0.8218,0.7634,0.8742,5-19
+jejueo,mono 3-shot,test,model,275,0.2945,0.2360,0.3574,5-19
+jejueo,mono 3-shot,test,model_aligned,275,0.3382,0.2774,0.4038,5-19
+jejueo,mono 3-shot,test,dictionary,0,,,,20+
+jejueo,mono 3-shot,test,model,0,,,,20+
+jejueo,mono 3-shot,test,model_aligned,0,,,,20+
+jejueo,mono 3-shot,test,dictionary,555,0.7694,0.7243,0.8128,all seen
+jejueo,mono 3-shot,test,model,555,0.2036,0.1678,0.2418,all seen
+jejueo,mono 3-shot,test,model_aligned,555,0.2450,0.2079,0.2857,all seen
+ainu,"multi 3-shot, train sample",train,dictionary,29,0.0000,0.0000,0.0000,0 (unseen)
+ainu,"multi 3-shot, train sample",train,model,29,0.3103,0.1111,0.5128,0 (unseen)
+ainu,"multi 3-shot, train sample",train,model_aligned,29,0.3103,0.1111,0.5128,0 (unseen)
+ainu,"multi 3-shot, train sample",train,dictionary,12,0.9167,0.7143,1.0000,1
+ainu,"multi 3-shot, train sample",train,model,12,0.1667,0.0000,0.3750,1
+ainu,"multi 3-shot, train sample",train,model_aligned,12,0.3333,0.0000,0.6429,1
+ainu,"multi 3-shot, train sample",train,dictionary,28,0.8214,0.6500,0.9565,2-4
+ainu,"multi 3-shot, train sample",train,model,28,0.3571,0.1667,0.5789,2-4
+ainu,"multi 3-shot, train sample",train,model_aligned,28,0.4643,0.2727,0.6667,2-4
+ainu,"multi 3-shot, train sample",train,dictionary,76,0.8684,0.7750,0.9444,5-19
+ainu,"multi 3-shot, train sample",train,model,76,0.5395,0.4333,0.6610,5-19
+ainu,"multi 3-shot, train sample",train,model_aligned,76,0.6053,0.5053,0.7143,5-19
+ainu,"multi 3-shot, train sample",train,dictionary,348,0.7989,0.7408,0.8575,20+
+ainu,"multi 3-shot, train sample",train,model,348,0.6351,0.5411,0.7320,20+
+ainu,"multi 3-shot, train sample",train,model_aligned,348,0.7701,0.7179,0.8231,20+
+ainu,"multi 3-shot, train sample",train,dictionary,464,0.8147,0.7639,0.8641,all seen
+ainu,"multi 3-shot, train sample",train,model,464,0.5905,0.5087,0.6773,all seen
+ainu,"multi 3-shot, train sample",train,model_aligned,464,0.7134,0.6651,0.7642,all seen
+jejueo,"multi 3-shot, train sample",train,dictionary,269,0.0000,0.0000,0.0000,0 (unseen)
+jejueo,"multi 3-shot, train sample",train,model,269,0.2416,0.1673,0.3234,0 (unseen)
+jejueo,"multi 3-shot, train sample",train,model_aligned,269,0.2677,0.1930,0.3492,0 (unseen)
+jejueo,"multi 3-shot, train sample",train,dictionary,33,0.7273,0.5417,0.8889,1
+jejueo,"multi 3-shot, train sample",train,model,33,0.3333,0.1290,0.5588,1
+jejueo,"multi 3-shot, train sample",train,model_aligned,33,0.3333,0.1290,0.5588,1
+jejueo,"multi 3-shot, train sample",train,dictionary,21,0.7143,0.5000,0.9048,2-4
+jejueo,"multi 3-shot, train sample",train,model,21,0.4286,0.2000,0.6667,2-4
+jejueo,"multi 3-shot, train sample",train,model_aligned,21,0.4762,0.2381,0.7143,2-4
+jejueo,"multi 3-shot, train sample",train,dictionary,48,0.9167,0.8148,1.0000,5-19
+jejueo,"multi 3-shot, train sample",train,model,48,0.5208,0.3636,0.6765,5-19
+jejueo,"multi 3-shot, train sample",train,model_aligned,48,0.5417,0.3846,0.6977,5-19
+jejueo,"multi 3-shot, train sample",train,dictionary,0,,,,20+
+jejueo,"multi 3-shot, train sample",train,model,0,,,,20+
+jejueo,"multi 3-shot, train sample",train,model_aligned,0,,,,20+
+jejueo,"multi 3-shot, train sample",train,dictionary,102,0.8137,0.7315,0.8932,all seen
+jejueo,"multi 3-shot, train sample",train,model,102,0.4412,0.3158,0.5789,all seen
+jejueo,"multi 3-shot, train sample",train,model_aligned,102,0.4608,0.3375,0.5977,all seen
+tsez,"multi 3-shot, train sample",train,dictionary,321,0.0000,0.0000,0.0000,0 (unseen)
+tsez,"multi 3-shot, train sample",train,model,321,0.0623,0.0346,0.0955,0 (unseen)
+tsez,"multi 3-shot, train sample",train,model_aligned,321,0.0717,0.0425,0.1060,0 (unseen)
+tsez,"multi 3-shot, train sample",train,dictionary,133,0.8271,0.7632,0.8871,1
+tsez,"multi 3-shot, train sample",train,model,133,0.0827,0.0333,0.1397,1
+tsez,"multi 3-shot, train sample",train,model_aligned,133,0.1053,0.0511,0.1667,1
+tsez,"multi 3-shot, train sample",train,dictionary,250,0.8040,0.7500,0.8559,2-4
+tsez,"multi 3-shot, train sample",train,model,250,0.1160,0.0764,0.1595,2-4
+tsez,"multi 3-shot, train sample",train,model_aligned,250,0.1760,0.1296,0.2283,2-4
+tsez,"multi 3-shot, train sample",train,dictionary,464,0.8491,0.8141,0.8834,5-19
+tsez,"multi 3-shot, train sample",train,model,464,0.1573,0.1226,0.1951,5-19
+tsez,"multi 3-shot, train sample",train,model_aligned,464,0.2414,0.2013,0.2843,5-19
+tsez,"multi 3-shot, train sample",train,dictionary,898,0.8140,0.7876,0.8395,20+
+tsez,"multi 3-shot, train sample",train,model,898,0.3274,0.2902,0.3676,20+
+tsez,"multi 3-shot, train sample",train,model_aligned,898,0.4655,0.4276,0.5048,20+
+tsez,"multi 3-shot, train sample",train,dictionary,1745,0.8229,0.8035,0.8425,all seen
+tsez,"multi 3-shot, train sample",train,model,1745,0.2332,0.2050,0.2631,all seen
+tsez,"multi 3-shot, train sample",train,model_aligned,1745,0.3370,0.3082,0.3678,all seen

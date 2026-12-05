@@ -1,0 +1,28 @@
+language,comparison,a,b,a_minus_b,ci_low,ci_high,significant
+ainu,"multi: model vs dictionary, seen-word accuracy",0.5485,0.8314,-0.2829,-0.3313,-0.2347,True
+ainu,multi vs mono: seen-word accuracy,0.5485,0.5463,0.0022,-0.0375,0.0406,False
+ainu,multi vs mono: unseen-word accuracy,0.1991,0.1558,0.0433,0.0047,0.0861,True
+ainu,"multi vs mono: seen words, lexical morphemes (aligned)",0.6713,0.6600,0.0114,-0.0158,0.0383,False
+ainu,"multi vs mono: seen words, grammatical morphemes (aligned)",0.6987,0.6948,0.0038,-0.0276,0.0353,False
+ainu,"multi vs mono: unseen words, lexical morphemes (aligned)",0.2539,0.2148,0.0391,0.0000,0.0792,False
+ainu,"multi vs mono: unseen words, grammatical morphemes (aligned)",0.2055,0.1644,0.0411,-0.0308,0.1408,False
+ainu,multi vs mono: seen words: invented gloss (share of seen words),0.1910,0.1802,0.0109,-0.0107,0.0322,False
+ainu,multi vs mono: seen words: missing (share of seen words),0.0680,0.0810,-0.0130,-0.0401,0.0141,False
+tsez,"multi: model vs dictionary, seen-word accuracy",0.2374,0.8306,-0.5932,-0.6157,-0.5695,True
+tsez,multi vs mono: seen-word accuracy,0.2374,0.1380,0.0994,0.0836,0.1158,True
+tsez,multi vs mono: unseen-word accuracy,0.0340,0.0306,0.0034,-0.0116,0.0181,False
+tsez,"multi vs mono: seen words, lexical morphemes (aligned)",0.4192,0.3015,0.1178,0.0983,0.1378,True
+tsez,"multi vs mono: seen words, grammatical morphemes (aligned)",0.3578,0.2315,0.1263,0.1069,0.1461,True
+tsez,"multi vs mono: unseen words, lexical morphemes (aligned)",0.2487,0.1352,0.1135,0.0725,0.1544,True
+tsez,"multi vs mono: unseen words, grammatical morphemes (aligned)",0.1091,0.0551,0.0541,0.0307,0.0768,True
+tsez,multi vs mono: seen words: invented gloss (share of seen words),0.4683,0.5767,-0.1084,-0.1332,-0.0832,True
+tsez,multi vs mono: seen words: missing (share of seen words),0.0662,0.0926,-0.0263,-0.0446,-0.0085,True
+jejueo,"multi: model vs dictionary, seen-word accuracy",0.2937,0.7694,-0.4757,-0.5265,-0.4245,True
+jejueo,multi vs mono: seen-word accuracy,0.2937,0.2036,0.0901,0.0521,0.1291,True
+jejueo,multi vs mono: unseen-word accuracy,0.0362,0.0235,0.0128,0.0022,0.0235,True
+jejueo,"multi vs mono: seen words, lexical morphemes (aligned)",0.4095,0.2964,0.1131,0.0667,0.1599,True
+jejueo,"multi vs mono: seen words, grammatical morphemes (aligned)",0.4026,0.3366,0.0660,0.0066,0.1269,True
+jejueo,"multi vs mono: unseen words, lexical morphemes (aligned)",0.1754,0.1261,0.0494,0.0247,0.0746,True
+jejueo,"multi vs mono: unseen words, grammatical morphemes (aligned)",0.0532,0.0305,0.0226,0.0072,0.0382,True
+jejueo,multi vs mono: seen words: invented gloss (share of seen words),0.3135,0.3225,-0.0090,-0.0686,0.0535,False
+jejueo,multi vs mono: seen words: missing (share of seen words),0.1856,0.3315,-0.1459,-0.2134,-0.0799,True
