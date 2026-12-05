@@ -45,7 +45,7 @@ BLOCKS = [
         "translit": ["pʲəŋwantəle", "tɨlə", "katɕen", "hənan"],
         "gloss": ["hospital-DIR", "enter", "go-VOL-QUOT.REAL", "do-CVB.RS"],
         "trans": "‘So when I wanted to step into the hospital,’",
-        "models": [("Standard", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD", 0), ("…", 0)]),
+        "models": [("Standard", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD …", 0)]),
                    ("+Similar", [("hospital-DIR", 1), ("step-CVB.SEQ.REAL", 0), ("go-VOL-QUOT.REAL", 1),
                            ("do-CVB.RS", 1)])]}),
 ]
@@ -53,7 +53,7 @@ BLOCKS = [
 
 def main():
     from matplotlib.patches import FancyBboxPatch
-    size = 6.9
+    size = 6.75
     fp = font_manager.FontProperties(fname=TIMES, size=size)
     fpi = font_manager.FontProperties(fname=TIMES, size=size, style="italic")
     fpb = font_manager.FontProperties(fname="/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf",
@@ -68,7 +68,7 @@ def main():
     heights = [LINE * (1 + 4 + len(blk["models"])) + 0.07 for _, blk in BLOCKS]
     half = (W - GAP) / 2
     row1 = max(heights[0], heights[1])
-    wc = 3.85  # (c) needs this width for its aligned columns; (d) takes the rest of the row
+    wc = 4.02  # (c) needs this width for its aligned columns; (d) takes the rest of the row
     wa = 3.3  # (a) is wider than (b)
     place = [(0, 0.01, wa, row1), (wa + GAP, 0.01, W - wa - GAP, row1), (0, 0.01 + row1 + GAP, wc, heights[2])]
     dbox = (wc + GAP, 0.01 + row1 + GAP, W - wc - GAP, heights[2])
@@ -103,7 +103,7 @@ def main():
         X0 = 0.07 + max(width(t, fl) for t in ["Translit."] + [n for n, _ in b["models"]]) + 0.09
         sf = fonts[b["script_font"]]
         ncol = len(b["gloss"])
-        aligned = [len(words) == ncol for _, words in b["models"]]
+        aligned = [len(words) >= ncol for _, words in b["models"]]  # extra words run on after the last column
         cells = [[(b["translit"][i], fpi, 0), (b["gloss"][i], fp, 0)] for i in range(ncol)]
         for i in range(ncol):  # a written word spanning two columns does not set the first column's width
             if not ("joined" in b and i == b["joined"][0]):
@@ -137,7 +137,7 @@ def main():
             label(y, name)
             x = cx + X0
             for i, (t, ok) in enumerate(words):
-                xx = xs[i] if al else x
+                xx = xs[i] if (al and i < ncol) else x
                 x = xx + pill(xx, y, t, ok) + 0.03
             y += LINE
     # (d) Jejueo spelling: the same word written two ways (test vs training); E2 sees "not in the training data",

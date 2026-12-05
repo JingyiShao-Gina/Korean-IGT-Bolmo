@@ -91,10 +91,7 @@ then fix it step by step and repeat the diagnosis on the improved model to find 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_overview.pdf}
-\caption{Test morpheme accuracy, one change per step: \Std{}, the standard recipe (LoRA on q/v); \Cap{}, LoRA on all
-linear layers; \Hints{}, word hints from the training data; \Words{}, a word-by-word answer (Tsez); \Sim{}, similar known words
-for unseen words (Jejueo). Dashed: a dictionary built from the same training data. Tsez ends 24.5 points above
-it; Jejueo, where 63\% of test words are unseen, gains far less.}
+\caption{Test morpheme accuracy, one change per step; dashed: a dictionary built from the same training data.}
 \label{fig:overview}
 \end{figure}
 
@@ -147,8 +144,7 @@ Jejueo & Hangul & IPA & 704 / 211 / 712 & 37\% \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Data (sentences). $^\ast$Share of test words whose input word occurs in training (computed on
-sentences whose input and gloss have the same number of words).}
+\caption{Data (sentences). Seen: share of test words that occur in training.}
 \label{tab:data}
 \end{table}
 \begin{figure*}[t]
@@ -235,8 +231,7 @@ Dictionary & \textbf{48.8} & \textbf{41.6} & 8.4 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Test morpheme accuracy (\%) with the standard recipe (LoRA on query/value projections, 3 epochs).
-The best model stays below a dictionary on Ainu and Tsez.}
+\caption{Test morpheme accuracy (\%) of the standard recipe: below a dictionary on Ainu and Tsez.}
 \label{tab:puzzle}
 \end{table}
 \textbf{The best standard model loses to a lookup table} (Table~\ref{tab:puzzle}). Prompting alone fails in all
@@ -284,8 +279,7 @@ Unseen words: multi 3-shot & 19.9 & 3.4 & 3.6 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Test words seen vs not seen in training. The standard models are far below the dictionary on words
-they have seen.}
+\caption{Word accuracy on test words seen and not seen in training.}
 \label{tab:seen}
 \end{table}
 Figure~\ref{fig:examples} shows the problem. The standard model (\Std) transliterates all three Tsez words correctly,
@@ -317,12 +311,11 @@ attention (r46, 12.1M) & 93.9 & 8.3 & 14.1 \\
 feed-forward (r16, 7.9M) & \textbf{100.0} & 8.6 & 14.7 \\
 feed-forward (r24, 11.8M) & 96.5 & \textbf{9.2} & 14.9 \\
 all linear (r16, 12.1M) & 97.5 & 8.4 & \textbf{16.3} \\
+no LoRA (base model) & 12.0 & 3.1 & 5.4 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Capacity test after 20 epochs: morpheme accuracy on the 256 training and 100 dev sentences, and word
-accuracy on dev words seen in the 256 (a dictionary of the 256 sentences: 76.3). $\alpha = 2r$ throughout. Base
-model without LoRA: 12.0 / 3.1 / 5.4.}
+\caption{Capacity test, 20 epochs on 256 Tsez sentences: accuracy on those sentences (Train), on 100 dev sentences (Dev), and on dev words seen in training (Seen; dictionary 76.3).}
 \label{tab:capacity}
 \end{table}
 To separate the amount of training from the size of the adapter, we train on only 256 Tsez sentences for 20
@@ -372,27 +365,20 @@ Dictionary & 41.6 & 8.4 & 48.8 \\
 \Hints{} + constrained post-editing & 65.2 & 19.2 & -- \\
 \Words{}/\Sim{} + post-editing & 65.0 & \textbf{20.8} & -- \\
 \midrule
-Dev: \Hints{} & \pred{60.0} & 11.7 & -- \\
+Dev: \Hints{} (2 seeds) & \pred{60.0} & 11.7 & -- \\
 Dev: \Words{}/\Sim{} & 65.2 & 15.8 & -- \\
 Dev: dictionary & 40.1 & 8.2 & -- \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Morpheme accuracy (\%), test unless marked dev. Post-editing uses only the training data
-(\S\ref{sec:remaining}); \Words{}/\Sim{} rows: \Words{} for Tsez, \Sim{} for Jejueo. Hints need training sentences whose input and
-gloss words align (Ainu: 33\%), the word-by-word answer test sentences too (Tsez 98\%, Jejueo 58\%). Jejueo over
-training seeds 42/43/44: \Cap{} 13.0, 13.1, 13.2; \Hints{} 15.2, 15.1, 15.1. Dev \Hints{}: mean of seeds 43 and 44 (Jejueo 11.5,
-11.8). \pred{Tsez \Hints{}: mean $\pm$ s.d. over three seeds; red:
-predicted.}}
+\caption{Morpheme accuracy (\%), test unless marked dev. \Words{}/\Sim{}: \Words{} for Tsez, \Sim{} for Jejueo. \pred{Red: predicted.}}
 \label{tab:fix}
 \end{table}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_frequency.pdf}
-\caption{Tsez test word accuracy by how often the word occurs in training (whiskers: 95\% bootstrap intervals).
-A dictionary is right about 80\% of the time from one example; the standard adapter (\Std) barely learns words;
-all-linear LoRA (\Cap{}) and word hints (\Hints{}) close the gap.}
+\caption{Tsez word accuracy by how often the word occurs in training (95\% intervals).}
 \label{fig:freq}
 \end{figure}
 
@@ -424,9 +410,7 @@ analyse many of them.
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_shift.pdf}
-\caption{One lost word costs the rest of the sentence. A Tsez test sentence meaning `What a surprise, he said
-surprisedly', scored word by word at the same position. \Hints{} leaves out \emph{wonder-QUOT}; arrows show the gold
-word that a \Hints{} word actually matches. \Words{}, answering one line per word, keeps the positions.}
+\caption{One lost word costs the rest of the sentence: a Tsez test sentence scored position by position. Arrows: the gold word a \Hints{} word actually matches.}
 \label{fig:shift}
 \end{figure}
 Repeating the diagnosis on \Hints{} reveals two losses. \textbf{The answer loses words} (Figure~\ref{fig:shift}).
@@ -492,13 +476,12 @@ Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{The same \Hints{} setup with the input field in another form. The three examples of each sentence are
-retrieved on the original script as before; only how the sentence, the examples and the hint words are written
-changes. Jamo: mean $\pm$ s.d.\ over three training seeds (\Hints{}: 15.1 $\pm$ 0.1).}
+\caption{\Hints{} with the input written in another form (jamo: mean $\pm$ s.d.\ over three seeds).}
 \label{tab:script}
 \end{table}
 With the bottleneck fixed, we return to the original question (Table~\ref{tab:script}). \textbf{Latin input.}
-We give \Hints{} the correct Latin transcription instead of the Cyrillic input. This is a diagnostic upper bound: the
+We give \Hints{} the correct Latin transcription instead of the Cyrillic input; the three examples of each
+sentence are still retrieved on the original script, so only how the words are written changes. This is a diagnostic upper bound: the
 transcription is exactly what a project would otherwise have to produce. \predtext{Tsez accuracy changes by only
 +1.0, not significantly: once the lexicon is available, reading Cyrillic costs little.}
 
@@ -663,8 +646,7 @@ Word missing & 9.3 & 4.0 & 1.9 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Error types on Tsez test words seen in training, after word alignment (a diagnostic: the alignment uses
-the gold gloss).}
+\caption{Error types on seen Tsez test words (diagnostic: the word alignment uses the gold gloss).}
 \label{tab:errors}
 \end{table}
 
@@ -686,54 +668,49 @@ Dictionary & 41.6 & 71.4 & 71.6 & 8.4 & 18.5 & 16.4 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Gloss morpheme accuracy, word accuracy and chrF++ for Table~\ref{tab:fix} (\Words{} for Tsez, \Sim{} for Jejueo).}
+\caption{Morpheme accuracy, word accuracy and chrF++ (\Words{} for Tsez, \Sim{} for Jejueo).}
 \label{tab:metrics}
 \end{table}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_capacity.pdf}
-\caption{Capacity test: training loss on 256 Tsez sentences over 20 epochs (constant learning rate; epoch 0 is
-the base model). The q/v adapter learns the transliteration faster than the gloss and fits neither; the
-all-linear adapter fits both.}
+\caption{Capacity test: training loss per byte on 256 Tsez sentences over 20 epochs.}
 \label{fig:capacity}
 \end{figure}
 
 \begin{table}[H]
 \centering\small
-\setlength{\tabcolsep}{3pt}
-\begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{@{}lll@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}p{0.6\columnwidth}rr@{}}
 \toprule
 Difference (points) & Tsez & Jejueo \\
 \midrule
-Multilingual $-$ monolingual (\Std) & +6.7\ci{5.3}{8.1} & +2.2\ci{1.4}{3.1} \\
-Gold translit.\ forced $-$ normal (dev) & $-$0.1\ci{$-$0.9}{0.7} & +2.3\ci{1.0}{3.6} \\
-Seen words: multilingual $-$ dictionary & $-$59.3\ci{$-$61.6}{$-$57.0} & -- \\
-Seen words: multilingual $-$ mono & +9.9\ci{8.4}{11.6} & +9.0\ci{5.2}{12.9} \\
-Capacity, train: all linear $-$ q/v r16 & +42.9\ci{38.8}{47.0} & -- \\
-Capacity, train: q/v r92 $-$ all linear & $-$0.9\ci{$-$3.6}{1.7} & -- \\
-Capacity, dev: q/v r92 $-$ all linear & $-$1.6\ci{$-$3.1}{$-$0.1} & -- \\
-\Cap{} $-$ \Std{} & +27.8\ci{25.0}{30.6} & +4.2\ci{3.2}{5.2} \\
-\Hints{} $-$ \Cap{} & +20.6\ci{16.8}{24.3} & +2.2\ci{1.1}{3.3} \\
-\Hints{} $-$ dictionary & +18.8\ci{15.7}{22.0} & +6.8\ci{5.6}{8.0} \\
-\Hints{} $-$ (\Cap{} + dictionary) & $-$1.1\ci{$-$4.3}{1.9} & $-$1.3\ci{$-$2.4}{$-$0.1} \\
-\Words{} / \Sim{} $-$ \Hints{} & +5.7\ci{2.4}{9.0} & +3.7\ci{2.3}{5.0} \\
-\Words{} / \Sim{} $-$ \Hints{}, dev & -- & +4.3\ci{2.1}{6.5} \\
-\Words{} / \Sim{} $-$ dictionary & +24.5\ci{21.4}{27.5} & -- \\
-\Words{} / \Sim{} $-$ (\Cap{} + dictionary) & +4.5\ci{1.5}{7.5} & +2.4\ci{1.0}{3.8} \\
-\Hints{} + post-editing $-$ \Hints{} & +4.8\ci{1.2}{8.2} & +3.9\ci{2.7}{5.2} \\
-Model's choice $-$ dictionary's (seen) & +2.4\ci{1.3}{3.5} & +0.0\ci{$-$0.4}{0.4} \\
-\Words{} / \Sim{} + post-editing $-$ \Words{} / \Sim{} & $-$1.1\ci{$-$4.5}{2.2} & +1.9\ci{0.6}{3.3} \\
-\quad same, dev & -- & +1.0\ci{$-$1.1}{3.1} \\
-Jamo $-$ \Hints{} (seed 42) & -- & $-$2.5\ci{$-$3.6}{$-$1.5} \\
+Multilingual $-$ monolingual (\Std) & \shortstack[r]{+6.7\\[-1pt]{\scriptsize[5.3, 8.1]}} & \shortstack[r]{+2.2\\[-1pt]{\scriptsize[1.4, 3.1]}} \\
+Gold transliteration forced $-$ normal (dev) & \shortstack[r]{$-$0.1\\[-1pt]{\scriptsize[$-$0.9, 0.7]}} & \shortstack[r]{+2.3\\[-1pt]{\scriptsize[1.0, 3.6]}} \\
+Seen words: multilingual $-$ dictionary & \shortstack[r]{$-$59.3\\[-1pt]{\scriptsize[$-$61.6, $-$57.0]}} & -- \\
+Seen words: multilingual $-$ monolingual & \shortstack[r]{+9.9\\[-1pt]{\scriptsize[8.4, 11.6]}} & \shortstack[r]{+9.0\\[-1pt]{\scriptsize[5.2, 12.9]}} \\
+Capacity, train: all linear $-$ q/v r16 & \shortstack[r]{+42.9\\[-1pt]{\scriptsize[38.8, 47.0]}} & -- \\
+Capacity, train: q/v r92 $-$ all linear & \shortstack[r]{$-$0.9\\[-1pt]{\scriptsize[$-$3.6, 1.7]}} & -- \\
+Capacity, dev: q/v r92 $-$ all linear & \shortstack[r]{$-$1.6\\[-1pt]{\scriptsize[$-$3.1, $-$0.1]}} & -- \\
+\Cap{} $-$ \Std & \shortstack[r]{+27.8\\[-1pt]{\scriptsize[25.0, 30.6]}} & \shortstack[r]{+4.2\\[-1pt]{\scriptsize[3.2, 5.2]}} \\
+\Hints{} $-$ \Cap & \shortstack[r]{+20.6\\[-1pt]{\scriptsize[16.8, 24.3]}} & \shortstack[r]{+2.2\\[-1pt]{\scriptsize[1.1, 3.3]}} \\
+\Hints{} $-$ dictionary & \shortstack[r]{+18.8\\[-1pt]{\scriptsize[15.7, 22.0]}} & \shortstack[r]{+6.8\\[-1pt]{\scriptsize[5.6, 8.0]}} \\
+\Hints{} $-$ (\Cap{} + dictionary) & \shortstack[r]{$-$1.1\\[-1pt]{\scriptsize[$-$4.3, 1.9]}} & \shortstack[r]{$-$1.3\\[-1pt]{\scriptsize[$-$2.4, $-$0.1]}} \\
+Best $-$ \Hints & \shortstack[r]{+5.7\\[-1pt]{\scriptsize[2.4, 9.0]}} & \shortstack[r]{+3.7\\[-1pt]{\scriptsize[2.3, 5.0]}} \\
+Best $-$ \Hints, dev (seed 43) & -- & \shortstack[r]{+4.3\\[-1pt]{\scriptsize[2.1, 6.5]}} \\
+Best $-$ dictionary & \shortstack[r]{+24.5\\[-1pt]{\scriptsize[21.4, 27.5]}} & -- \\
+Best $-$ (\Cap{} + dictionary) & \shortstack[r]{+4.5\\[-1pt]{\scriptsize[1.5, 7.5]}} & \shortstack[r]{+2.4\\[-1pt]{\scriptsize[1.0, 3.8]}} \\
+\Hints{} + post-editing $-$ \Hints & \shortstack[r]{+4.8\\[-1pt]{\scriptsize[1.2, 8.2]}} & \shortstack[r]{+3.9\\[-1pt]{\scriptsize[2.7, 5.2]}} \\
+Model's choice $-$ dictionary's (seen words) & \shortstack[r]{+2.4\\[-1pt]{\scriptsize[1.3, 3.5]}} & \shortstack[r]{+0.0\\[-1pt]{\scriptsize[$-$0.4, 0.4]}} \\
+Best + post-editing $-$ best & \shortstack[r]{$-$1.1\\[-1pt]{\scriptsize[$-$4.5, 2.2]}} & \shortstack[r]{+1.9\\[-1pt]{\scriptsize[0.6, 3.3]}} \\
+\quad same, dev & -- & \shortstack[r]{+1.0\\[-1pt]{\scriptsize[$-$1.1, 3.1]}} \\
+Jamo $-$ \Hints{} (seed 42) & -- & \shortstack[r]{$-$2.5\\[-1pt]{\scriptsize[$-$3.6, $-$1.5]}} \\
 \bottomrule
 \end{tabular}
-\end{adjustbox}
-\caption{Key differences in morpheme accuracy with 95\% paired bootstrap intervals (10,000 resamples of test
-sentences; seed 42 runs unless noted). \Words{} for Tsez, \Sim{} for Jejueo. Dev \Sim{} is compared with \Hints{} trained with seed
-43 (seed 44: +4.0 \ci{1.9}{6.3}). Ainu, multilingual $-$ monolingual: +0.3 \ci{$-$1.6}{2.1}; gold translit.\
-forced: +0.4 \ci{$-$1.2}{2.1}.}
+\caption{Key differences in morpheme accuracy with 95\% paired bootstrap intervals (seed 42 unless noted).
+Best: \Words{} for Tsez, \Sim{} for Jejueo.}
 \label{tab:ci}
 \end{table}
 
