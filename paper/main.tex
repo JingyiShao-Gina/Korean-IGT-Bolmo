@@ -319,8 +319,9 @@ Script & \cyr{Нелъарно} & \cyr{махшел} & \cyr{бетихоси}. \
 In training & 2 times & 4 times & once \\
 Gold gloss & DEM1.IISG.OBL-LAT-TOP & skill & III-want-PRS.PRT \\
 \midrule
-\Std{} translit. & \G{nełarno \ok} & \G{maxšel \ok} & \G{betixosi \ok} \\
-\Std{} gloss & \B{DEM2.IIPL.OBL-POSS.ESS \no} & \G{skill \ok} & \B{be-PST.UNW \no} \\
+\multicolumn{4}{@{}l}{\Std{}:} \\
+\quad translit. & \G{nełarno \ok} & \G{maxšel \ok} & \G{betixosi \ok} \\
+\quad gloss & \B{DEM2.IIPL.OBL-POSS.ESS \no} & \G{skill \ok} & \B{be-PST.UNW \no} \\
 \end{tabular}}}
 
 \noindent \Std{} transliterates all three words correctly, yet glosses two of them with glosses they never have in
@@ -435,10 +436,12 @@ the diagnosis tells why.
 \textbf{\Hints{}: show the model the lexicon.} If word knowledge is missing, supplying it should help. For the Tsez
 sentence of \S\ref{sec:seenwords}, \Hints{}'s prompt adds before the answer (\S\ref{sec:methods}):
 
-\exbox{\ttfamily Words:\\
+\exbox{\resizebox{\linewidth}{!}{\ttfamily\begin{tabular}{@{}l@{}}
+Words:\\
 1.~\cyr{Нелъарно}: nełarno = DEM1.IISG.OBL-LAT-TOP (2x)\\
 2.~\cyr{махшел}: maxšel = skill (4x)\\
-3.~\cyr{бетихоси}: betixosi = III-want-PRS.PRT (1x)}
+3.~\cyr{бетихоси}: betixosi = III-want-PRS.PRT (1x)
+\end{tabular}}}
 
 \noindent Tsez accuracy rises to 60.5\%, 18.8 points above the dictionary. Seen words are right
 78.8\% of the time, close to the dictionary's 83.1\%, and invented glosses on seen words almost vanish
@@ -508,10 +511,10 @@ training words with the longest common beginning and ending, with their most fre
 the hint for the unseen Tsez word \cyr{жедалъхортов} is:
 
 \exbox{\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lll@{}}
-Unseen word & \multicolumn{2}{l}{\cyr{\textcolor{simA}{\textbf{жедалъ}}\textcolor{simB}{\textbf{хортов}}}} \\
+Unseen & \multicolumn{2}{l}{\cyr{\textcolor{simA}{\textbf{жедалъ}}\textcolor{simB}{\textbf{хортов}}}} \\
 \midrule
-Training word, same beginning & \cyr{\textcolor{simA}{\textbf{жедалъ}}} & žedał = DEM1.IIPL.OBL-CONT.ESS \\
-Training word, same ending & \cyr{телъ\textcolor{simB}{\textbf{хортов}}} & tełxortow = inside-AD.LAT-EMPH \\
+Same beginning & \cyr{\textcolor{simA}{\textbf{жедалъ}}} & žedał = DEM1.IIPL.OBL-CONT.ESS \\
+Same ending & \cyr{телъ\textcolor{simB}{\textbf{хортов}}} & tełxortow = inside-AD.LAT-EMPH \\
 \end{tabular}}}
 
 \noindent Nothing else changes. On Jejueo, where most words are unseen, \Sim{} raises accuracy from 15.2 to 18.9\%,
@@ -555,14 +558,14 @@ different strings. \Hints{} gets it wrong; \Sim{} shows \hg{itinan} as a similar
 The Hangul in these data was generated automatically (\S\ref{sec:data}), which can produce such spelling differences.
 
 \exbox{\resizebox{\linewidth}{!}{\scriptsize\setlength{\tabcolsep}{3pt}\setlength{\fboxsep}{1pt}\begin{tabular}{@{}llll@{}}
- & Hangul & Pronunciation & Gold gloss \\
+ & Hangul & IPA & Gold gloss \\
 \midrule
 Test data & \hg{isinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
 Training data & \hg{itinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
 \midrule
  & \multicolumn{2}{l}{Hint} & Gloss \\
 \Hints{} & \multicolumn{2}{l}{(not in the training data)} & \B{now-TOP-right \no} \\
-\Sim{} & \multicolumn{2}{l}{similar word: \hg{itinan} = EXIST-EPN-CVB.RS} & \G{EXIST-EPN-CVB.RS \ok} \\
+\Sim{} & \multicolumn{2}{l}{similar: \hg{itinan}} & \G{EXIST-EPN-CVB.RS \ok} \\
 \end{tabular}}}
 
 \section{Is the Original Script a Handicap?}
