@@ -80,7 +80,17 @@ question at a time, each answered by a cheap controlled test: is it the translit
 own training data, which words does it get wrong, can the adapter store what it has to learn, and is the gain
 from pooling languages what it seems? The answers point to one bottleneck, the lexicon. We then fix it step by
 step, each step targeting a cause the diagnosis found, and repeat the diagnosis on the improved model to find
-what it still loses.
+what it still loses (Figure~\ref{fig:overview}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_overview.pdf}
+\caption{Test morpheme accuracy, one change per step: A, the standard recipe (LoRA on q/v); E1, LoRA on all
+linear layers; E2, word hints from the training data; E3, a word-by-word answer (Tsez); E4, similar known words
+for unseen words (Jejueo). Dashed: a dictionary built from the same training data. Tsez ends 24.5 points above
+it; Jejueo, where 63\% of test words are unseen, gains far less.}
+\label{fig:overview}
+\end{figure}
 
 Our contributions are:
 \begin{itemize}\itemsep0pt
@@ -98,6 +108,8 @@ script costs little or nothing compared with a Latin transcription}, and that sp
 to the sound, helps transcription but not glossing (\S\ref{sec:script}); and recommendations
 for documentation projects (\S\ref{sec:discussion}).
 \end{itemize}
+We release the code, prompts, predictions and the scripts behind every table and figure.\footnote{URL withheld for
+anonymous review.}
 
 \section{Related Work}
 \textbf{Automatic glossing.} The SIGMORPHON 2023 shared task \citep{ginn-etal-2023-findings} established a
@@ -275,14 +287,6 @@ are affected alike (Tsez seen words: 30 vs 23\% correct for the model, 90 vs 89\
 missing is the gloss of the whole word form. The model has not learned which gloss goes with which word.
 
 \subsection{Can the adapter store the lexicon?}
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_capacity.pdf}
-\caption{Capacity test: training loss on 256 Tsez sentences over 20 epochs (constant learning rate; epoch 0 is
-the base model). The q/v adapter learns the transliteration faster than the gloss and fits neither; the
-all-linear adapter fits both.}
-\label{fig:capacity}
-\end{figure}
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
@@ -304,7 +308,7 @@ model without LoRA: 12.0 / 3.1 / 5.4.}
 \label{tab:capacity}
 \end{table}
 To separate the amount of training from the capacity of the adapter, we train on 256 Tsez sentences for 20
-epochs with a constant learning rate and measure the loss on the answer by region (Figure~\ref{fig:capacity})
+epochs with a constant learning rate and measure the loss on the answer by region (Figure~\ref{fig:capacity}, Appendix~\ref{app:extra})
 and the accuracy on the training sentences themselves (Table~\ref{tab:capacity}). The standard q/v adapter
 learns the transliteration faster than the gloss (92.8\% transliteration word accuracy at epoch 20) but fits only
 54.6\% of its training glosses, with the loss still falling. LoRA on all linear layers fits 97.5\% (+42.9
@@ -515,7 +519,9 @@ accuracy 80.9) without pretraining, the best closed-track system of SIGMORPHON 2
 \citep{ginn-etal-2024-glosslm}. E3 reaches 66.1\% (word accuracy 79.0) from the Cyrillic script with neither the
 transcription nor IGT pretraining; the gap to the closed-track system is in morpheme, not word accuracy.
 
-\textbf{Recommendations for documentation projects.} For a small model and a few thousand sentences, as here:
+\textbf{Recommendations for documentation projects.} All of this is within reach of a small project: every run
+trains on a single 24\,GB GPU (an NVIDIA L4), Tsez E3 in about 85 minutes and Jejueo E4 in about 17, from data the
+project already has. For a small model and a few thousand sentences, as here:
 (1) \emph{Check that the model fits its own training data.} A model that scores the same on its training
 sentences as on new ones has not learned them; this simple check revealed our bottleneck. (2) \emph{Give the
 adapter enough parameters.} The default q/v adapter (rank 16) cannot store a lexicon; LoRA on all linear layers
@@ -560,7 +566,11 @@ The corpora come from language documentation projects and were released for rese
 stated in the versions we used, and we redistribute no data. \todo{confirm licences and terms of use for the three
 corpora.} Automatic glosses contain errors, including plausible-looking invented glosses (\S\ref{sec:diag}); they
 are meant to assist linguists, not to replace their analysis, and should be checked by speakers or experts before
-being published. All models and code are open, so that projects can run them locally on their own data.
+being published. Ainu and Jejueo are critically endangered, and their corpora record speakers' own narratives;
+we did not consult the speaker communities for this study, and such tools should serve the goals of the
+communities and documentation projects and be used under their terms. Glossing from the original script keeps
+the analysis in the writing system the community reads. All models and code are open and small enough to run on a
+project's own hardware, so the data need not leave the project.
 
 \bibliography{references}
 
@@ -666,9 +676,21 @@ Dictionary & 41.6 & 71.4 & 71.6 & 8.4 & 18.5 & 16.4 \\
 \label{tab:metrics}
 \end{table}
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_capacity.pdf}
+\caption{Capacity test: training loss on 256 Tsez sentences over 20 epochs (constant learning rate; epoch 0 is
+the base model). The q/v adapter learns the transliteration faster than the gloss and fits neither; the
+all-linear adapter fits both.}
+\label{fig:capacity}
+\end{figure}
+
 \textbf{Other results.} Word-by-word output (one line per input word) helps word-aligned Tsez (+10.7
 \ci{9.1}{12.3}) and hurts Ainu ($-26.2$), where few sentences align; Tsez word-by-word reaches 23.6\% with
 retrieved examples and 32.2\% after 6 epochs (q/v). Step-by-step and all-in-one prompts do not differ.
-\todo{word accuracy and chrF++ for Table~\ref{tab:puzzle}; ICL example overlap on Ainu}
+ICL on Ainu benefits from near-duplicate examples: for 13\% of Ainu test sentences a retrieved example has a
+character similarity of at least 0.9 (difflib ratio; none is identical), and ICL-21 reaches 87.3\% morpheme
+accuracy on them, against 13.7\% on sentences whose best example is below 0.8. Word accuracy and chrF++ of every
+run are in the released score tables.
 
 \end{document}

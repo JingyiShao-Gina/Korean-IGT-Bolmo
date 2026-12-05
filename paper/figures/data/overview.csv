@@ -1,0 +1,11 @@
+language,step,label,morpheme_accuracy
+Tsez,0,A,12.1
+Tsez,1,E1,39.9
+Tsez,2,E2,60.5
+Tsez,3,E3,66.1
+Tsez,dictionary,Dictionary,41.6
+Jejueo,0,A,8.8
+Jejueo,1,E1,13.0
+Jejueo,2,E2,15.2
+Jejueo,3,E4,18.9
+Jejueo,dictionary,Dictionary,8.4
