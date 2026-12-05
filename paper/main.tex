@@ -64,8 +64,7 @@ from the Original Script with a Small Byte-Level Model}
 \maketitle
 
 \noindent\fcolorbox{red}{white}{\parbox{0.95\columnwidth}{\small\textbf{Draft.} Numbers in \pred{red} are
-\emph{predictions} for runs still in progress (Tsez monolingual 6 epochs, Tsez
-Latin input), and red sentences depend on them. Replace or rewrite all of them before submission.}}
+\emph{predictions} for runs still in progress (Tsez monolingual 6 epochs), and red sentences depend on them. Replace or rewrite all of them before submission.}}
 
 \begin{abstract}
 Automatic glossers expect a Latin transliteration, which documentation projects must first produce. Byte-level
@@ -78,8 +77,8 @@ learned which gloss goes with which word, and its standard LoRA adapter is too s
 data. Enlarging the adapter and listing each word's gloss candidates from the training data in the prompt raise
 Tsez accuracy from 12.1 to 60.5\%; the larger adapter alone lifts Ainu from 45.3 to 63.9\%. A second diagnosis shows that the model now knows most words but loses them in its answer;
 answering word by word brings Tsez to 66.1\%, 24.5 points above the dictionary. Where most words are new, as in
-Jejueo, gains are smaller (8.8 to 18.9\%): new words remain the open problem. \predtext{Glossing from the original
-script is then as accurate as glossing from a Latin transcription}, and spelling Hangul out letter by letter
+Jejueo, gains are smaller (8.8 to 18.9\%): new words remain the open problem. Glossing from the original
+script is then as accurate as glossing from a Latin transcription, and spelling Hangul out letter by letter
 (jamo) helps transcription but not glossing. We end with practical recommendations for documentation projects.
 \end{abstract}
 
@@ -122,8 +121,8 @@ is too small to fit the lexicon in its training budget (\S\ref{sec:diag}).
 \item Fixes that follow from the diagnosis. Each is known on its own; we show which bottleneck each addresses
 and by how much. Together they raise Tsez accuracy from 12.1 to 66.1\%, Jejueo from 8.8 to 18.9\% and Ainu from 45.3 to 63.9\%
 (\S\ref{sec:fix}).
-\item An answer to the original question: \predtext{once the lexicon is fixed, the original script costs little
-or nothing compared with a Latin transcription}, and spelling Hangul syllables out as jamo helps transcription
+\item An answer to the original question: once the lexicon is fixed, the original script costs little
+or nothing compared with a Latin transcription, and spelling Hangul syllables out as jamo helps transcription
 but not glossing (\S\ref{sec:script});
 and recommendations for documentation projects (\S\ref{sec:discussion}).
 \end{itemize}
@@ -584,7 +583,7 @@ not improve the glosses in any of the three languages; here we change the input 
 \Hints{}, input field written as & Tsez & Jejueo \\
 \midrule
 Original script (Cyrillic / Hangul syllables) & 60.5 & 15.2 \\
-Gold Latin transcription (diagnostic) & \pred{61.5} & -- \\
+Gold Latin transcription (diagnostic) & 61.2 & -- \\
 Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \bottomrule
 \end{tabular}
@@ -595,9 +594,10 @@ Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \textbf{Latin input (Tsez).} We give \Hints{} the correct Latin transcription instead of the Cyrillic input; the
 three examples of each sentence are still retrieved on the original script, so only how the words are written
 changes. This is a diagnostic upper bound: the transcription is exactly what a project would otherwise have to
-produce. \predtext{Tsez accuracy changes by only +1.0, not significantly: once the lexicon is available, reading
-Cyrillic costs little.} \todo{decide: add Ainu (Latin input, \Cap{}) and Jejueo (IPA input, \Hints{}) runs, or keep
-this paragraph to Tsez}
+produce. Tsez accuracy changes by only +0.7\ci{$-$2.2}{3.7}, and on dev the Latin input
+is not better either (56.0\%, against 57.3 and 59.4\% for two seeds of \Hints{}). The model now only copies the
+transliteration (99.4\% of words right; Cyrillic input: 95.6\%), yet its glosses do not improve: once the lexicon
+is available, reading Cyrillic costs nothing measurable.
 
 \textbf{Jamo input.} Hangul writes each syllable as one character, so a stem--suffix boundary can fall inside a
 character. Jejueo \emph{uri} `we' with the topic suffix \emph{-n} is written in two characters, the second fusing
@@ -607,7 +607,7 @@ and \emph{-n} (\hg{jamo-n}) are separate. It helps the transcription (word accur
 23.3$\rightarrow$30.6\%, also on dev), since jamo spell out the sounds, but not the gloss: on test, accuracy falls
 from 15.1 to 12.5\% (mean of three seeds), mostly through more invented glosses, while on dev it does not differ.
 Bolmo was pretrained on whole syllables, which may explain why spelled-out input does not help it with words.
-\predtext{For a byte-level model, the original script is not a handicap}, and its standard encoding is the
+For a byte-level model, the original script is not a handicap, and its standard encoding is the
 better input; jamo are useful for comparing words (\S\ref{sec:remaining}), not as input.
 
 \section{Discussion}
@@ -654,7 +654,7 @@ did; the default-size q/v adapter (r16) did not store the lexicon.
 data the project has already glossed.
 (4) \emph{Answer word by word} when input and gloss words align: one lost word otherwise costs the rest of the
 sentence.
-(5) \predtext{\emph{Gloss from the original script.} A transliteration step is not needed for accuracy}; keep the
+(5) \emph{Gloss from the original script.} A transliteration step is not needed for accuracy; keep the
 script's standard encoding.
 (6) \emph{Spell consistently and count new words.} With 37\% of words seen (Jejueo), every fix helps far less than
 with 87\% (Tsez); showing similar known words recovers part of the loss, and consistent spelling turns some new
@@ -665,8 +665,8 @@ A 1B byte-level model can gloss small corpora directly from their original scrip
 recipe. A step-by-step diagnosis showed that the bottleneck is not the script but the lexicon: the model had not
 learned which gloss goes with which word, and its adapter was too small to store it. Fixes that follow from the
 diagnosis, and from a second diagnosis of the improved model, raise Tsez accuracy from 12.1 to 66.1\%, 24.5
-points above a dictionary built from the same data. \predtext{With the lexicon in place, the original script costs
-little compared with a Latin transcription.} New words remain the open problem. Storing the lexicon also lets the
+points above a dictionary built from the same data. With the lexicon in place, the original script costs
+little compared with a Latin transcription. New words remain the open problem. Storing the lexicon also lets the
 model compose glosses for new words, but it generalises endings less well than a rule over similar words; our
 fixes supply word-level knowledge, and analysing new words will likely need morpheme-level knowledge next (glosses
 of stems and affixes).
@@ -896,6 +896,7 @@ Best $-$ (\Cap{} + dict.) & +4.5\,{\scriptsize[1.5, 7.5]} & +2.4\,{\scriptsize[1
 Model's choice $-$ dictionary's & +2.4\,{\scriptsize[1.3, 3.5]} & +0.0\,{\scriptsize[$-$0.4, 0.4]} \\
 Best: post-edited $-$ not & $-$1.1\,{\scriptsize[$-$4.5, 2.2]} & +1.9\,{\scriptsize[0.6, 3.3]} \\
 Best: post-edited $-$ not, dev & -- & +1.0\,{\scriptsize[$-$1.1, 3.1]} \\
+Latin $-$ Cyrillic input (\Hints) & +0.7\,{\scriptsize[$-$2.2, 3.7]} & -- \\
 Jamo $-$ Hangul syllables & -- & $-$2.5\,{\scriptsize[$-$3.6, $-$1.5]} \\
 \bottomrule
 \end{tabular}
