@@ -64,7 +64,7 @@ from the Original Script with a Small Byte-Level Model}
 \maketitle
 
 \noindent\fcolorbox{red}{white}{\parbox{0.95\columnwidth}{\small\textbf{Draft.} Numbers in \pred{red} are
-\emph{predictions} for runs still in progress (Ainu \Cap{}, Tsez monolingual 6 epochs, Tsez
+\emph{predictions} for runs still in progress (Tsez monolingual 6 epochs, Tsez
 Latin input), and red sentences depend on them. Replace or rewrite all of them before submission.}}
 
 \begin{abstract}
@@ -76,7 +76,7 @@ step-by-step diagnosis shows why. The script is not the problem: the model learn
 giving it the correct transliteration barely changes its glosses. The problem is the lexicon: the model has not
 learned which gloss goes with which word, and its standard LoRA adapter is too small to fit even its training
 data. Enlarging the adapter and listing each word's gloss candidates from the training data in the prompt raise
-Tsez accuracy from 12.1 to 60.5\%. A second diagnosis shows that the model now knows most words but loses them in its answer;
+Tsez accuracy from 12.1 to 60.5\%; the larger adapter alone lifts Ainu from 45.3 to 63.9\%. A second diagnosis shows that the model now knows most words but loses them in its answer;
 answering word by word brings Tsez to 66.1\%, 24.5 points above the dictionary. Where most words are new, as in
 Jejueo, gains are smaller (8.8 to 18.9\%): new words remain the open problem. \predtext{Glossing from the original
 script is then as accurate as glossing from a Latin transcription}, and spelling Hangul out letter by letter
@@ -120,7 +120,7 @@ Our contributions are:
 glosser, the lexicon does. The model invents glosses that words never have in training, and the standard adapter
 is too small to fit the lexicon in its training budget (\S\ref{sec:diag}).
 \item Fixes that follow from the diagnosis. Each is known on its own; we show which bottleneck each addresses
-and by how much. Together they raise Tsez accuracy from 12.1 to 66.1\% and Jejueo from 8.8 to 18.9\%
+and by how much. Together they raise Tsez accuracy from 12.1 to 66.1\%, Jejueo from 8.8 to 18.9\% and Ainu from 45.3 to 63.9\%
 (\S\ref{sec:fix}).
 \item An answer to the original question: \predtext{once the lexicon is fixed, the original script costs little
 or nothing compared with a Latin transcription}, and spelling Hangul syllables out as jamo helps transcription
@@ -398,14 +398,14 @@ those glosses: the gain is mostly more training of the same small adapter.
 Monolingual, 3-shot & Tsez & Jejueo & Ainu \\
 \midrule
 \Std{} (LoRA on q/v) & 12.1 & 8.8 & 45.3 \\
-\Cap{} (all linear) & 39.9 & 13.0 & \pred{49.5} \\
+\Cap{} (all linear) & 39.9 & 13.0 & \textbf{63.9} \\
 \Hints{} (word hints) & 60.5 & 15.2 & -- \\
 \Words{} (word-by-word answer) & \textbf{66.1} & -- & -- \\
 \Sim{} (similar-word hints) & -- & 18.9 & -- \\
 \midrule
 Dictionary & 41.6 & 8.4 & 48.8 \\
 \Std{} + dictionary & 49.6 & 12.9 & 50.2 \\
-\Cap{} + dictionary & 61.6 & 16.5 & \pred{52.0} \\
+\Cap{} + dictionary & 61.6 & 16.5 & 51.5 \\
 \Hints{} + constrained post-editing & 65.2 & 19.2 & -- \\
 \Words{}/\Sim{} + post-editing & 65.0 & \textbf{20.8} & -- \\
 \midrule
@@ -415,7 +415,7 @@ Dev: dictionary & 40.1 & 8.2 & -- \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Morpheme accuracy (\%), test unless marked dev. \Words{}/\Sim{}: \Words{} for Tsez, \Sim{} for Jejueo. \pred{Red: predicted.}}
+\caption{Morpheme accuracy (\%), test unless marked dev. \Words{}/\Sim{}: \Words{} for Tsez, \Sim{} for Jejueo.}
 \label{tab:fix}
 \end{table}
 
@@ -429,7 +429,9 @@ schedule and checkpoint rule. Table~\ref{tab:fix} gives all results.
 \textbf{\Cap{}: a larger adapter.} With LoRA on all linear layers and nothing else changed, Tsez accuracy rises from
 12.1 to 39.9\% and Jejueo from 8.8 to 13.0\%, above the multilingual model. As the diagnosis predicts, the gain is
 largest on seen words (Tsez 13.8$\rightarrow$49.2\%), and frequent words now approach the dictionary
-(Figure~\ref{fig:freq}). \predtext{On Ainu, \Cap{} reaches 49.5\%, above the dictionary for the first time.}
+(Figure~\ref{fig:freq}). On Ainu, \Cap{} alone reaches 63.9\%, 15.2 points above the dictionary (\Std{}: 3.5 below). Adding the
+dictionary now hurts (51.5\%): in 70\% of Ainu test words, input and gloss words do not line up, and there the
+dictionary's glosses fall out of place.
 All-linear LoRA is a common recommendation \citep{dettmers2023qlora}; here it more than triples accuracy, and
 the diagnosis tells why.
 
@@ -753,8 +755,7 @@ any run. Checkpoints every
 minutes, \Hints{} and \Words{} in about 85; Jejueo \Cap{} and \Hints{} in about 13, \Sim{} in about 17. The capacity test trains for 20 epochs with a constant learning rate after 10 warm-up
 steps, on 256 sentences sampled from the Tsez training data (seed 42), and evaluates on 100 sampled dev sentences;
 its in-context examples come only from the 256 sentences. For the adapters with a higher rank, $\alpha = 2r$
-(r92/$\alpha$184, r46/$\alpha$92, r24/$\alpha$48), so that $\alpha/r = 2$ as in all other runs. \todo{run time
-for Ainu \Cap{}}
+(r92/$\alpha$184, r46/$\alpha$92, r24/$\alpha$48), so that $\alpha/r = 2$ as in all other runs. Ainu \Cap{} trains in about 115 minutes.
 
 \section{Additional Results}
 \label{app:extra}
@@ -860,7 +861,8 @@ epoch 10. Both learn the transliteration faster than the gloss.
 
 \subsection{Significance}
 Table~\ref{tab:ci} gives the 95\% paired bootstrap intervals (10,000 resamples of test sentences) of the
-differences discussed in the text.
+differences discussed in the text. On Ainu, \Cap{} $-$ \Std{} is +18.6\ci{16.1}{21.1} and \Cap{} $-$ dictionary
++15.2\ci{12.0}{18.3}.
 
 \begin{table}[H]
 \centering\footnotesize
