@@ -52,7 +52,7 @@
   \else{\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}#1@{}}#2\end{tabular*}}\fi}
 \newcounter{ex}
 \newenvironment{lingex}[1]{\par\smallskip\refstepcounter{ex}\label{#1}\noindent
-  \makebox[1.8em][l]{(\theex)}\begin{minipage}[t]{\dimexpr\columnwidth-1.8em\relax}\footnotesize}
+  \makebox[1.8em][l]{(\theex)}\begin{minipage}[t]{\dimexpr\columnwidth-1.8em\relax}\footnotesize\raggedright}
   {\end{minipage}\par\smallskip}
 
 \title{Not the Script but the Lexicon: Diagnosing Interlinear Glossing\\
@@ -310,17 +310,20 @@ Unseen words: multi 3-shot & 19.9 & 3.4 & 3.6 \\
 even frequent words; \Cap{} and \Hints{} approach the dictionary (\S\ref{sec:fix}).}
 \label{fig:freq}
 \end{figure}
-Take a Tsez test sentence:
+Take a Tsez test sentence. For each word, the upper line gives the script, the gold gloss and how often
+the word occurs in training; the lower line gives \Std{}'s transliteration (italic) and gloss:
 
 \begin{lingex}{ex:tsez}
-\extab{llll}{%
-Script & \cyr{Нелъарно} & \cyr{махшел} & \cyr{бетихоси}. \\
-Gloss & DEM1.IISG.OBL-LAT-TOP & skill & III-want-PRS.PRT \\
-In training & 2 times & 4 times & once \\
-\midrule
-\Std{} translit. & nełarno \cmark & maxšel \cmark & betixosi \cmark \\
-\Std{} gloss & DEM2.IIPL.OBL-POSS.ESS \xmark & skill \cmark & be-PST.UNW \xmark \\
-}\\[1pt]
+\extab{llr}{%
+\cyr{Нелъарно} & DEM1.IISG.OBL-LAT-TOP & 2$\times$ \\
+\textit{nełarno} \cmark & DEM2.IIPL.OBL-POSS.ESS \xmark & \\
+\addlinespace[3pt]
+\cyr{махшел} & skill & 4$\times$ \\
+\textit{maxšel} \cmark & skill \cmark & \\
+\addlinespace[3pt]
+\cyr{бетихоси}. & III-want-PRS.PRT & 1$\times$ \\
+\textit{betixosi} \cmark & be-PST.UNW \xmark & \\
+}\\[2pt]
 `And that requires skill.'
 \end{lingex}
 
@@ -511,10 +514,10 @@ training words with the longest common beginning and ending, with their most fre
 Tsez word in~(\ref{ex:similar}), the shared beginning is in bold and the shared ending underlined:
 
 \begin{lingex}{ex:similar}
-\extab{lll}{%
-Unseen & \cyr{\textbf{жедалъ}\underline{хортов}} & \\
-Same start & \cyr{\textbf{жедалъ}} & žedał = DEM1.IIPL.OBL-CONT.ESS \\
-Same end & \cyr{телъ\underline{хортов}} & tełxortow = inside-AD.LAT-EMPH \\
+\extab{ll}{%
+\cyr{\textbf{жедалъ}\underline{хортов}} & (unseen) \\
+\cyr{\textbf{жедалъ}} & žedał = DEM1.IIPL.OBL-CONT.ESS \\
+\cyr{телъ\underline{хортов}} & tełxortow = inside-AD.LAT-EMPH \\
 }
 \end{lingex}
 
@@ -522,17 +525,23 @@ Same end & \cyr{телъ\underline{хортов}} & tełxortow = inside-AD.LAT-E
 and by a similar margin on dev. The gain comes mostly from partly right analyses of unseen words: their stem is right
 more often (28.7$\rightarrow$36.6\%), and their grammatical morphemes twice as often (6.9$\rightarrow$14.2\%;
 Appendix~\ref{app:unseen}). On the Jejueo sentence in~(\ref{ex:jejueo}), \Sim{} glosses three of the four
-words correctly; \Std{} gets none and ends in a loop of -COMP.
+words correctly (upper lines: gold; lower lines: \Sim{}); \Std{} gets none and ends in a loop of -COMP.
 
 \begin{lingex}{ex:jejueo}
-\extab{llll}{%
-Script & Gloss & \Std{} & \Sim{} \\
-\midrule
-\hg{byeongwandeole} & hospital-DIR & illness-COMP \xmark & hospital-DIR \cmark \\
-\hg{deureogajen} & enter & step \xmark & step-CVB.SEQ.REAL \xmark \\
- & go-VOL-QUOT.REAL & into-CVB.SEQ.REAL \xmark & go-VOL-QUOT.REAL \cmark \\
-\hg{heonan}, & do-CVB.RS & 1SG-ADD \dots{} \xmark & do-CVB.RS \cmark \\
-}\\[1pt]
+\extab{ll}{%
+\hg{byeongwandeole} & hospital-DIR \\
+ & hospital-DIR \cmark \\
+\addlinespace[3pt]
+\hg{deureogajen} & enter \\
+ & step-CVB.SEQ.REAL \xmark \\
+\addlinespace[1pt]
+ & go-VOL-QUOT.REAL \\
+ & go-VOL-QUOT.REAL \cmark \\
+\addlinespace[3pt]
+\hg{heonan}, & do-CVB.RS \\
+ & do-CVB.RS \cmark \\
+}\\[2pt]
+\Std{}: illness-COMP \xmark{} step \xmark{} into-CVB.SEQ.REAL \xmark{} 1SG-ADD \dots{} \xmark\\[2pt]
 `So, when (I) tried to go into the hospital,'
 \end{lingex}
 
@@ -562,15 +571,11 @@ The Hangul in these data was generated automatically (\S\ref{sec:data}), which c
 
 \begin{lingex}{ex:spelling}
 \extab{llll}{%
- & Hangul & IPA & Gloss \\
-\midrule
-Test data & \hg{isinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
-Training data & \hg{itinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
-\midrule
- & \multicolumn{2}{l}{Hint} & Gloss \\
-\Hints{} & \multicolumn{2}{l}{(not in the training data)} & now-TOP-right \xmark \\
-\Sim{} & \multicolumn{2}{l}{similar: \hg{itinan} (EXIST-EPN-CVB.RS)} & EXIST-EPN-CVB.RS \cmark \\
-}
+Test & \hg{isinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
+Training & \hg{itinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
+}\\[2pt]
+\Hints{}: hint ``(not in the training data)'' $\rightarrow$ now-TOP-right \xmark\\
+\Sim{}: hint ``similar: \hg{itinan} = EXIST-EPN-CVB.RS'' $\rightarrow$ EXIST-EPN-CVB.RS \cmark
 \end{lingex}
 
 \section{Is the Original Script a Handicap?}
