@@ -94,7 +94,7 @@ improved model leads to a word-by-word answer (Tsez 66.1\%) and similar-word hin
 18.9\%) (\S\ref{sec:fix}).
 \item An answer to the original question, \predtext{that once the lexicon bottleneck is fixed, the original
 script costs little or nothing compared with a Latin transcription}, and that spelling Hangul out as jamo, closer
-to the sound, helps transcription but hurts glossing (\S\ref{sec:script}); and recommendations
+to the sound, helps transcription but not glossing (\S\ref{sec:script}); and recommendations
 for documentation projects (\S\ref{sec:discussion}).
 \end{itemize}
 
@@ -355,7 +355,7 @@ Dev: dictionary & 40.1 & 8.2 & -- \\
 \caption{Morpheme accuracy (\%), test unless marked dev. Post-editing uses only the training data
 (\S\ref{sec:remaining}); E3/E4 rows: E3 for Tsez, E4 for Jejueo. Hints need training sentences whose input and
 gloss words align (Ainu: 33\%), the word-by-word answer test sentences too (Tsez 98\%, Jejueo 58\%). Jejueo over
-training seeds: E1 13.0, 13.1; E2 15.2, 15.1, 15.1. \pred{Tsez E2: mean $\pm$ s.d. over three seeds; red:
+training seeds 42/43/44: E1 13.0, 13.1, 13.2; E2 15.2, 15.1, 15.1. \pred{Tsez E2: mean $\pm$ s.d. over three seeds; red:
 predicted.}}
 \label{tab:fix}
 \end{table}
@@ -386,9 +386,9 @@ dictionary. Seen-word accuracy reaches 78.8\%, close to the dictionary's 83.1\%,
 falls from 57.7 (A) and 19.9 (E1) to 1.7\% (Table~\ref{tab:errors}). Adding the dictionary no longer helps
 (61.2), whereas it added 37.5 points to A: the model has absorbed what the dictionary knows. On Jejueo, where
 only 37\% of test words are seen, the hints help less (+2.2 \ci{1.1}{3.3}); seen-word accuracy rises from 29.4
-to 40.7\%, still far below the dictionary's 76.9\%. Training seeds change little: Jejueo E2 reaches 15.2,
-15.1 and 15.1 with three seeds and E1 13.0 and 13.1 with two, and E2 is above E1 for each seed (seed 43: +2.0
-\ci{0.9}{3.1}; dev +2.4 \ci{0.7}{4.1}). \predtext{Tsez E2 reaches 60.5 $\pm$ 1.0 over three seeds.}
+to 40.7\%, still far below the dictionary's 76.9\%. Training seeds change little: over three seeds, Jejueo E1
+reaches 13.1 $\pm$ 0.1 and E2 15.1 $\pm$ 0.1, and E2 is significantly above E1 for every seed, on test (+1.9 to
++2.2) and on dev (seeds 43 and 44: +2.4 \ci{0.7}{4.1}, +2.0 \ci{0.5}{3.6}). \predtext{Tsez E2 reaches 60.5 $\pm$ 1.0 over three seeds.}
 
 \textbf{The cost: unseen words.} With hints, unseen Tsez words drop from 20.2\% (E1) to 11.2\% (E2); on Jejueo
 they stay at 5\%. When a word is listed as ``not in the training data'', the model appears to give up rather
@@ -446,12 +446,12 @@ E2, input field written as & Tsez & Jejueo \\
 \midrule
 Original script (Cyrillic / Hangul syllables) & 60.5 & 15.2 \\
 Gold Latin transcription (diagnostic) & \pred{61.5} & -- \\
-Hangul decomposed into jamo & -- & 12.7 \\
+Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \bottomrule
 \end{tabular}
 \caption{The same E2 setup with the input field in another form. The three examples of each sentence are
 retrieved on the original script as before; only how the sentence, the examples and the hint words are written
-changes.}
+changes. Jamo: mean $\pm$ s.d.\ over three training seeds (E2: 15.1 $\pm$ 0.1).}
 \label{tab:script}
 \end{table}
 With the bottleneck fixed, we return to the original question. First, we give E2 the gold Latin transcription
@@ -463,12 +463,15 @@ Second, Hangul raises a question specific to byte-level models. Hangul writes ea
 character, so a stem--suffix boundary can fall inside a character: Jejueo \emph{uri} `we' followed by the topic
 suffix \emph{-n} is written in two characters, the second fusing \emph{ri} and \emph{n}, and in UTF-8 the two
 forms share no bytes in that syllable. Decomposing every syllable into its jamo (Unicode NFD) exposes the
-boundary. It does not help glossing: Jejueo accuracy falls from 15.2 to 12.7\% ($-$2.5 \ci{$-$3.6}{$-$1.5}),
-while the transliteration improves (word accuracy 23.7$\rightarrow$30.7\%, +6.9 \ci{5.0}{8.9}), since jamo
-spell out the sounds. The loss is in the lexicon again: fewer seen (40.7$\rightarrow$38.7\%) and unseen words
-(5.2$\rightarrow$2.6\%) are right, and more seen words get invented glosses (24.7$\rightarrow$29.7\%). A likely
-reason is that Bolmo was pretrained on precomposed syllables, so decomposed input hides what it knows about
-Korean words. A form closer to the sound helps the transcription, which was never the bottleneck, not the gloss.
+boundary. It does not help glossing. On test, Jejueo accuracy falls from 15.2 to 12.7\% ($-$2.5
+\ci{$-$3.6}{$-$1.5}), and below E2 for each of three training seeds ($-$2.5 to $-$2.8); on dev, it does not
+differ from E2 (seeds 43 and 44: $-$0.1 and $-$0.2, n.s.). The transliteration, in contrast, improves
+consistently (test word accuracy 23.3$\rightarrow$30.6\% averaged over seeds; dev +5 to +7 points), since jamo
+spell out the sounds. On test the loss is in the lexicon again: fewer seen (40.7$\rightarrow$38.7\%) and unseen
+words (5.2$\rightarrow$2.6\%) are right, and more seen words get invented glosses (24.7$\rightarrow$29.7\%). A
+possible reason is that Bolmo was pretrained on precomposed syllables, so decomposed input hides part of what it
+knows about Korean words. A form closer to the sound helps the transcription, which was never the bottleneck, not
+the gloss.
 \predtext{For a byte-level model, the original script is not a handicap}, and its standard encoding is the
 better input; jamo are useful for comparing words (\S\ref{sec:remaining}), not as input.
 
@@ -514,8 +517,8 @@ model has to learn morphology rather than a lexicon.
 
 \section*{Limitations}
 We study one model (Bolmo 1B) and three languages; the capacity test covers Tsez only, and the input-form
-comparison one language each. Jejueo E2 and E1 use three and two training seeds, \predtext{Tsez E2 three}, the
-other runs one; our intervals cover test-sentence sampling, not training variance. The capacity test, including
+comparison one language each. Jejueo E1, E2 and the jamo input use three training seeds, \predtext{Tsez E2 three},
+the other runs one; our intervals cover test-sentence sampling, not training variance. The capacity test, including
 the comparison of adapters with equal parameter counts, uses 256 sentences, 100 dev sentences and one seed. Word
 hints need
 sentences whose input and gloss words align, so we do not apply them to Ainu (where few sentences align), and
