@@ -167,25 +167,26 @@ python capacity/capacity_test.py train --scope ffn
 python capacity/capacity_test.py train --scope ffn-r24
 ```
 
-### Follow-up results (5 Dec, L4, bf16, seed 42; `ffn` r16 not run yet)
+### Follow-up results (5 Dec, L4, bf16, seed 42)
 
 Files: `results/capacity/` (scored together with the first three parts:
-`python capacity/score_capacity.py <base> <qv> <all-linear> <qv-r92> <attn-r46> <ffn-r24>`) and the run files in
+`python capacity/score_capacity.py <base> <qv> <all-linear> <qv-r92> <attn-r46> <ffn-r24> <ffn>`) and the run files in
 `results/capacity/followup/`. The scorer now accepts digits in scope names and compares each follow-up scope with
 all-linear at the same epoch.
 
-| Epoch 20, morpheme acc. (%) | q/v r16 (2.1M) | q/v r92 (12.1M) | attention r46 (12.1M) | FFN r24 (11.8M) | all-linear r16 (12.1M) |
-|---|---|---|---|---|---|
-| 256 training sentences | 54.6 | 96.6 | 93.9 | 96.5 | **97.5** |
-| 100 dev sentences | 5.9 | 6.8 | 8.3 | **9.2** | 8.4 |
-| Seen words in dev sentences (word acc.; dictionary 76.3) | 9.4 | 12.9 | 14.1 | 14.9 | **16.3** |
-| Training loss per byte, epoch 20 | 0.086 | 0.011 | 0.007 | 0.006 | 0.004 |
+| Epoch 20, morpheme acc. (%) | q/v r16 (2.1M) | q/v r92 (12.1M) | attention r46 (12.1M) | FFN r16 (7.9M) | FFN r24 (11.8M) | all-linear r16 (12.1M) |
+|---|---|---|---|---|---|---|
+| 256 training sentences | 54.6 | 96.6 | 93.9 | **100.0** | 96.5 | 97.5 |
+| 100 dev sentences | 5.9 | 6.8 | 8.3 | 8.6 | **9.2** | 8.4 |
+| Seen words in dev sentences (word acc.; dictionary 76.3) | 9.4 | 12.9 | 14.1 | 14.7 | 14.9 | **16.3** |
+| Training loss per byte, epoch 20 | 0.086 | 0.011 | 0.007 | 0.002 | 0.006 | 0.004 |
 
 - **It is the number of parameters, not where they are.** At the same size every scope fits its training
   sentences (94–98%); q/v with r16 does not (54.6). q/v r92 − all-linear: train −0.9 [−3.6, +1.7], not
-  significant.
+  significant. FFN r16 fits all 256 sentences with fewer parameters (7.9M; FFN r16 − all-linear +2.5 [+1.0, +4.3]):
+  per parameter, the feed-forward layers fit best.
 - **Generalisation differs a little.** On dev, q/v r92 is below all-linear (−1.6 [−3.1, −0.1]); attention-only
-  (−0.1 [−1.9, +1.8]) and FFN-only (+0.8 [−0.6, +2.2]) are not distinguishable from all-linear. 100 dev rows,
+  (−0.1 [−1.9, +1.8]), FFN r16 (+0.2 [−1.2, +1.6]) and FFN r24 (+0.8 [−0.6, +2.2]) are not distinguishable from all-linear. 100 dev rows,
   one seed: weak evidence that adapting only q/v generalises worse.
 - **All scopes memorise.** Seen words in new sentences stay at 13–16% against the dictionary's 76.3%, and every
   dev loss rises after epoch 5–10.
