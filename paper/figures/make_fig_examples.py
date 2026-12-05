@@ -41,7 +41,7 @@ BLOCKS = [
         "trans": "‘[listening to what] your father said,’",
         "models": [("Standard", [("QUOT", 1), ("4.(A)=", 0), ("father.POSS", 1), ("voice-POSS-exist.SG", 1)])]}),
     ("(c) Jejueo", {
-        "script": ["병완더레", "들어", "가젠", "허난,"], "joined": (1, 2), "script_font": "hangul",
+        "script": ["병완더레", "들어가젠", "", "허난,"], "joined": (1, 2), "script_font": "hangul",
         "translit": ["pʲəŋwantəle", "tɨlə", "katɕen", "hənan"],
         "gloss": ["hospital-DIR", "enter", "go-VOL-QUOT.REAL", "do-CVB.RS"],
         "trans": "‘So when I wanted to step into the hospital,’",
@@ -104,7 +104,10 @@ def main():
         sf = fonts[b["script_font"]]
         ncol = len(b["gloss"])
         aligned = [len(words) == ncol for _, words in b["models"]]
-        cells = [[(b["translit"][i], fpi, 0), (b["gloss"][i], fp, 0), (b["script"][i], sf, 0)] for i in range(ncol)]
+        cells = [[(b["translit"][i], fpi, 0), (b["gloss"][i], fp, 0)] for i in range(ncol)]
+        for i in range(ncol):  # a written word spanning two columns does not set the first column's width
+            if not ("joined" in b and i == b["joined"][0]):
+                cells[i].append((b["script"][i], sf, 0))
         for (_, words), al in zip(b["models"], aligned):
             if al:
                 for i in range(ncol):
@@ -114,9 +117,12 @@ def main():
         label(y, "Script")
         for x, t in zip(xs, b["script"]):
             ax.text(x, y, t, fontproperties=sf, color=INK, va="center")
-        if "joined" in b:  # one written word glossed as two words: link the two halves
+        if "joined" in b:  # one written word glossed as two words: a bracket over both gloss columns
             i, j = b["joined"]
-            ax.plot([xs[i], xs[j] + width(b["script"][j], sf)], [y + 0.045] * 2, color=MUTED, lw=0.4)
+            x1, x2, yb = xs[i], xs[j] + max(width(b["gloss"][j], fp), width(b["translit"][j], fpi)), y + 0.05
+            ax.plot([x1, x1, x2, x2], [yb + 0.022, yb, yb, yb + 0.022], color=MUTED, lw=0.45)
+            ax.text(xs[i] + width(b["script"][i], sf) + 0.08, y, "one written word, two glossed words",
+                    fontproperties=fl, color=MUTED, va="center")
         y += LINE
         label(y, "Translit.")
         for x, t in zip(xs, b["translit"]):
