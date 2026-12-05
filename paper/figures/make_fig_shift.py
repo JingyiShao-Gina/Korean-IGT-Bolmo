@@ -1,7 +1,7 @@
 """Figure: how one lost word costs the rest of a sentence under positional scoring. Tsez test sentence 'What a
-surprise, he said surprisedly'; gold gloss, E2 (one word left out) and E3 (word-by-word answer), copied from the
+surprise, he said surprisedly'; gold gloss, +Hints (one word left out) and +Word-by-word, copied from the
 test predictions (seed 42). Each prediction word is compared with the gold word at the same position; arrows show
-the gold word that an E2 word actually matches.
+the gold word that a +Hints word actually matches.
     python paper/figures/make_fig_shift.py
 """
 from pathlib import Path
@@ -35,7 +35,7 @@ def main():
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(H, 0); ax.axis("off")
     X = {"pos": 0.0, "gold": 0.17, "e2": 1.25, "e3": 2.33}
     CW, CH = 1.02, ROW - 0.035
-    heads = [("gold", "Gold"), ("e2", "E2: word left out"), ("e3", "E3: word by word")]
+    heads = [("gold", "Gold"), ("e2", "+Hints"), ("e3", "+Word-by-word")]
     for k, t in heads:
         ax.text(X[k] + CW / 2, 0.11, t, fontproperties=fb, color=INK, ha="center", va="center")
     ax.text(X["e2"] + CW / 2, 0.25, "2 of 7 right", fontproperties=fs, color=BAD_INK, ha="center", va="center")

@@ -1,6 +1,6 @@
 """Figure 2: one test sentence per language in its original script, with its transliteration, gold gloss and
 translation (from the test data), and the glosses of the standard model (A) and of our best run (E3 for Tsez, E4
-for Jejueo; Ainu has A only), labelled Std. and Ours. Words that differ from the gold gloss are orange and italic; a model
+for Jejueo; Ainu has A only), labelled by run name. Words that differ from the gold gloss are orange and italic; a model
 row is aligned with the gold columns when it has as many words.
 Model outputs are copied from the test predictions (seed 42); affixes that the Ainu and Jejueo data write as
 separate tokens are re-attached, as in the scoring. The corpus writes the small ro of Ainu Katakana as a
@@ -33,7 +33,7 @@ BLOCKS = [
         "gloss": ["DEM1.IISG.OBL-LAT-TOP", "skill", "III-want-PRS.PRT"],
         "trans": "‘And that requires skill.’",
         "models": [("Standard", [("DEM2.IIPL.OBL-POSS.ESS", 0), ("skill", 1), ("be-PST.UNW", 0)]),
-                   ("Ours", [("DEM1.IISG.OBL-LAT-TOP", 1), ("skill", 1), ("III-want-PRS.PRT", 1)])]}),
+                   ("+Word-by-word", [("DEM1.IISG.OBL-LAT-TOP", 1), ("skill", 1), ("III-want-PRS.PRT", 1)])]}),
     ("(b) Ainu", {
         "script": ["セコㇿ", "エチ=", "オナ", "ハウェアン."], "script_font": "kana",
         "translit": ["sekor", "eci=", "ona", "hawean"],
@@ -46,14 +46,14 @@ BLOCKS = [
         "gloss": ["hospital-DIR", "enter", "go-VOL-QUOT.REAL", "do-CVB.RS"],
         "trans": "‘So when I wanted to step into the hospital,’",
         "models": [("Standard", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD", 0), ("…", 0)]),
-                   ("Ours", [("hospital-DIR", 1), ("step-CVB.SEQ.REAL", 0), ("go-VOL-QUOT.REAL", 1),
+                   ("+Similar", [("hospital-DIR", 1), ("step-CVB.SEQ.REAL", 0), ("go-VOL-QUOT.REAL", 1),
                            ("do-CVB.RS", 1)])]}),
 ]
 
 
 def main():
     from matplotlib.patches import FancyBboxPatch
-    size = 7.2
+    size = 6.9
     fp = font_manager.FontProperties(fname=TIMES, size=size)
     fpi = font_manager.FontProperties(fname=TIMES, size=size, style="italic")
     fpb = font_manager.FontProperties(fname="/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf",
@@ -63,13 +63,14 @@ def main():
     fonts = {"times": fp, "kana": font_manager.FontProperties(fname=KANA, size=size - 0.6),
              "hangul": font_manager.FontProperties(fname=HANGUL, size=size - 0.3)}
     plt.rcParams.update({"pdf.fonttype": 42})
-    W, LINE, GAP, X0, GUT, PAD = 6.3, 0.118, 0.08, 0.46, 0.06, 0.025
+    W, LINE, GAP, GUT, PAD = 6.3, 0.118, 0.08, 0.05, 0.025
     CARD, OK_BG, BAD_BG, BAD_INK = "#f4f3ef", "#e3f1e8", "#fbe3d6", "#a8430f"
     heights = [LINE * (1 + 4 + len(blk["models"])) + 0.07 for _, blk in BLOCKS]
     half = (W - GAP) / 2
     row1 = max(heights[0], heights[1])
-    wc = 3.78  # (c) needs this width for its aligned columns; (d) takes the rest of the row
-    place = [(0, 0.01, half, row1), (half + GAP, 0.01, half, row1), (0, 0.01 + row1 + GAP, wc, heights[2])]
+    wc = 3.85  # (c) needs this width for its aligned columns; (d) takes the rest of the row
+    wa = 3.3  # (a) is wider than (b)
+    place = [(0, 0.01, wa, row1), (wa + GAP, 0.01, W - wa - GAP, row1), (0, 0.01 + row1 + GAP, wc, heights[2])]
     dbox = (wc + GAP, 0.01 + row1 + GAP, W - wc - GAP, heights[2])
     H = row1 + GAP + heights[2] + 0.02
     fig = plt.figure(figsize=(W, H))
@@ -99,6 +100,7 @@ def main():
                                     ec="none"))
         y = y0 + 0.035 + LINE / 2
         ax.text(cx + 0.07, y, title, fontproperties=fpb, color=INK, va="center"); y += LINE
+        X0 = 0.07 + max(width(t, fl) for t in ["Translit."] + [n for n, _ in b["models"]]) + 0.09
         sf = fonts[b["script_font"]]
         ncol = len(b["gloss"])
         aligned = [len(words) == ncol for _, words in b["models"]]
@@ -141,19 +143,19 @@ def main():
     ax.text(cx + 0.07, y, "(d) Jejueo: one word, two spellings", fontproperties=fpb, color=INK, va="center")
     y += LINE
     hf = fonts["hangul"]
-    xd = cx + 0.62
+    xd = cx + 0.07 + width("Training", fl) + 0.09
     for lab, hangul in (("Test", "이시난"), ("Training", "잇이난")):
         label(y, lab)
         ax.text(xd, y, hangul, fontproperties=hf, color=INK, va="center")
         ax.text(xd + 0.42, y, "isʰinan", fontproperties=fpi, color=INK, va="center")
         y += LINE
     label(y, "Gloss"); ax.text(xd, y, "EXIST-EPN-CVB.RS", fontproperties=fp, color=INK, va="center"); y += LINE
-    ax.text(xd, y, "hint for the test word, and the model's gloss:", fontproperties=fp, color=MUTED, va="center")
+    ax.text(xd, y, "hint for the test word  →  gloss", fontproperties=fp, color=MUTED, va="center")
     y += LINE
-    label(y, "Hints"); ax.text(xd, y, "unseen", fontproperties=fpi, color=INK, va="center")
+    label(y, "+Hints"); ax.text(xd, y, "unseen", fontproperties=fpi, color=INK, va="center")
     ax.text(xd + 0.68, y, "→", fontproperties=fp, color=MUTED, va="center")
     pill(xd + 0.86, y, "now-TOP-right", False); y += LINE
-    label(y, "Ours"); ax.text(xd, y, "similar:", fontproperties=fpi, color=INK, va="center")
+    label(y, "+Similar"); ax.text(xd, y, "similar:", fontproperties=fpi, color=INK, va="center")
     ax.text(xd + 0.36, y, "잇이난", fontproperties=hf, color=INK, va="center")
     ax.text(xd + 0.68, y, "→", fontproperties=fp, color=MUTED, va="center")
     pill(xd + 0.86, y, "EXIST-EPN-CVB.RS", True)

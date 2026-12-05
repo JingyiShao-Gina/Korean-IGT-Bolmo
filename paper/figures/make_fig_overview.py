@@ -1,4 +1,4 @@
-"""Figure 1: test morpheme accuracy step by step (A -> E1 -> E2 -> E3 for Tsez, E4 for Jejueo) against a dictionary
+"""Figure 1: test morpheme accuracy step by step (Standard -> +Capacity -> +Hints -> +Word-by-word for Tsez, +Similar for Jejueo) against a dictionary
 built from the same training data. Data: figures/data/overview.csv (Table 'tab:fix' of the paper; seed 42).
     python paper/figures/make_fig_overview.py
 """
@@ -13,7 +13,8 @@ import pandas as pd  # noqa: E402
 HERE = Path(__file__).resolve().parent
 INK, MUTED, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 MODEL, DICT = "#2a78d6", "#eb6834"  # same slots as fig_frequency (model blue, dictionary orange)
-XLAB = {"Tsez": ["A", "E1", "E2", "E3"], "Jejueo": ["A", "E1", "E2", "E4"]}
+XLAB = {"Tsez": ["Standard", "+Capacity", "+Hints", "+Word-by-word"],
+        "Jejueo": ["Standard", "+Capacity", "+Hints", "+Similar"]}
 # where the dictionary label goes (x, y offset, ha, va): clear of the model line in each panel
 DLAB = {"Tsez": (3.35, 2, "right", "bottom"), "Jejueo": (3.35, -1.5, "right", "top")}
 
@@ -23,7 +24,7 @@ def main():
                          "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
                          "axes.spines.right": False})
     d = pd.read_csv(HERE / "data" / "overview.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(3.1, 1.85), sharey=True)
+    fig, axes = plt.subplots(1, 2, figsize=(3.1, 2.15), sharey=True)
     for ax, lang in zip(axes, ("Tsez", "Jejueo")):
         x = d[(d.language == lang) & (d.step != "dictionary")]
         dic = float(d[(d.language == lang) & (d.step == "dictionary")].morpheme_accuracy.iloc[0])
@@ -40,7 +41,7 @@ def main():
                 ax.text(s - 0.15, v, f"{v:.1f}", color=INK, fontsize=6.3, ha="right", va="center")
             else:
                 ax.text(s, v + 3.5, f"{v:.1f}", color=INK, fontsize=6.3, ha="center", va="bottom")
-        ax.set_xticks(steps, XLAB[lang], fontsize=7)
+        ax.set_xticks(steps, XLAB[lang], fontsize=6.2, rotation=35, ha="right", rotation_mode="anchor")
         ax.set_xlim(-0.75, 3.4)
         ax.set_title(lang, fontsize=8, color=INK, pad=3)
         ax.grid(axis="y", color=GRID, lw=0.6)
