@@ -12,9 +12,9 @@
 \usepackage[review]{acl}
 \usepackage{times}
 \usepackage{latexsym}
-\usepackage[T1,T2A]{fontenc}
+\usepackage[T2A,T1]{fontenc}% T1 (last) is the main encoding; T2A only inside \cyr
 \usepackage[utf8]{inputenc}
-\usepackage[russian,english]{babel}
+\usepackage[english]{babel}
 \usepackage{microtype}
 \usepackage{inconsolata}
 \usepackage{graphicx}
@@ -27,7 +27,7 @@
 \newcommand{\pend}{\pred{??.?}}
 \newcommand{\todo}[1]{\textcolor{orange}{[TODO: #1]}}
 \newcommand{\ci}[2]{\,{\scriptsize[#1,\,#2]}}
-\newcommand{\cyr}[1]{\foreignlanguage{russian}{#1}}
+\newcommand{\cyr}[1]{{\fontencoding{T2A}\selectfont #1}}
 
 \title{Not the Script but the Lexicon: Diagnosing Interlinear Glossing\\
 from the Original Script with a Small Byte-Level Model}
