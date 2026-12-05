@@ -148,8 +148,9 @@ sentences whose input and gloss have the same number of words).}
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_examples.pdf}
 \caption{One test sentence per language: original script, transliteration, gold gloss and translation, then the
-glosses of the standard model (A) and of our best model (E3, E4). Wrong words in orange italics. Ainu: the
-half-width \emph{ro} marks a final \emph{r}, as in the corpus. Jejueo: three written words, four glossed ones.}
+glosses of the standard model (A) and of our best model (E3, E4). Wrong words in orange italics; model rows
+with as many words as the gold are aligned with it. Ainu: the small \emph{ro} marks a final \emph{r}. Jejueo:
+three written words, four glossed ones.}
 \label{fig:examples}
 \end{figure}
 We use three corpora from documentation projects (Table~\ref{tab:data}); Figure~\ref{fig:examples} shows one
@@ -415,7 +416,7 @@ analyse many of them.
 \subsection{What E2 still loses}
 \label{sec:remaining}
 Repeating the diagnosis on E2 reveals two losses. \textbf{The answer loses words.} Take the Tsez sentence
-`\,``What a surprise!'', he said surprisedly':
+meaning `What a surprise, he said surprisedly':
 
 {\footnotesize\noindent\begin{tabular}{@{}l@{\ \ }l@{}}
 Gold & DEM2.IISG what \textbf{wonder-QUOT} surprise\\[-1pt]
