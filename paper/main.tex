@@ -64,7 +64,7 @@ from the Original Script with a Small Byte-Level Model}
 \maketitle
 
 \noindent\fcolorbox{red}{white}{\parbox{0.95\columnwidth}{\small\textbf{Draft.} Numbers in \pred{red} are
-\emph{predictions} for runs still in progress (Ainu \Cap{}, Tsez \Hints{} seeds 43/44, Tsez monolingual 6 epochs, Tsez
+\emph{predictions} for runs still in progress (Ainu \Cap{}, Tsez monolingual 6 epochs, Tsez
 Latin input), and red sentences depend on them. Replace or rewrite all of them before submission.}}
 
 \begin{abstract}
@@ -399,7 +399,7 @@ Monolingual, 3-shot & Tsez & Jejueo & Ainu \\
 \midrule
 \Std{} (LoRA on q/v) & 12.1 & 8.8 & 45.3 \\
 \Cap{} (all linear) & 39.9 & 13.0 & \pred{49.5} \\
-\Hints{} (word hints) & 60.5\pred{$\pm$1.0} & 15.2 & -- \\
+\Hints{} (word hints) & 60.5 & 15.2 & -- \\
 \Words{} (word-by-word answer) & \textbf{66.1} & -- & -- \\
 \Sim{} (similar-word hints) & -- & 18.9 & -- \\
 \midrule
@@ -409,7 +409,7 @@ Dictionary & 41.6 & 8.4 & 48.8 \\
 \Hints{} + constrained post-editing & 65.2 & 19.2 & -- \\
 \Words{}/\Sim{} + post-editing & 65.0 & \textbf{20.8} & -- \\
 \midrule
-Dev: \Hints{} (2 seeds) & \pred{60.0} & 11.7 & -- \\
+Dev: \Hints{} (2 seeds) & 58.4 & 11.7 & -- \\
 Dev: \Words{}/\Sim{} & 65.2 & 15.8 & -- \\
 Dev: dictionary & 40.1 & 8.2 & -- \\
 \bottomrule
@@ -450,7 +450,8 @@ the model has absorbed what the dictionary knows. It does not yet go beyond it, 
 combined with the dictionary (60.5 vs 61.6\%, 15.2 vs 16.5\%). On Jejueo, where only 37\% of test words are
 seen, the hints help less (13.0$\rightarrow$15.2\%). These gains are stable: over three training seeds, Jejueo \Cap{}
 reaches 13.1 $\pm$ 0.1 and \Hints{} 15.1 $\pm$ 0.1, and \Hints{} beats \Cap{} for every seed, on test and on dev.
-\predtext{Tsez \Hints{} reaches 60.5 $\pm$ 1.0 over three seeds.}
+Tsez \Hints{} reaches 60.8 $\pm$ 0.9 over three seeds (60.1--61.9), 20.2--22.0 points above \Cap{} for every seed,
+and the seeds do not differ significantly from each other.
 
 \textbf{The cost: unseen words.} The hints list a word that never occurs in training only as ``(not in the training
 data)'', and these are the words that get worse: unseen Tsez words drop from 20.2\% (\Cap{}) to 11.2\% (\Hints{}).
@@ -498,7 +499,7 @@ the gloss from the one with the longest common ending. It glosses 29.1\% of unse
 11.3\%. Each finding suggests a fix.
 
 \textbf{\Words{}: answer word by word.} \Words{} answers with one line per input word (``2.~maxšel = skill''), so the gloss
-cannot lose or add a word; on the sentence of Figure~\ref{fig:shift} it gets six of the seven words right. On Tsez, \Words{} reaches 66.1\% (dev 65.2\%), 5.7 points above \Hints{}, 24.5 above the
+cannot lose or add a word; on the sentence of Figure~\ref{fig:shift} it gets six of the seven words right. On Tsez, \Words{} reaches 66.1\%, 5.7 points above \Hints{} (dev: 65.2\%, 5.8--7.9 above \Hints{}'s two dev seeds), 24.5 above the
 dictionary and 4.5 above \Cap{} combined with the dictionary. The gloss now has the right number of words in 434 of
 445 sentences (\Hints{}: 363). The gain is not an artefact of the metric: word accuracy rises from 70.2 to 79.0\% and
 chrF++ from 79.1 to 82.2 (Table~\ref{tab:metrics}, Appendix~\ref{app:extra}). Seen words are right 88.7\% of the time, above the dictionary (83.1\%), and unseen words
@@ -670,7 +671,7 @@ of stems and affixes).
 
 \section*{Limitations}
 We study one model (Bolmo 1B) and three languages; the capacity test covers Tsez only, and the input-form
-comparison one language each. Jejueo \Cap{}, \Hints{} and the jamo input use three training seeds, \predtext{Tsez \Hints{} three},
+comparison one language each. Jejueo \Cap{}, \Hints{} and the jamo input use three training seeds, Tsez \Hints{} three,
 the other runs one; our intervals cover test-sentence sampling, not training variance. The capacity test, including
 the comparison of adapters with equal parameter counts, uses 256 sentences, 100 dev sentences and one seed, and
 cannot separate capacity from learning speed. We do not compare with a subword-tokenised model of similar size,
