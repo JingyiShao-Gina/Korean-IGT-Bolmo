@@ -137,9 +137,15 @@ Tests: `python lexicon_hints/test_lexicon_hints.py` (13).
 
 ## Run names in the paper
 
-The paper renumbers the runs so that there is no gap: code/README **E4** (`--answer words`, run id tag
-`_aligned-<lang>`) = paper **E3**; code/README **E5** (`--similar`, tag `_similar`) = paper **E4**. A, E1 and E2 are
-the same in both.
+The paper names each run by what it adds to the previous one:
+
+| Paper | Code / README | Run id tag |
+|---|---|---|
+| Standard | A (monolingual 3-shot, q/v) | `_train3shotret_s42` |
+| +Capacity | E1 (`--scope all-linear`) | `_alllinear` |
+| +Hints | E2 (`--hints`) | `_alllinear_hints` |
+| +Word-by-word | E4 (`--answer words`) | `_aligned-<lang>` |
+| +Similar | E5 (`--similar`) | `_similar` |
 
 ## E4 generation fix (5 Dec)
 
