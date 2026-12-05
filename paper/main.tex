@@ -289,8 +289,9 @@ LoRA (rank, trainable param.) & Train & Dev & Seen \\
 q/v (r16, 2.1M), standard & 54.6 & 5.9 & 9.4 \\
 q/v (r92, 12.1M) & 96.6 & 6.8 & 12.9 \\
 attention q/k/v/o (r46, 12.1M) & 93.9 & 8.3 & 14.1 \\
+feed-forward (r16, 7.9M) & \textbf{100.0} & 8.6 & 14.7 \\
 feed-forward (r24, 11.8M) & 96.5 & \textbf{9.2} & 14.9 \\
-all linear (r16, 12.1M) & \textbf{97.5} & 8.4 & \textbf{16.3} \\
+all linear (r16, 12.1M) & 97.5 & 8.4 & \textbf{16.3} \\
 \bottomrule
 \end{tabular}
 \caption{Capacity test after 20 epochs: morpheme accuracy on the 256 training and 100 dev sentences, and word
@@ -306,8 +307,9 @@ learns the transliteration faster than the gloss (92.8\% transliteration word ac
 \ci{38.8}{47.0}) in about the same training time. Is it where the parameters are, for instance in the
 feed-forward layers that act as key--value memories \citep{geva-etal-2021-transformer}, or how many there are?
 Given the same number of trainable parameters, q/v alone (rank 92), attention alone and the feed-forward layers
-alone also fit 94--97\% (q/v r92 minus all linear: $-0.9$ \ci{-3.6}{1.7}). The standard adapter is simply too
-small to store the lexicon, wherever it sits. On dev, q/v alone stays slightly below all linear layers ($-1.6$
+alone also fit 94--97\% (q/v r92 minus all linear: $-0.9$ \ci{-3.6}{1.7}), and the feed-forward layers fit all
+256 sentences even with fewer parameters (rank 16, 7.9M). The standard adapter is simply too small to store the
+lexicon, wherever it sits. On dev, q/v alone stays slightly below all linear layers ($-1.6$
 \ci{-3.1}{-0.1}), so we use the latter. Fitting is not the same as generalising, though: on 256 sentences every
 adapter glosses known words in \emph{new} sentences only 13--16\% of the time, against 76.3\% for a dictionary of
 the same sentences, and every dev loss rises after epoch 5--10. With so little data the model memorises sentences
@@ -491,8 +493,8 @@ words, as in Jejueo.
 \citep{elsner-liu-2025-prompt}, and dictionaries help glossing pipelines
 \citep{yang-etal-2024-multiple}. Our results explain why for a small fine-tuned model: the lexicon is the missing
 piece, and supplied during training it is used reliably (invented glosses 19.9$\rightarrow$1.7\%). The adapter
-result agrees with QLoRA's recommendation, but what matters in our capacity test is the number of trainable
-parameters rather than adapting the feed-forward memories, and the size of the effect
+result agrees with QLoRA's recommendation; in our capacity test, having enough trainable parameters matters more
+than where they sit, although the feed-forward memories fit the most per parameter. The size of the effect
 (12.1$\rightarrow$39.9\%) shows how much the default matters when the task requires learning a vocabulary.
 
 \textbf{Recommendations for documentation projects.}
