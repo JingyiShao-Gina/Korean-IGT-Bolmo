@@ -177,7 +177,10 @@ post-editing with `headroom.py` on each run's predictions → `results/lexicon_h
   more often (28.7 → 36.6%); seen words 40.7 → 42.3%; word count unchanged (302 → 299 of 712 right). The gain is
   mostly partial credit on unseen words. Constrained post-editing + rule: 20.8 (+1.9 [+0.6, +3.3]); on dev +1.0
   [−1.1, +3.1]: only the seen-word step holds (+1.4 [+0.0, +2.8]), the unseen-word rule does not (−0.8).
-- **Seeds (Jejueo).** E2: 15.2 / 15.1 / 15.1 (seeds 42/43/44; mean 15.1, s.d. 0.08); E1: 13.0 / 13.1 (42/43;
-  seed 44 not downloaded yet). E2 − E1 per seed: +2.2 (42), +2.0 [+0.9, +3.1] (43). Dev (seeds 43/44): E1 9.2,
-  E2 11.5 / 11.8, dictionary 8.2.
-- Not run: E5 on Tsez, E4 on Jejueo (58% of test sentences align), jamo seeds 43/44.
+- **Seeds (Jejueo, test, seeds 42/43/44).** E1 13.0 / 13.1 / 13.2 (13.1 ± 0.1); E2 15.2 / 15.1 / 15.1
+  (15.1 ± 0.1); jamo 12.7 / 12.4 / 12.3 (12.5 ± 0.2). E2 − E1: +2.2, +2.0, +1.9, all significant; dev (43/44)
+  +2.4 [+0.7, +4.1], +2.0 [+0.5, +3.6]. Dev: E1 9.2 / 9.8, E2 11.5 / 11.8, dictionary 8.2.
+- **Jamo across seeds.** Test: jamo − E2 −2.5, −2.7, −2.8 (all significant). Dev: −0.1 [−1.7, +1.4], −0.2
+  [−2.0, +1.6], no difference. Transliteration word accuracy: test 23.3 → 30.6 (seed means), dev +5 to +7. So
+  jamo helps the transcription but not the gloss; the test loss does not replicate on dev.
+- Not run: E5 on Tsez, E4 on Jejueo (58% of test sentences align).
