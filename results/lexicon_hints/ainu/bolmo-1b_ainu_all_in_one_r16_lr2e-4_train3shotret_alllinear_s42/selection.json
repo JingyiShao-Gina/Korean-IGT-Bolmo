@@ -1,0 +1,8 @@
+{
+  "loss": {
+    "step": "1255",
+    "epoch": "3.0",
+    "val_loss": "0.222258"
+  },
+  "rule": "min validation loss"
+}
