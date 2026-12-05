@@ -44,16 +44,16 @@
 \newcommand{\xmark}{\ding{55}}
 % Hangul in pdfLaTeX: each word is a small vector PDF in figures/hangul/ (made with XeLaTeX, Noto Serif CJK KR)
 \newcommand{\hg}[1]{\raisebox{-0.36em}{\includegraphics[height=1.2em]{figures/hangul/#1}}}
-% numbered linguistic examples: (1), (2), ...
-% example tables: natural width if it fits (stretched to the column), else scaled down to the column
-\newsavebox{\exbox}
-\newcommand{\extab}[2]{\sbox{\exbox}{\setlength{\tabcolsep}{3pt}\begin{tabular}[t]{@{}#1@{}}#2\end{tabular}}%
-  \ifdim\wd\exbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\exbox}}%
-  \else{\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}#1@{}}#2\end{tabular*}}\fi}
-\newcounter{ex}
-\newenvironment{lingex}[1]{\par\smallskip\refstepcounter{ex}\label{#1}\noindent
-  \makebox[1.8em][l]{(\theex)}\begin{minipage}[t]{\dimexpr\columnwidth-1.8em\relax}\footnotesize\raggedright}
-  {\end{minipage}\par\smallskip}
+% in-text example boxes (as in the Korean version, without the background panel)
+\newcommand{\exbox}[1]{\par\smallskip\noindent\parbox{\columnwidth}{\footnotesize #1}\par\smallskip}
+\definecolor{good}{HTML}{E3F2E6}
+\definecolor{bad}{HTML}{FBE3D6}
+\definecolor{simA}{HTML}{2A78D6}
+\definecolor{simB}{HTML}{D84315}
+\newcommand{\ok}{\textcolor[HTML]{2E7D32}{\cmark}}
+\newcommand{\no}{\textcolor[HTML]{D84315}{\xmark}}
+\newcommand{\G}[1]{\colorbox{good}{\strut #1}}
+\newcommand{\B}[1]{\colorbox{bad}{\strut #1}}
 
 \title{Not the Script but the Lexicon: Diagnosing Interlinear Glossing\\
 from the Original Script with a Small Byte-Level Model}
@@ -284,6 +284,7 @@ We let the multilingual model gloss 200 sentences it was trained on. It scores a
 learned its own training data; the question is what it fails to learn.
 
 \subsection{Which words does it get wrong? Words it has seen}
+\label{sec:seenwords}
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
@@ -310,22 +311,17 @@ Unseen words: multi 3-shot & 19.9 & 3.4 & 3.6 \\
 even frequent words; \Cap{} and \Hints{} approach the dictionary (\S\ref{sec:fix}).}
 \label{fig:freq}
 \end{figure}
-Take a Tsez test sentence. For each word, the upper line gives the script, the gold gloss and how often
-the word occurs in training; the lower line gives \Std{}'s transliteration (italic) and gloss:
+Take a Tsez test sentence:
 
-\begin{lingex}{ex:tsez}
-\extab{llr}{%
-\cyr{Нелъарно} & DEM1.IISG.OBL-LAT-TOP & 2$\times$ \\
-\textit{nełarno} \cmark & DEM2.IIPL.OBL-POSS.ESS \xmark & \\
-\addlinespace[3pt]
-\cyr{махшел} & skill & 4$\times$ \\
-\textit{maxšel} \cmark & skill \cmark & \\
-\addlinespace[3pt]
-\cyr{бетихоси}. & III-want-PRS.PRT & 1$\times$ \\
-\textit{betixosi} \cmark & be-PST.UNW \xmark & \\
-}\\[2pt]
-`And that requires skill.'
-\end{lingex}
+\exbox{`And that requires skill.'\\[2pt]
+\resizebox{\linewidth}{!}{\scriptsize\setlength{\tabcolsep}{3pt}\setlength{\fboxsep}{1pt}\begin{tabular}{@{}llll@{}}
+Script & \cyr{Нелъарно} & \cyr{махшел} & \cyr{бетихоси}. \\
+In training & 2 times & 4 times & once \\
+Gold gloss & DEM1.IISG.OBL-LAT-TOP & skill & III-want-PRS.PRT \\
+\midrule
+\Std{} translit. & \G{nełarno \ok} & \G{maxšel \ok} & \G{betixosi \ok} \\
+\Std{} gloss & \B{DEM2.IIPL.OBL-POSS.ESS \no} & \G{skill \ok} & \B{be-PST.UNW \no} \\
+\end{tabular}}}
 
 \noindent \Std{} transliterates all three words correctly, yet glosses two of them with glosses they never have in
 training, although all three occur there with the gold gloss. It writes the Ainu person prefix \emph{eci=} `2PL'
@@ -437,14 +433,12 @@ All-linear LoRA is a common recommendation \citep{dettmers2023qlora}; here it mo
 the diagnosis tells why.
 
 \textbf{\Hints{}: show the model the lexicon.} If word knowledge is missing, supplying it should help. For the Tsez
-sentence in example~(\ref{ex:tsez}), \Hints{}'s prompt adds before the answer:
+sentence of \S\ref{sec:seenwords}, \Hints{}'s prompt adds before the answer (\S\ref{sec:methods}):
 
-\begin{lingex}{ex:hints}
-\texttt{Words:}\\
-\texttt{1.~\cyr{Нелъарно}: nełarno = DEM1.IISG.OBL-LAT-TOP (2x)}\\
-\texttt{2.~\cyr{махшел}: maxšel = skill (4x)}\\
-\texttt{3.~\cyr{бетихоси}: betixosi = III-want-PRS.PRT (1x)}
-\end{lingex}
+\exbox{\ttfamily Words:\\
+1.~\cyr{Нелъарно}: nełarno = DEM1.IISG.OBL-LAT-TOP (2x)\\
+2.~\cyr{махшел}: maxšel = skill (4x)\\
+3.~\cyr{бетихоси}: betixosi = III-want-PRS.PRT (1x)}
 
 \noindent Tsez accuracy rises to 60.5\%, 18.8 points above the dictionary. Seen words are right
 78.8\% of the time, close to the dictionary's 83.1\%, and invented glosses on seen words almost vanish
@@ -510,40 +504,31 @@ Jejueo test sentences, so we do not use it there. On Ainu, too, only 33\% of tra
 word-by-word answer lowered accuracy by 26.2 points with the standard adapter (Appendix~\ref{app:other}).
 
 \textbf{\Sim{}: similar words instead of ``not in the training data''.} For an unseen word, \Sim{}'s hint shows the two
-training words with the longest common beginning and ending, with their most frequent analysis. For the unseen
-Tsez word in~(\ref{ex:similar}), the shared beginning is in bold and the shared ending underlined:
+training words with the longest common beginning and ending, with their most frequent analysis. For example,
+the hint for the unseen Tsez word \cyr{жедалъхортов} is:
 
-\begin{lingex}{ex:similar}
-\extab{ll}{%
-\cyr{\textbf{жедалъ}\underline{хортов}} & (unseen) \\
-\cyr{\textbf{жедалъ}} & žedał = DEM1.IIPL.OBL-CONT.ESS \\
-\cyr{телъ\underline{хортов}} & tełxortow = inside-AD.LAT-EMPH \\
-}
-\end{lingex}
+\exbox{\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lll@{}}
+Unseen word & \multicolumn{2}{l}{\cyr{\textcolor{simA}{\textbf{жедалъ}}\textcolor{simB}{\textbf{хортов}}}} \\
+\midrule
+Training word, same beginning & \cyr{\textcolor{simA}{\textbf{жедалъ}}} & žedał = DEM1.IIPL.OBL-CONT.ESS \\
+Training word, same ending & \cyr{телъ\textcolor{simB}{\textbf{хортов}}} & tełxortow = inside-AD.LAT-EMPH \\
+\end{tabular}}}
 
 \noindent Nothing else changes. On Jejueo, where most words are unseen, \Sim{} raises accuracy from 15.2 to 18.9\%,
 and by a similar margin on dev. The gain comes mostly from partly right analyses of unseen words: their stem is right
 more often (28.7$\rightarrow$36.6\%), and their grammatical morphemes twice as often (6.9$\rightarrow$14.2\%;
-Appendix~\ref{app:unseen}). On the Jejueo sentence in~(\ref{ex:jejueo}), \Sim{} glosses three of the four
-words correctly (upper lines: gold; lower lines: \Sim{}); \Std{} gets none and ends in a loop of -COMP.
+Appendix~\ref{app:unseen}). On the following Jejueo sentence, \Sim{} glosses three of the four
+words correctly; \Std{} gets none and ends in a loop of -COMP.
 
-\begin{lingex}{ex:jejueo}
-\extab{ll}{%
-\hg{byeongwandeole} & hospital-DIR \\
- & hospital-DIR \cmark \\
-\addlinespace[3pt]
-\hg{deureogajen} & enter \\
- & step-CVB.SEQ.REAL \xmark \\
-\addlinespace[1pt]
- & go-VOL-QUOT.REAL \\
- & go-VOL-QUOT.REAL \cmark \\
-\addlinespace[3pt]
-\hg{heonan}, & do-CVB.RS \\
- & do-CVB.RS \cmark \\
-}\\[2pt]
-\Std{}: illness-COMP \xmark{} step \xmark{} into-CVB.SEQ.REAL \xmark{} 1SG-ADD \dots{} \xmark\\[2pt]
-`So, when (I) tried to go into the hospital,'
-\end{lingex}
+\exbox{`So, when (I) tried to go into the hospital,'\\[2pt]
+\resizebox{\linewidth}{!}{\scriptsize\setlength{\tabcolsep}{2.5pt}\setlength{\fboxsep}{1pt}\begin{tabular}{@{}llll@{}}
+Script & Gold gloss & \Std{} gloss & \Sim{} gloss \\
+\midrule
+\hg{byeongwandeole} & hospital-DIR & \B{illness-COMP \no} & \G{hospital-DIR \ok} \\
+\hg{deureogajen} & enter & \B{step \no} & \B{step-CVB.SEQ.REAL \no} \\
+\quad '' & go-VOL-QUOT.REAL & \B{into-CVB.SEQ.REAL \no} & \G{go-VOL-QUOT.REAL \ok} \\
+\hg{heonan}, & do-CVB.RS & \B{1SG-ADD \dots{} \no} & \G{do-CVB.RS \ok} \\
+\end{tabular}}}
 
 \noindent We did not run \Sim{} on Tsez, where \Words{} already recovers unseen words.
 
@@ -563,20 +548,22 @@ confuse these two, which only the clause structure tells apart. Such errors are 
 quick to check.
 
 On Jejueo, the same word is sometimes written in different Hangul in the test and training data, so a seen word
-counts as unseen~(\ref{ex:spelling}). \emph{is$^h$inan} `EXIST-EPN-CVB.RS' is written \hg{isinan} in the test data
+counts as unseen. \emph{is$^h$inan} `EXIST-EPN-CVB.RS' is written \hg{isinan} in the test data
 and \hg{itinan} in the training data: the /s/ is written either as the onset of the second syllable or as the coda
 of the first. Both spellings are possible, and the pronunciation and gloss are the same, but for the model they are
 different strings. \Hints{} gets it wrong; \Sim{} shows \hg{itinan} as a similar training word and gets it right.
 The Hangul in these data was generated automatically (\S\ref{sec:data}), which can produce such spelling differences.
 
-\begin{lingex}{ex:spelling}
-\extab{llll}{%
-Test & \hg{isinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
-Training & \hg{itinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
-}\\[2pt]
-\Hints{}: hint ``(not in the training data)'' $\rightarrow$ now-TOP-right \xmark\\
-\Sim{}: hint ``similar: \hg{itinan} = EXIST-EPN-CVB.RS'' $\rightarrow$ EXIST-EPN-CVB.RS \cmark
-\end{lingex}
+\exbox{\resizebox{\linewidth}{!}{\scriptsize\setlength{\tabcolsep}{3pt}\setlength{\fboxsep}{1pt}\begin{tabular}{@{}llll@{}}
+ & Hangul & Pronunciation & Gold gloss \\
+\midrule
+Test data & \hg{isinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
+Training data & \hg{itinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
+\midrule
+ & \multicolumn{2}{l}{Hint} & Gloss \\
+\Hints{} & \multicolumn{2}{l}{(not in the training data)} & \B{now-TOP-right \no} \\
+\Sim{} & \multicolumn{2}{l}{similar word: \hg{itinan} = EXIST-EPN-CVB.RS} & \G{EXIST-EPN-CVB.RS \ok} \\
+\end{tabular}}}
 
 \section{Is the Original Script a Handicap?}
 \label{sec:script}
