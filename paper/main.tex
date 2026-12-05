@@ -19,6 +19,7 @@
 \usepackage{inconsolata}
 \usepackage{graphicx}
 \usepackage{booktabs}
+\usepackage{adjustbox}
 \usepackage{xcolor}
 
 \newcommand{\pred}[1]{\textcolor{red}{#1}}
@@ -137,6 +138,7 @@ are from how many there are.
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}lllrr@{}}
 \toprule
  & Script & Translit. & Train / Dev / Test & Seen$^\ast$ \\
@@ -146,6 +148,7 @@ Tsez & Cyrillic & Latin & 3,558 / 445 / 445 & 87\% \\
 Jejueo & Hangul & IPA & 704 / 211 / 712 & 37\% \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Data (sentences). $^\ast$Share of test words whose input word occurs in training (computed on
 sentences whose input and gloss have the same number of words).}
 \label{tab:data}
@@ -207,20 +210,23 @@ never results.
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 System & Ainu & Tsez & Jejueo \\
 \midrule
-Zero-shot / 3-shot prompting & 0.9 / 1.5 & 1.6 / 2.9 & 1.1 / 2.4 \\
+Prompting, 0-shot & 0.9 & 1.6 & 1.1 \\
+Prompting, 3 fixed examples & 1.5 & 2.9 & 2.4 \\
 ICL, 21 retrieved examples & 24.4 & 7.2 & 5.7 \\
-LoRA (q/v), mono, 0-shot & 31.8 & 7.8 & 4.9 \\
-LoRA (q/v), mono, 3-shot & 45.3 & 12.1 & 8.8 \\
-LoRA (q/v), multilingual, 3-shot & 45.6 & 18.8 & 11.0 \\
-\quad + Korean (training only) & 46.2 & 18.9 & 11.8 \\
+LoRA q/v, mono, 0-shot & 31.8 & 7.8 & 4.9 \\
+LoRA q/v, mono, 3-shot & 45.3 & 12.1 & 8.8 \\
+LoRA q/v, multi, 3-shot & 45.6 & 18.8 & 11.0 \\
+\quad + Korean (train only) & 46.2 & 18.9 & 11.8 \\
 \midrule
 Dictionary & \textbf{48.8} & \textbf{41.6} & 8.4 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Test morpheme accuracy (\%) with the standard recipe (LoRA on query/value projections, 3 epochs).
 The best model stays below a dictionary on Ainu and Tsez.}
 \label{tab:puzzle}
@@ -260,6 +266,7 @@ over-fitted: it has not learned its own data, so the question is what it fails t
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 Word accuracy (\%) & Ainu & Tsez & Jejueo \\
@@ -267,9 +274,11 @@ Word accuracy (\%) & Ainu & Tsez & Jejueo \\
 Seen words: dictionary & 83.1 & 83.1 & 76.9 \\
 Seen words: mono 3-shot (q/v) & 54.6 & 13.8 & 20.4 \\
 Seen words: multi 3-shot (q/v) & 54.8 & 23.7 & 29.4 \\
-Unseen words: mono / multi & 15.6 / 19.9 & 3.1 / 3.4 & 2.4 / 3.6 \\
+Unseen words: mono 3-shot & 15.6 & 3.1 & 2.4 \\
+Unseen words: multi 3-shot & 19.9 & 3.4 & 3.6 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Test words seen vs not seen in training. The standard models are far below the dictionary on words
 they have seen.}
 \label{tab:seen}
@@ -290,18 +299,20 @@ missing is the gloss of the whole word form. The model has not learned which glo
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
-LoRA (rank, trainable param.) & Train & Dev & Seen \\
+LoRA (rank, param.) & Train & Dev & Seen \\
 \midrule
-q/v (r16, 2.1M), standard & 54.6 & 5.9 & 9.4 \\
+q/v (r16, 2.1M), std. & 54.6 & 5.9 & 9.4 \\
 q/v (r92, 12.1M) & 96.6 & 6.8 & 12.9 \\
-attention q/k/v/o (r46, 12.1M) & 93.9 & 8.3 & 14.1 \\
+attention (r46, 12.1M) & 93.9 & 8.3 & 14.1 \\
 feed-forward (r16, 7.9M) & \textbf{100.0} & 8.6 & 14.7 \\
 feed-forward (r24, 11.8M) & 96.5 & \textbf{9.2} & 14.9 \\
 all linear (r16, 12.1M) & 97.5 & 8.4 & \textbf{16.3} \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Capacity test after 20 epochs: morpheme accuracy on the 256 training and 100 dev sentences, and word
 accuracy on dev words seen in the 256 (a dictionary of the 256 sentences: 76.3). $\alpha = 2r$ throughout. Base
 model without LoRA: 12.0 / 3.1 / 5.4.}
@@ -343,6 +354,7 @@ Table~\ref{tab:fix} gives all results; each row changes one thing against the ro
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 Monolingual, 3-shot & Tsez & Jejueo & Ainu \\
@@ -357,17 +369,19 @@ Dictionary & 41.6 & 8.4 & 48.8 \\
 A + dictionary & 49.6 & 12.9 & 50.2 \\
 E1 + dictionary & 61.6 & 16.5 & \pred{52.0} \\
 E2 + constrained post-editing & 65.2 & 19.2 & -- \\
-E3 / E4 + constr.\ post-editing & 65.0 & \textbf{20.8} & -- \\
+E3/E4 + post-editing & 65.0 & \textbf{20.8} & -- \\
 \midrule
-Dev: E2 (seeds 43, 44) & \pred{60.0} & 11.5, 11.8 & -- \\
-Dev: E3 / E4 & 65.2 & 15.8 & -- \\
+Dev: E2 & \pred{60.0} & 11.7 & -- \\
+Dev: E3/E4 & 65.2 & 15.8 & -- \\
 Dev: dictionary & 40.1 & 8.2 & -- \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Morpheme accuracy (\%), test unless marked dev. Post-editing uses only the training data
 (\S\ref{sec:remaining}); E3/E4 rows: E3 for Tsez, E4 for Jejueo. Hints need training sentences whose input and
 gloss words align (Ainu: 33\%), the word-by-word answer test sentences too (Tsez 98\%, Jejueo 58\%). Jejueo over
-training seeds 42/43/44: E1 13.0, 13.1, 13.2; E2 15.2, 15.1, 15.1. \pred{Tsez E2: mean $\pm$ s.d. over three seeds; red:
+training seeds 42/43/44: E1 13.0, 13.1, 13.2; E2 15.2, 15.1, 15.1. Dev E2: mean of seeds 43 and 44 (Jejueo 11.5,
+11.8). \pred{Tsez E2: mean $\pm$ s.d. over three seeds; red:
 predicted.}}
 \label{tab:fix}
 \end{table}
@@ -457,6 +471,7 @@ that does not yet use its lexicon, not a reliable addition to one that does.
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}lrr@{}}
 \toprule
 E2, input field written as & Tsez & Jejueo \\
@@ -466,6 +481,7 @@ Gold Latin transcription (diagnostic) & \pred{61.5} & -- \\
 Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{The same E2 setup with the input field in another form. The three examples of each sentence are
 retrieved on the original script as before; only how the sentence, the examples and the hint words are written
 changes. Jamo: mean $\pm$ s.d.\ over three training seeds (E2: 15.1 $\pm$ 0.1).}
@@ -640,6 +656,7 @@ training with its gold gloss; E2 adds one tag.
 \begin{table}[h]
 \centering\small
 \setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}lrrr@{}}
 \toprule
 Tsez, seen words (\%) & A & E1 & E2 \\
@@ -651,6 +668,7 @@ Stem right, a tag wrong & 9.4 & 9.3 & 5.4 \\
 Word missing & 9.3 & 4.0 & 1.9 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Error types on Tsez test words seen in training, after word alignment (a diagnostic: the alignment uses
 the gold gloss).}
 \label{tab:errors}
@@ -659,6 +677,7 @@ the gold gloss).}
 \begin{table}[h]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
+\begin{adjustbox}{max width=\columnwidth}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
  & \multicolumn{3}{c}{Tsez} & \multicolumn{3}{c}{Jejueo} \\
@@ -672,6 +691,7 @@ E3 / E4 & 66.1 & 79.0 & 82.2 & 18.9 & 16.2 & 32.7 \\
 Dictionary & 41.6 & 71.4 & 71.6 & 8.4 & 18.5 & 16.4 \\
 \bottomrule
 \end{tabular}
+\end{adjustbox}
 \caption{Gloss morpheme accuracy, word accuracy and chrF++ for Table~\ref{tab:fix} (E3 for Tsez, E4 for Jejueo).}
 \label{tab:metrics}
 \end{table}
