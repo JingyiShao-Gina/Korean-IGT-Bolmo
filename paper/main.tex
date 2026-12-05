@@ -45,6 +45,11 @@
 % Hangul in pdfLaTeX: each word is a small vector PDF in figures/hangul/ (made with XeLaTeX, Noto Serif CJK KR)
 \newcommand{\hg}[1]{\raisebox{-0.36em}{\includegraphics[height=1.2em]{figures/hangul/#1}}}
 % numbered linguistic examples: (1), (2), ...
+% example tables: natural width if it fits (stretched to the column), else scaled down to the column
+\newsavebox{\exbox}
+\newcommand{\extab}[2]{\sbox{\exbox}{\setlength{\tabcolsep}{3pt}\begin{tabular}[t]{@{}#1@{}}#2\end{tabular}}%
+  \ifdim\wd\exbox>\linewidth\resizebox{\linewidth}{!}{\usebox{\exbox}}%
+  \else{\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}[t]{@{\extracolsep{\fill}}#1@{}}#2\end{tabular*}}\fi}
 \newcounter{ex}
 \newenvironment{lingex}[1]{\par\smallskip\refstepcounter{ex}\label{#1}\noindent
   \makebox[1.8em][l]{(\theex)}\begin{minipage}[t]{\dimexpr\columnwidth-1.8em\relax}\footnotesize}
@@ -308,16 +313,14 @@ even frequent words; \Cap{} and \Hints{} approach the dictionary (\S\ref{sec:fix
 Take a Tsez test sentence:
 
 \begin{lingex}{ex:tsez}
-\begin{adjustbox}{max width=\linewidth, valign=t}
-\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lll@{}}
+\extab{llll}{%
 Script & \cyr{Нелъарно} & \cyr{махшел} & \cyr{бетихоси}. \\
 Gloss & DEM1.IISG.OBL-LAT-TOP & skill & III-want-PRS.PRT \\
 In training & 2 times & 4 times & once \\
 \midrule
 \Std{} translit. & nełarno \cmark & maxšel \cmark & betixosi \cmark \\
 \Std{} gloss & DEM2.IIPL.OBL-POSS.ESS \xmark & skill \cmark & be-PST.UNW \xmark \\
-\end{tabular*}
-\end{adjustbox}\\[1pt]
+}\\[1pt]
 `And that requires skill.'
 \end{lingex}
 
@@ -508,13 +511,11 @@ training words with the longest common beginning and ending, with their most fre
 Tsez word in~(\ref{ex:similar}), the shared beginning is in bold and the shared ending underlined:
 
 \begin{lingex}{ex:similar}
-\begin{adjustbox}{max width=\linewidth, valign=t}
-\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}ll@{}}
+\extab{lll}{%
 Unseen & \cyr{\textbf{жедалъ}\underline{хортов}} & \\
 Same start & \cyr{\textbf{жедалъ}} & žedał = DEM1.IIPL.OBL-CONT.ESS \\
 Same end & \cyr{телъ\underline{хортов}} & tełxortow = inside-AD.LAT-EMPH \\
-\end{tabular*}
-\end{adjustbox}
+}
 \end{lingex}
 
 \noindent Nothing else changes. On Jejueo, where most words are unseen, \Sim{} raises accuracy from 15.2 to 18.9\%,
@@ -524,16 +525,14 @@ Appendix~\ref{app:unseen}). On the Jejueo sentence in~(\ref{ex:jejueo}), \Sim{} 
 words correctly; \Std{} gets none and ends in a loop of -COMP.
 
 \begin{lingex}{ex:jejueo}
-\begin{adjustbox}{max width=\linewidth, valign=t}
-\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lll@{}}
+\extab{llll}{%
 Script & Gloss & \Std{} & \Sim{} \\
 \midrule
 \hg{byeongwandeole} & hospital-DIR & illness-COMP \xmark & hospital-DIR \cmark \\
 \hg{deureogajen} & enter & step \xmark & step-CVB.SEQ.REAL \xmark \\
  & go-VOL-QUOT.REAL & into-CVB.SEQ.REAL \xmark & go-VOL-QUOT.REAL \cmark \\
 \hg{heonan}, & do-CVB.RS & 1SG-ADD \dots{} \xmark & do-CVB.RS \cmark \\
-\end{tabular*}
-\end{adjustbox}\\[1pt]
+}\\[1pt]
 `So, when (I) tried to go into the hospital,'
 \end{lingex}
 
@@ -562,8 +561,7 @@ different strings. \Hints{} gets it wrong; \Sim{} shows \hg{itinan} as a similar
 The Hangul in these data was generated automatically (\S\ref{sec:data}), which can produce such spelling differences.
 
 \begin{lingex}{ex:spelling}
-\begin{adjustbox}{max width=\linewidth, valign=t}
-\setlength{\tabcolsep}{3pt}\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}lll@{}}
+\extab{llll}{%
  & Hangul & IPA & Gloss \\
 \midrule
 Test data & \hg{isinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
@@ -572,8 +570,7 @@ Training data & \hg{itinan} & is$^h$inan & EXIST-EPN-CVB.RS \\
  & \multicolumn{2}{l}{Hint} & Gloss \\
 \Hints{} & \multicolumn{2}{l}{(not in the training data)} & now-TOP-right \xmark \\
 \Sim{} & \multicolumn{2}{l}{similar: \hg{itinan} (EXIST-EPN-CVB.RS)} & EXIST-EPN-CVB.RS \cmark \\
-\end{tabular*}
-\end{adjustbox}
+}
 \end{lingex}
 
 \section{Is the Original Script a Handicap?}
