@@ -1,0 +1,19 @@
+{
+  "run_id": "capacity_tsez256_attn-r46_r46_lr2e-4_const_ep20_s42",
+  "language": "tsez",
+  "scope": "attn-r46",
+  "shots": 3,
+  "epoch": 3,
+  "split": "dev",
+  "dtype": "torch.bfloat16",
+  "diagnostic": true,
+  "gloss_chrfpp": 23.3648,
+  "transliteration_chrfpp": 48.8177,
+  "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "n_examples": 100,
+  "parse_status_counts": {
+    "ok": 94,
+    "missing_gloss": 6
+  },
+  "truncation_rate": 0.12
+}

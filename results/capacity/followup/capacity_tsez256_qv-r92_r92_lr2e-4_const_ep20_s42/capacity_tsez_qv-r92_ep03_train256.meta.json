@@ -1,0 +1,19 @@
+{
+  "run_id": "capacity_tsez256_qv-r92_r92_lr2e-4_const_ep20_s42",
+  "language": "tsez",
+  "scope": "qv-r92",
+  "shots": 3,
+  "epoch": 3,
+  "split": "train",
+  "dtype": "torch.bfloat16",
+  "diagnostic": true,
+  "gloss_chrfpp": 37.3701,
+  "transliteration_chrfpp": 65.4139,
+  "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "n_examples": 256,
+  "parse_status_counts": {
+    "ok": 253,
+    "missing_gloss": 3
+  },
+  "truncation_rate": 0.03515625
+}

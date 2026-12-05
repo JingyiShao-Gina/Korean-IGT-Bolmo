@@ -1,0 +1,32 @@
+Do the models generalise grammatical morphemes to words they have never seen? CPU analysis (6 Dec).
+
+columns (% of unseen gold words with a grammatical morpheme): word right, lexical morphemes right,
+grammatical sequence right, grammatical morpheme recall, grammar right among words whose lexical part
+is wrong, prediction is a novel gloss word (not in training), novel and grammar right
+
+== tsez
+   file Standard: results/lora/tsez/bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_s42/predictions/bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_s42_loss-selected_step665_3shot_test.csv
+   file +Capacity: results/lexicon_hints/tsez/bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_s42/predictions/bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_s42_loss-selected_step665_3shot_test.csv
+   file +Hints: results/lexicon_hints/tsez/bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_s42/predictions/bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_s42_loss-selected_step665_3shot_test.csv
+   file +Word-by-word: results/lexicon_hints/tsez/bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_aligned-tsez_s42/predictions/bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_aligned-tsez_s42_loss-selected_step665_3shot_test.csv
+   unseen gold words with a grammatical morpheme: 541; most frequent training grammar sequence: (none) -> grammar right 0.0%
+   system               word  lexical  grammar gram.rec  gram|lex wrong  novel novel&gram
+   Standard              2.2     17.6      3.5      6.9             1.6   37.0        2.2
+   +Capacity            19.6     44.9     26.2     37.6            12.1   52.5       21.3
+   +Hints               10.4     44.7     15.5     34.6             9.4   65.1       13.1
+   +Word-by-word        21.6     52.5     30.7     52.5            19.1   76.7       25.9
+   rule (reference)     29.8     50.1     52.7     73.5            45.9   88.9       46.6
+
+== jejueo
+   file Standard: results/lora/jejueo/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_s42/predictions/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_s42_loss-selected_step129_3shot_test.csv
+   file +Capacity: results/lexicon_hints/jejueo/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_s42/predictions/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_s42_loss-selected_step129_3shot_test.csv
+   file +Hints: results/lexicon_hints/jejueo/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_s42/predictions/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_s42_loss-selected_step129_3shot_test.csv
+   file +Similar: results/lexicon_hints/jejueo/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_similar_s42/predictions/bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_similar_s42_loss-selected_step129_3shot_test.csv
+   unseen gold words with a grammatical morpheme: 648; most frequent training grammar sequence: (none) -> grammar right 0.0%
+   system               word  lexical  grammar gram.rec  gram|lex wrong  novel novel&gram
+   Standard              0.9     18.2      1.7      5.0             0.9   49.1        0.9
+   +Capacity             3.9     23.3      6.9      9.8             4.0   62.8        4.9
+   +Hints                4.2     23.6      6.9     10.0             3.6   59.7        5.6
+   +Similar              7.3     27.3     14.2     21.8             9.6   58.5        9.7
+   rule (reference)      8.6     28.2     15.0     25.1             8.8   40.0       11.4
+

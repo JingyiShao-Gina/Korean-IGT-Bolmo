@@ -1,0 +1,6 @@
+language,system,split,n,value,ci_low,ci_high,error
+jejueo,mono 3-shot,test,555,0.4937,0.4480,0.5393,correct
+jejueo,mono 3-shot,test,555,0.0631,0.0436,0.0841,missing word
+jejueo,mono 3-shot,test,555,0.0793,0.0577,0.1045,"lexical right, grammatical wrong"
+jejueo,mono 3-shot,test,555,0.0667,0.0458,0.0895,"lexical wrong, a gloss this word has in training"
+jejueo,mono 3-shot,test,555,0.2973,0.2556,0.3383,"lexical wrong, a gloss this word never has in training"
