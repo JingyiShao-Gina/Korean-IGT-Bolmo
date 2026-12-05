@@ -1,6 +1,6 @@
 """Figure 2: one test sentence per language in its original script, with its transliteration, gold gloss and
 translation (from the test data), and the glosses of the standard model (A) and of our best run (E3 for Tsez, E4
-for Jejueo; Ainu has A only). Words that differ from the gold gloss are orange and italic; a model
+for Jejueo; Ainu has A only), labelled Std. and Ours. Words that differ from the gold gloss are orange and italic; a model
 row is aligned with the gold columns when it has as many words.
 Model outputs are copied from the test predictions (seed 42); affixes that the Ainu and Jejueo data write as
 separate tokens are re-attached, as in the scoring. The corpus writes the small ro of Ainu Katakana as a
@@ -32,22 +32,22 @@ BLOCKS = [
         "translit": ["nełarno", "maxšel", "betixosi"],
         "gloss": ["DEM1.IISG.OBL-LAT-TOP", "skill", "III-want-PRS.PRT"],
         "trans": "‘And that requires skill.’",
-        "models": [("A", [("DEM2.IIPL.OBL-POSS.ESS", 0), ("skill", 1), ("be-PST.UNW", 0)]),
-                   ("E3", [("DEM1.IISG.OBL-LAT-TOP", 1), ("skill", 1), ("III-want-PRS.PRT", 1)])]}),
+        "models": [("Std.", [("DEM2.IIPL.OBL-POSS.ESS", 0), ("skill", 1), ("be-PST.UNW", 0)]),
+                   ("Ours", [("DEM1.IISG.OBL-LAT-TOP", 1), ("skill", 1), ("III-want-PRS.PRT", 1)])]}),
     ("(b) Ainu", {
         "script": ["セコㇿ", "エチ=", "オナ", "ハウェアン."], "script_font": "kana",
         "translit": ["sekor", "eci=", "ona", "hawean"],
         "gloss": ["QUOT", "2PL.(A)=", "father.POSS", "voice-POSS-exist.SG"],
         "trans": "‘[listening to what] your father said,’",
-        "models": [("A", [("QUOT", 1), ("4.(A)=", 0), ("father.POSS", 1), ("voice-POSS-exist.SG", 1)])]}),
+        "models": [("Std.", [("QUOT", 1), ("4.(A)=", 0), ("father.POSS", 1), ("voice-POSS-exist.SG", 1)])]}),
     ("(c) Jejueo", {
-        "script_line": "병완더레 들어가젠 허난,", "script_font": "hangul",
+        "script": ["병완더레", "들어", "가젠", "허난,"], "joined": (1, 2), "script_font": "hangul",
         "translit": ["pʲəŋwantəle", "tɨlə", "katɕen", "hənan"],
         "gloss": ["hospital-DIR", "enter", "go-VOL-QUOT.REAL", "do-CVB.RS"],
         "trans": "‘So when I wanted to step into the hospital,’",
-        "models": [("A", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD", 0),
+        "models": [("Std.", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD", 0),
                           ("…", 0)]),
-                   ("E4", [("hospital-DIR", 1), ("step-CVB.SEQ.REAL", 0), ("go-VOL-QUOT.REAL", 1),
+                   ("Ours", [("hospital-DIR", 1), ("step-CVB.SEQ.REAL", 0), ("go-VOL-QUOT.REAL", 1),
                            ("do-CVB.RS", 1)])]}),
 ]
 
@@ -60,7 +60,7 @@ def main():
     fonts = {"times": fp, "kana": font_manager.FontProperties(fname=KANA, size=size - 0.6),
              "hangul": font_manager.FontProperties(fname=HANGUL, size=size - 0.4)}
     plt.rcParams.update({"pdf.fonttype": 42})
-    W, LINE, GAP, X0, GUT = 3.3, 0.112, 0.06, 0.24, 0.07
+    W, LINE, GAP, X0, GUT = 3.45, 0.112, 0.06, 0.34, 0.07
     n_lines = sum(1 + 3 + 1 + len(b["models"]) for _, b in BLOCKS)
     H = n_lines * LINE + (len(BLOCKS) - 1) * GAP + 0.04
     fig = plt.figure(figsize=(W, H))
@@ -92,6 +92,9 @@ def main():
         else:
             for x, t in zip(xs, b["script"]):
                 ax.text(x, y, t, fontproperties=sf, color=INK, va="center")
+            if "joined" in b:  # one written word glossed as two words: link the two halves
+                i, j = b["joined"]
+                ax.plot([xs[i], xs[j] + width(b["script"][j], sf)], [y + 0.042] * 2, color=MUTED, lw=0.4)
             y += LINE
         for x, t in zip(xs, b["translit"]):
             ax.text(x, y, t, fontproperties=fpi, color=INK, va="center")
