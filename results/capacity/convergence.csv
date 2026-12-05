@@ -1,0 +1,3 @@
+scope,last_epoch,train_loss_change_over_last_epoch_fit,train_loss_ep15_to_ep20,dev_loss_ep15_to_ep20
+qv,20.00000,0.02370,-0.06046,0.10197
+all-linear,20.00000,-0.00006,-0.00664,0.07749
