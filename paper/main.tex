@@ -620,15 +620,22 @@ better input; jamo are useful for comparing words (\S\ref{sec:remaining}), not a
 \textbf{What this means for a documentation project.} Bolmo reads the original script well enough; what the
 standard adapter does not acquire is the arbitrary pairing of word forms with glosses, which a lookup table gets
 from one example. With the fixes, a Tsez linguist could accept about four in five words as glossed (word accuracy
-79.0\%), and most remaining errors on known words are a choice between the word's known analyses. New words
-remain hard. The model does more than recall word--gloss pairs: for 26\% of unseen Tsez words, \Words{} writes a
-gloss that never occurs in training, with the right grammatical morphemes. But it gets these morphemes right less
-often than the similar-word rule (31 vs 53\%; Appendix~\ref{app:unseen}), and the rule still glosses more unseen
-words correctly (29.1 vs 22.2\%). For a project whose new texts bring many new words, as
-in Jejueo (18.9\%), the output would need heavy correction, and the dictionary still gets more whole words right
-(18.5 vs 16.2\%). The fixes (a larger adapter, word hints, word-by-word answers) would apply
-equally to a subword model: a byte-level model's advantage is that it reads any script without preparation, and
-the lexicon problem arises regardless.
+79.0\%), and most remaining errors on known words are a choice between the word's known analyses. For a
+project whose new texts bring many new words, as in Jejueo (18.9\%), the output would need heavy correction, and
+the dictionary still gets more whole words right (18.5 vs 16.2\%). The fixes (a larger adapter, word hints,
+word-by-word answers) would apply equally to a subword model: a byte-level model's advantage is that it reads any
+script without preparation, and the lexicon problem arises regardless.
+
+\textbf{Words first, then morphology.} Our fixes work on words because that is where the standard model fails
+first: it misglosses even words it has seen 20 times or more (\S\ref{sec:diag}), and a model that cannot keep
+known words cannot be expected to analyse new ones. The fixes do not trade morphology for memory. For unseen Tsez
+words, glosses that never occur in training but have the right grammatical morphemes rise from 2\% (\Std) to
+21\% (\Cap) and 26\% (\Words); only \Hints{}, whose ``not in the training data'' label makes the model give up on
+such words, lowers them (13\%; Appendix~\ref{app:unseen}). Storing the lexicon thus also lets the model compose.
+What it does not yet do well is generalise endings: the similar-word rule gets the grammatical morphemes of
+unseen words right more often (53 vs 31\%) and glosses more of them correctly (29.1 vs 22.2\%). Showing the model
+such similar words (\Sim) doubles the correct grammatical morphemes on Jejueo (6.9$\rightarrow$14.2\%), which
+points to morpheme-level knowledge as the next step.
 
 \textbf{Relation to prior work.} Word-by-word answers and each word's training glosses help LLM prompting
 \citep{elsner-liu-2025-prompt}, and dictionaries help glossing pipelines \citep{yang-etal-2024-multiple}. Our
@@ -664,8 +671,10 @@ recipe. A step-by-step diagnosis showed that the bottleneck is not the script bu
 learned which gloss goes with which word, and its adapter was too small to store it. Fixes that follow from the
 diagnosis, and from a second diagnosis of the improved model, raise Tsez accuracy from 12.1 to 66.1\%, 24.5
 points above a dictionary built from the same data. \predtext{With the lexicon in place, the original script costs
-little compared with a Latin transcription.} New words remain the open problem. Our fixes supply word-level
-knowledge; analysing new words will likely need morpheme-level knowledge next (glosses of stems and affixes).
+little compared with a Latin transcription.} New words remain the open problem. Storing the lexicon also lets the
+model compose glosses for new words, but it generalises endings less well than a rule over similar words; our
+fixes supply word-level knowledge, and analysing new words will likely need morpheme-level knowledge next (glosses
+of stems and affixes).
 
 \section*{Limitations}
 We study one model (Bolmo 1B) and three languages; the capacity test covers Tsez only, and the input-form
@@ -677,7 +686,9 @@ so we cannot say whether the byte-level design matters for the lexicon findings.
 Tsez only. The Jejueo Hangul input is not original data but was generated automatically and reviewed. Fixes beyond \Cap{}
 need word-aligned data and are tested on Tsez and Jejueo only. Word hints need sentences whose input and gloss
 words align, so we do not apply them to Ainu (where few sentences align), and
-they lower accuracy on unseen words. Alignment-corrected numbers and the Latin-input condition use gold
+they lower accuracy on unseen words. We test no morpheme-level fixes (segmentation, glosses of stems and
+affixes), and the unseen-word analysis tells lexical from grammatical morphemes by letter case, an approximation
+(class markers such as IV count as grammatical). Alignment-corrected numbers and the Latin-input condition use gold
 annotations and are diagnostics. \Words{}, \Sim{} and the post-editing were designed after analysing \Hints{}'s test errors;
 they have no parameter tuned on test, and we report them on dev, where \Words{} and \Sim{} hold and the unseen-word rule
 does not. \Words{} and \Sim{} use one seed and one language each. Systems that take a gold transcription as input or are
@@ -812,9 +823,10 @@ Does the model analyse unseen words or only recall whole word--gloss pairs? We s
 PST.UNW, IV, 1SG), and score the unseen test words that have at least one grammatical morpheme (Tsez 541, Jejueo
 648; positional, on sentences whose input and gold gloss have the same number of words). Table~\ref{tab:unseen}
 gives how often the whole word, its lexical morphemes and its sequence of grammatical morphemes are right, and how
-often the model writes a gloss word that never occurs in training with the right grammatical morphemes (New). From
-\Cap{} on, a fifth to a quarter of unseen Tsez words get such new, correct combinations, so the model composes;
-but the similar-word rule gets the grammatical morphemes right more often. On Jejueo, \Sim{} doubles them and
+often the model writes a gloss word that never occurs in training with the right grammatical morphemes (New). With
+\Cap{} and \Words{}, a fifth to a quarter of unseen Tsez words get such new, correct combinations (\Std{}: 2\%),
+so the model composes; \Hints{} lowers them, as it lowers unseen-word accuracy (\S\ref{sec:fix}). But the
+similar-word rule gets the grammatical morphemes right more often. On Jejueo, \Sim{} doubles them and
 comes close to the rule.
 
 \begin{table}[H]
