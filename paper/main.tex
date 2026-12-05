@@ -20,6 +20,7 @@
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{adjustbox}
+\usepackage{float}% [H]: appendix floats stay where they are written
 \usepackage{xcolor}
 
 \newcommand{\pred}[1]{\textcolor{red}{#1}}
@@ -148,8 +149,8 @@ sentences whose input and gloss have the same number of words).}
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_examples.pdf}
 \caption{One test sentence per language: original script, transliteration, gold gloss and translation, then the
-glosses of two models. \emph{Std.}: the standard recipe (A, \S\ref{sec:puzzle}); \emph{Ours}: our best model (E3
-for Tsez, E4 for Jejueo, \S\ref{sec:fix}). Wrong words in orange italics. Ainu: the small \emph{ro} marks a final
+glosses of two models: \emph{Standard}, the standard recipe (A, \S\ref{sec:puzzle}), and \emph{Ours}, our best
+model (E3 for Tsez, E4 for Jejueo, \S\ref{sec:fix}). Wrong words in orange italics. Ainu: the small \emph{ro} marks a final
 \emph{r}. Jejueo: the underlined written word is glossed as two words.}
 \label{fig:examples}
 \end{figure}
@@ -642,7 +643,7 @@ for Ainu E1}
 
 \section{Additional Results}
 \label{app:extra}
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{adjustbox}{max width=\columnwidth}
@@ -663,7 +664,7 @@ the gold gloss).}
 \label{tab:errors}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \setlength{\tabcolsep}{3.5pt}
 \begin{adjustbox}{max width=\columnwidth}
@@ -685,7 +686,7 @@ Dictionary & 41.6 & 71.4 & 71.6 & 8.4 & 18.5 & 16.4 \\
 \label{tab:metrics}
 \end{table}
 
-\begin{figure}[h]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_capacity.pdf}
 \caption{Capacity test: training loss on 256 Tsez sentences over 20 epochs (constant learning rate; epoch 0 is
@@ -694,7 +695,7 @@ all-linear adapter fits both.}
 \label{fig:capacity}
 \end{figure}
 
-\begin{table}[h]
+\begin{table}[H]
 \centering\small
 \setlength{\tabcolsep}{3pt}
 \begin{adjustbox}{max width=\columnwidth}

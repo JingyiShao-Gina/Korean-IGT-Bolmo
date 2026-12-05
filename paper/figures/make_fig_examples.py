@@ -16,7 +16,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib import font_manager  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-INK, MUTED, WRONG = "#0b0b0b", "#52514e", "#c4541c"
+INK, MUTED, WRONG, GRID = "#0b0b0b", "#52514e", "#c4541c", "#c9c8c3"
 import glob  # noqa: E402
 
 # serif fonts, to match the paper's Times: Latin, Cyrillic and IPA in Times New Roman, Katakana (with the small ro of
@@ -32,20 +32,20 @@ BLOCKS = [
         "translit": ["nełarno", "maxšel", "betixosi"],
         "gloss": ["DEM1.IISG.OBL-LAT-TOP", "skill", "III-want-PRS.PRT"],
         "trans": "‘And that requires skill.’",
-        "models": [("Std.", [("DEM2.IIPL.OBL-POSS.ESS", 0), ("skill", 1), ("be-PST.UNW", 0)]),
+        "models": [("Standard", [("DEM2.IIPL.OBL-POSS.ESS", 0), ("skill", 1), ("be-PST.UNW", 0)]),
                    ("Ours", [("DEM1.IISG.OBL-LAT-TOP", 1), ("skill", 1), ("III-want-PRS.PRT", 1)])]}),
     ("(b) Ainu", {
         "script": ["セコㇿ", "エチ=", "オナ", "ハウェアン."], "script_font": "kana",
         "translit": ["sekor", "eci=", "ona", "hawean"],
         "gloss": ["QUOT", "2PL.(A)=", "father.POSS", "voice-POSS-exist.SG"],
         "trans": "‘[listening to what] your father said,’",
-        "models": [("Std.", [("QUOT", 1), ("4.(A)=", 0), ("father.POSS", 1), ("voice-POSS-exist.SG", 1)])]}),
+        "models": [("Standard", [("QUOT", 1), ("4.(A)=", 0), ("father.POSS", 1), ("voice-POSS-exist.SG", 1)])]}),
     ("(c) Jejueo", {
         "script": ["병완더레", "들어", "가젠", "허난,"], "joined": (1, 2), "script_font": "hangul",
         "translit": ["pʲəŋwantəle", "tɨlə", "katɕen", "hənan"],
         "gloss": ["hospital-DIR", "enter", "go-VOL-QUOT.REAL", "do-CVB.RS"],
         "trans": "‘So when I wanted to step into the hospital,’",
-        "models": [("Std.", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD", 0),
+        "models": [("Standard", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD", 0),
                           ("…", 0)]),
                    ("Ours", [("hospital-DIR", 1), ("step-CVB.SEQ.REAL", 0), ("go-VOL-QUOT.REAL", 1),
                            ("do-CVB.RS", 1)])]}),
@@ -60,7 +60,11 @@ def main():
     fonts = {"times": fp, "kana": font_manager.FontProperties(fname=KANA, size=size - 0.6),
              "hangul": font_manager.FontProperties(fname=HANGUL, size=size - 0.4)}
     plt.rcParams.update({"pdf.fonttype": 42})
-    W, LINE, GAP, X0, GUT = 3.45, 0.112, 0.06, 0.34, 0.07
+    fl = font_manager.FontProperties(fname=TIMES, size=size - 0.9)  # row labels
+
+    def label(y, t):
+        ax.text(0, y, t, fontproperties=fl, color=MUTED, va="center")
+    W, LINE, GAP, X0, GUT = 3.75, 0.112, 0.07, 0.52, 0.07
     n_lines = sum(1 + 3 + 1 + len(b["models"]) for _, b in BLOCKS)
     H = n_lines * LINE + (len(BLOCKS) - 1) * GAP + 0.04
     fig = plt.figure(figsize=(W, H))
@@ -87,6 +91,7 @@ def main():
                     cells[i].append((words[i][0], fp if words[i][1] else fpi))
         cw = [max(width(t, f) for t, f in c) for c in cells]
         xs = [X0 + sum(cw[:i]) + GUT * i for i in range(ncol)]
+        label(y, "Script")
         if "script_line" in b:
             ax.text(X0, y, b["script_line"], fontproperties=sf, color=INK, va="center"); y += LINE
         else:
@@ -96,15 +101,19 @@ def main():
                 i, j = b["joined"]
                 ax.plot([xs[i], xs[j] + width(b["script"][j], sf)], [y + 0.042] * 2, color=MUTED, lw=0.4)
             y += LINE
+        label(y, "Translit.")
         for x, t in zip(xs, b["translit"]):
             ax.text(x, y, t, fontproperties=fpi, color=INK, va="center")
         y += LINE
+        label(y, "Gold gloss")
         for x, t in zip(xs, b["gloss"]):
             ax.text(x, y, t, fontproperties=fp, color=INK, va="center")
         y += LINE
-        ax.text(X0, y, b["trans"], fontproperties=fp, color=MUTED, va="center"); y += LINE
+        label(y, "Translation")
+        ax.text(X0, y, b["trans"], fontproperties=fp, color=INK, va="center"); y += LINE
+        ax.plot([0, W - 0.02], [y - LINE / 2] * 2, color=GRID, lw=0.5)  # gold above, model outputs below
         for (name, words), al in zip(b["models"], aligned):
-            ax.text(0, y, name, fontproperties=fpb, color=MUTED, va="center")
+            label(y, name)
             x = X0
             for i, (t, ok) in enumerate(words):
                 xx = xs[i] if al else x
