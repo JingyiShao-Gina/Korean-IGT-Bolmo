@@ -45,82 +45,118 @@ BLOCKS = [
         "translit": ["pʲəŋwantəle", "tɨlə", "katɕen", "hənan"],
         "gloss": ["hospital-DIR", "enter", "go-VOL-QUOT.REAL", "do-CVB.RS"],
         "trans": "‘So when I wanted to step into the hospital,’",
-        "models": [("Standard", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD", 0),
-                          ("…", 0)]),
+        "models": [("Standard", [("illness-COMP", 0), ("step", 0), ("into-CVB.SEQ.REAL", 0), ("1SG-ADD", 0), ("…", 0)]),
                    ("Ours", [("hospital-DIR", 1), ("step-CVB.SEQ.REAL", 0), ("go-VOL-QUOT.REAL", 1),
                            ("do-CVB.RS", 1)])]}),
 ]
 
 
 def main():
-    size = 6.9
+    from matplotlib.patches import FancyBboxPatch
+    size = 7.2
     fp = font_manager.FontProperties(fname=TIMES, size=size)
     fpi = font_manager.FontProperties(fname=TIMES, size=size, style="italic")
-    fpb = font_manager.FontProperties(fname=TIMES, size=size + 0.4, weight="bold")
+    fpb = font_manager.FontProperties(fname="/System/Library/Fonts/Supplemental/Times New Roman Bold.ttf",
+                                      size=size + 0.6)
+    fl = font_manager.FontProperties(fname=TIMES, size=size - 1.0)  # row labels
+    fm_ = font_manager.FontProperties(fname="/Library/Fonts/Arial Unicode.ttf", size=size - 1.2)  # check marks
     fonts = {"times": fp, "kana": font_manager.FontProperties(fname=KANA, size=size - 0.6),
-             "hangul": font_manager.FontProperties(fname=HANGUL, size=size - 0.4)}
+             "hangul": font_manager.FontProperties(fname=HANGUL, size=size - 0.3)}
     plt.rcParams.update({"pdf.fonttype": 42})
-    fl = font_manager.FontProperties(fname=TIMES, size=size - 0.9)  # row labels
-
-    def label(y, t):
-        ax.text(0, y, t, fontproperties=fl, color=MUTED, va="center")
-    W, LINE, GAP, X0, GUT = 3.75, 0.112, 0.07, 0.52, 0.07
-    n_lines = sum(1 + 3 + 1 + len(b["models"]) for _, b in BLOCKS)
-    H = n_lines * LINE + (len(BLOCKS) - 1) * GAP + 0.04
+    W, LINE, GAP, X0, GUT, PAD = 6.3, 0.118, 0.08, 0.46, 0.06, 0.025
+    CARD, OK_BG, BAD_BG, BAD_INK = "#f4f3ef", "#e3f1e8", "#fbe3d6", "#a8430f"
+    heights = [LINE * (1 + 4 + len(blk["models"])) + 0.07 for _, blk in BLOCKS]
+    half = (W - GAP) / 2
+    row1 = max(heights[0], heights[1])
+    wc = 3.78  # (c) needs this width for its aligned columns; (d) takes the rest of the row
+    place = [(0, 0.01, half, row1), (half + GAP, 0.01, half, row1), (0, 0.01 + row1 + GAP, wc, heights[2])]
+    dbox = (wc + GAP, 0.01 + row1 + GAP, W - wc - GAP, heights[2])
+    H = row1 + GAP + heights[2] + 0.02
     fig = plt.figure(figsize=(W, H))
     ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(H, 0); ax.axis("off")
     r = fig.canvas.get_renderer()
 
-    def width(s, prop):
-        t = ax.text(0, 0, s, fontproperties=prop); bb = t.get_window_extent(renderer=r); t.remove()
+    def width(t, prop):
+        tx = ax.text(0, 0, t, fontproperties=prop); bb = tx.get_window_extent(renderer=r); tx.remove()
         return bb.width / fig.dpi
 
-    y = 0.07
-    for title, b in BLOCKS:
-        ax.text(0, y, title, fontproperties=fpb, color=INK, va="center"); y += LINE
+    def label(y, t):
+        ax.text(LX + 0.07, y, t, fontproperties=fl, color=MUTED, va="center")
+
+    def pill(x, y, t, ok):
+        w = width(t, fp if ok else fpi) + 2 * PAD + (0 if ok else 0.075)
+        ax.add_patch(FancyBboxPatch((x - PAD, y - LINE * 0.42), w, LINE * 0.84,
+                                    boxstyle="round,pad=0,rounding_size=0.025", fc=OK_BG if ok else BAD_BG,
+                                    ec="none"))
+        ax.text(x, y, t, fontproperties=fp if ok else fpi, color=INK if ok else BAD_INK, va="center")
+        if not ok:  # wrong words: orange, italic and a cross (not colour alone)
+            ax.text(x + w - 2 * PAD + 0.01, y, "✗", fontproperties=fm_, color=BAD_INK, ha="right", va="center")
+        return w
+
+    for (title, b), (cx, y0, cwid, hgt) in zip(BLOCKS, place):
+        LX = cx
+        ax.add_patch(FancyBboxPatch((cx, y0), cwid, hgt, boxstyle="round,pad=0,rounding_size=0.05", fc=CARD,
+                                    ec="none"))
+        y = y0 + 0.035 + LINE / 2
+        ax.text(cx + 0.07, y, title, fontproperties=fpb, color=INK, va="center"); y += LINE
         sf = fonts[b["script_font"]]
         ncol = len(b["gloss"])
-        # a model row is aligned with the gold columns when it has as many words; otherwise it runs on
         aligned = [len(words) == ncol for _, words in b["models"]]
-        cells = [[(b["translit"][i], fpi), (b["gloss"][i], fp)] for i in range(ncol)]
-        for i in range(ncol):
-            if "script" in b:
-                cells[i].append((b["script"][i], sf))
-            for (_, words), al in zip(b["models"], aligned):
-                if al:
-                    cells[i].append((words[i][0], fp if words[i][1] else fpi))
-        cw = [max(width(t, f) for t, f in c) for c in cells]
-        xs = [X0 + sum(cw[:i]) + GUT * i for i in range(ncol)]
+        cells = [[(b["translit"][i], fpi, 0), (b["gloss"][i], fp, 0), (b["script"][i], sf, 0)] for i in range(ncol)]
+        for (_, words), al in zip(b["models"], aligned):
+            if al:
+                for i in range(ncol):
+                    cells[i].append((words[i][0], fp if words[i][1] else fpi, 2 * PAD + (0 if words[i][1] else 0.075)))
+        cw = [max(width(t, f) + extra for t, f, extra in c) for c in cells]
+        xs = [cx + X0 + sum(cw[:i]) + GUT * i for i in range(ncol)]
         label(y, "Script")
-        if "script_line" in b:
-            ax.text(X0, y, b["script_line"], fontproperties=sf, color=INK, va="center"); y += LINE
-        else:
-            for x, t in zip(xs, b["script"]):
-                ax.text(x, y, t, fontproperties=sf, color=INK, va="center")
-            if "joined" in b:  # one written word glossed as two words: link the two halves
-                i, j = b["joined"]
-                ax.plot([xs[i], xs[j] + width(b["script"][j], sf)], [y + 0.042] * 2, color=MUTED, lw=0.4)
-            y += LINE
+        for x, t in zip(xs, b["script"]):
+            ax.text(x, y, t, fontproperties=sf, color=INK, va="center")
+        if "joined" in b:  # one written word glossed as two words: link the two halves
+            i, j = b["joined"]
+            ax.plot([xs[i], xs[j] + width(b["script"][j], sf)], [y + 0.045] * 2, color=MUTED, lw=0.4)
+        y += LINE
         label(y, "Translit.")
         for x, t in zip(xs, b["translit"]):
             ax.text(x, y, t, fontproperties=fpi, color=INK, va="center")
         y += LINE
-        label(y, "Gold gloss")
+        label(y, "Gloss")
         for x, t in zip(xs, b["gloss"]):
             ax.text(x, y, t, fontproperties=fp, color=INK, va="center")
         y += LINE
-        label(y, "Translation")
-        ax.text(X0, y, b["trans"], fontproperties=fp, color=INK, va="center"); y += LINE
-        ax.plot([0, W - 0.02], [y - LINE / 2] * 2, color=GRID, lw=0.5)  # gold above, model outputs below
+        ax.text(cx + X0, y, b["trans"], fontproperties=fp, color=MUTED, va="center"); y += LINE
         for (name, words), al in zip(b["models"], aligned):
             label(y, name)
-            x = X0
+            x = cx + X0
             for i, (t, ok) in enumerate(words):
                 xx = xs[i] if al else x
-                ax.text(xx, y, t, fontproperties=fp if ok else fpi, color=INK if ok else WRONG, va="center")
-                x = xx + width(t, fp if ok else fpi) + 0.07
+                x = xx + pill(xx, y, t, ok) + 0.03
             y += LINE
-        y += GAP
+    # (d) Jejueo spelling: the same word written two ways (test vs training); E2 sees "not in the training data",
+    # E4 sees the training spelling as a similar word. Hints and outputs from the test prompt and predictions.
+    cx, y0, cwid, hgt = dbox
+    LX = cx
+    ax.add_patch(FancyBboxPatch((cx, y0), cwid, hgt, boxstyle="round,pad=0,rounding_size=0.05", fc=CARD, ec="none"))
+    y = y0 + 0.035 + LINE / 2
+    ax.text(cx + 0.07, y, "(d) Jejueo: one word, two spellings", fontproperties=fpb, color=INK, va="center")
+    y += LINE
+    hf = fonts["hangul"]
+    xd = cx + 0.62
+    for lab, hangul in (("Test", "이시난"), ("Training", "잇이난")):
+        label(y, lab)
+        ax.text(xd, y, hangul, fontproperties=hf, color=INK, va="center")
+        ax.text(xd + 0.42, y, "isʰinan", fontproperties=fpi, color=INK, va="center")
+        y += LINE
+    label(y, "Gloss"); ax.text(xd, y, "EXIST-EPN-CVB.RS", fontproperties=fp, color=INK, va="center"); y += LINE
+    ax.text(xd, y, "hint for the test word, and the model's gloss:", fontproperties=fp, color=MUTED, va="center")
+    y += LINE
+    label(y, "Hints"); ax.text(xd, y, "unseen", fontproperties=fpi, color=INK, va="center")
+    ax.text(xd + 0.68, y, "→", fontproperties=fp, color=MUTED, va="center")
+    pill(xd + 0.86, y, "now-TOP-right", False); y += LINE
+    label(y, "Ours"); ax.text(xd, y, "similar:", fontproperties=fpi, color=INK, va="center")
+    ax.text(xd + 0.36, y, "잇이난", fontproperties=hf, color=INK, va="center")
+    ax.text(xd + 0.68, y, "→", fontproperties=fp, color=MUTED, va="center")
+    pill(xd + 0.86, y, "EXIST-EPN-CVB.RS", True)
     for ext in ("pdf", "png"):
         fig.savefig(HERE / f"fig_examples.{ext}", dpi=300)
     print("Wrote", HERE / "fig_examples.pdf", f"({W} x {H:.2f} in)")

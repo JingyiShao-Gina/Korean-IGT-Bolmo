@@ -145,15 +145,17 @@ Jejueo & Hangul & IPA & 704 / 211 / 712 & 37\% \\
 sentences whose input and gloss have the same number of words).}
 \label{tab:data}
 \end{table}
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_examples.pdf}
-\caption{One test sentence per language: original script, transliteration, gold gloss and translation, then the
+\includegraphics[width=\textwidth]{figures/fig_examples.pdf}
+\caption{Test sentences in their original script, with transliteration, gold gloss and translation, and the
 glosses of two models: \emph{Standard}, the standard recipe (A, \S\ref{sec:puzzle}), and \emph{Ours}, our best
-model (E3 for Tsez, E4 for Jejueo, \S\ref{sec:fix}). Wrong words in orange italics. Ainu: the small \emph{ro} marks a final
-\emph{r}. Jejueo: the underlined written word is glossed as two words.}
+model (E3 for Tsez, E4 for Jejueo, \S\ref{sec:fix}); wrong words in orange with a cross. Ainu: the small \emph{ro}
+marks a final \emph{r}. Jejueo (c): the underlined written word is glossed as two words. (d): a test word and a
+training word that differ only in spelling; the hint of E2 (\emph{Hints}) calls the test word unseen, E4 shows the
+training spelling as a similar word.}
 \label{fig:examples}
-\end{figure}
+\end{figure*}
 We use three corpora from documentation projects (Table~\ref{tab:data}); Figure~\ref{fig:examples} shows one
 test sentence from each. \textbf{Tsez} (Nakh-Daghestanian) is
 written in Cyrillic; we use the GlossLM split \citep{ginn-etal-2024-glosslm} of the SIGMORPHON 2023 data.
@@ -466,8 +468,8 @@ training, and in 282 the word really has both the gold and the predicted analysi
 form glossed in training both as an unwitnessed past and as a perfective converb (\cyr{зовн}: be.NPRS-PST.UNW
 252 times, be.NPRS-PFV.CVB 103 times); 63 errors confuse these two, which only the clause structure tells apart.
 Such errors are a choice between known options, quick to check. On Jejueo, part of what counts as unseen is
-spelling: \emph{is$^h$inan} `EXIST-EPN-CVB.RS' is written in Hangul with the /s/ opening the second syllable in
-a test sentence and closing the first syllable once in training. E2 glosses it ``now-TOP-right''; E4 shows the
+spelling (Figure~\ref{fig:examples}d): \emph{is$^h$inan} `EXIST-EPN-CVB.RS' is written in Hangul with the /s/
+opening the second syllable in a test sentence and closing the first syllable once in training. E2 glosses it ``now-TOP-right''; E4 shows the
 training spelling as a similar word and gets it right. Consistent spelling in a project's transcriptions would
 turn such words into seen ones.
 
