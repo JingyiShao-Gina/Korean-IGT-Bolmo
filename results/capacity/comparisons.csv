@@ -2,16 +2,46 @@ split,comparison,rows,a,b,a_minus_b,ci_low,ci_high,significant
 dev,all-linear epoch 20 vs base model,100,0.0837,0.0310,0.0527,0.0383,0.0686,True
 dev,all-linear epoch 3 vs base model,100,0.0574,0.0310,0.0263,0.0145,0.0384,True
 dev,all-linear: epoch 20 vs 3,100,0.0837,0.0574,0.0263,0.0115,0.0422,True
-dev,epoch 20: all-linear vs qv,100,0.0837,0.0588,0.0249,0.0085,0.0415,True
+dev,attn-r46 epoch 20 vs base model,100,0.0832,0.0310,0.0522,0.0361,0.0706,True
+dev,attn-r46 epoch 3 vs base model,100,0.0503,0.0310,0.0193,0.0076,0.0311,True
+dev,attn-r46: epoch 20 vs 3,100,0.0832,0.0503,0.0329,0.0175,0.0508,True
+dev,epoch 20: all-linear vs qv,100,0.0837,0.0588,0.0249,0.0088,0.0416,True
+dev,epoch 20: attn-r46 vs all-linear,100,0.0832,0.0837,-0.0005,-0.0187,0.0183,False
+dev,epoch 20: ffn-r24 vs all-linear,100,0.0917,0.0837,0.0080,-0.0064,0.0219,False
+dev,epoch 20: qv-r92 vs all-linear,100,0.0677,0.0837,-0.0160,-0.0312,-0.0010,True
 dev,epoch 3: all-linear vs qv,100,0.0574,0.0545,0.0028,-0.0111,0.0168,False
-dev,qv epoch 20 vs base model,100,0.0588,0.0310,0.0277,0.0144,0.0422,True
-dev,qv epoch 3 vs base model,100,0.0545,0.0310,0.0235,0.0107,0.0373,True
-dev,qv: epoch 20 vs 3,100,0.0588,0.0545,0.0042,-0.0104,0.0200,False
-train256,all-linear epoch 20 vs base model,256,0.9752,0.1195,0.8556,0.8300,0.8797,True
-train256,all-linear epoch 3 vs base model,256,0.2059,0.1195,0.0863,0.0649,0.1087,True
-train256,all-linear: epoch 20 vs 3,256,0.9752,0.2059,0.7693,0.7402,0.7976,True
-train256,epoch 20: all-linear vs qv,256,0.9752,0.5460,0.4292,0.3877,0.4692,True
-train256,epoch 3: all-linear vs qv,256,0.2059,0.1611,0.0447,0.0244,0.0660,True
-train256,qv epoch 20 vs base model,256,0.5460,0.1195,0.4264,0.3883,0.4656,True
-train256,qv epoch 3 vs base model,256,0.1611,0.1195,0.0416,0.0249,0.0581,True
-train256,qv: epoch 20 vs 3,256,0.5460,0.1611,0.3848,0.3469,0.4228,True
+dev,epoch 3: attn-r46 vs all-linear,100,0.0503,0.0574,-0.0071,-0.0153,0.0010,False
+dev,epoch 3: ffn-r24 vs all-linear,100,0.0682,0.0574,0.0108,-0.0023,0.0247,False
+dev,epoch 3: qv-r92 vs all-linear,100,0.0447,0.0574,-0.0127,-0.0246,-0.0015,True
+dev,ffn-r24 epoch 20 vs base model,100,0.0917,0.0310,0.0606,0.0449,0.0780,True
+dev,ffn-r24 epoch 3 vs base model,100,0.0682,0.0310,0.0371,0.0226,0.0528,True
+dev,ffn-r24: epoch 20 vs 3,100,0.0917,0.0682,0.0235,0.0063,0.0403,True
+dev,qv epoch 20 vs base model,100,0.0588,0.0310,0.0277,0.0146,0.0427,True
+dev,qv epoch 3 vs base model,100,0.0545,0.0310,0.0235,0.0109,0.0376,True
+dev,qv-r92 epoch 20 vs base model,100,0.0677,0.0310,0.0367,0.0240,0.0515,True
+dev,qv-r92 epoch 3 vs base model,100,0.0447,0.0310,0.0136,0.0021,0.0255,True
+dev,qv-r92: epoch 20 vs 3,100,0.0677,0.0447,0.0230,0.0085,0.0397,True
+dev,qv: epoch 20 vs 3,100,0.0588,0.0545,0.0042,-0.0104,0.0202,False
+train256,all-linear epoch 20 vs base model,256,0.9752,0.1195,0.8556,0.8294,0.8798,True
+train256,all-linear epoch 3 vs base model,256,0.2059,0.1195,0.0863,0.0649,0.1085,True
+train256,all-linear: epoch 20 vs 3,256,0.9752,0.2059,0.7693,0.7393,0.7968,True
+train256,attn-r46 epoch 20 vs base model,256,0.9388,0.1195,0.8193,0.7877,0.8504,True
+train256,attn-r46 epoch 3 vs base model,256,0.2027,0.1195,0.0832,0.0640,0.1027,True
+train256,attn-r46: epoch 20 vs 3,256,0.9388,0.2027,0.7361,0.7016,0.7691,True
+train256,epoch 20: all-linear vs qv,256,0.9752,0.5460,0.4292,0.3870,0.4701,True
+train256,epoch 20: attn-r46 vs all-linear,256,0.9388,0.9752,-0.0364,-0.0659,-0.0080,True
+train256,epoch 20: ffn-r24 vs all-linear,256,0.9650,0.9752,-0.0101,-0.0343,0.0141,False
+train256,epoch 20: qv-r92 vs all-linear,256,0.9657,0.9752,-0.0094,-0.0362,0.0167,False
+train256,epoch 3: all-linear vs qv,256,0.2059,0.1611,0.0447,0.0243,0.0654,True
+train256,epoch 3: attn-r46 vs all-linear,256,0.2027,0.2059,-0.0031,-0.0217,0.0157,False
+train256,epoch 3: ffn-r24 vs all-linear,256,0.2031,0.2059,-0.0028,-0.0192,0.0139,False
+train256,epoch 3: qv-r92 vs all-linear,256,0.1891,0.2059,-0.0168,-0.0367,0.0025,False
+train256,ffn-r24 epoch 20 vs base model,256,0.9650,0.1195,0.8455,0.8183,0.8711,True
+train256,ffn-r24 epoch 3 vs base model,256,0.2031,0.1195,0.0835,0.0629,0.1045,True
+train256,ffn-r24: epoch 20 vs 3,256,0.9650,0.2031,0.7620,0.7317,0.7905,True
+train256,qv epoch 20 vs base model,256,0.5460,0.1195,0.4264,0.3871,0.4657,True
+train256,qv epoch 3 vs base model,256,0.1611,0.1195,0.0416,0.0249,0.0586,True
+train256,qv-r92 epoch 20 vs base model,256,0.9657,0.1195,0.8462,0.8191,0.8720,True
+train256,qv-r92 epoch 3 vs base model,256,0.1891,0.1195,0.0696,0.0507,0.0889,True
+train256,qv-r92: epoch 20 vs 3,256,0.9657,0.1891,0.7767,0.7453,0.8055,True
+train256,qv: epoch 20 vs 3,256,0.5460,0.1611,0.3848,0.3474,0.4234,True

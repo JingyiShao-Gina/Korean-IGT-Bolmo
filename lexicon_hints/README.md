@@ -154,3 +154,30 @@ python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --hints --a
 ```
 
 `--repredict` keeps the old prediction files in `old_predictions/`. Tests: 14.
+
+## Results of E4, E5 and the seeds (5 Dec, L4)
+
+Scored with `lexicon_baseline.stopped` / `score` and the paired bootstrap (10,000, seed 42); seen/unseen words and
+post-editing with `headroom.py` on each run's predictions → `results/lexicon_hints/headroom_words_similar.txt`
+(test and dev). Run folders in `results/lexicon_hints/<lang>/`.
+
+| Test (dev) | Morpheme acc. | Word acc. | chrF++ | vs E2 |
+|---|---|---|---|---|
+| Tsez E2 (seed 42) | 60.5 | 70.2 | 79.1 | |
+| Tsez **E4** (`--answer words`, after the generation fix) | **66.1** (65.2) | 79.0 | 82.2 | +5.7 [+2.4, +9.0] |
+| Jejueo E2 (seed 42) | 15.2 | 13.6 | 28.4 | |
+| Jejueo **E5** (`--similar`) | **18.9** (15.8) | 16.2 | 32.7 | +3.7 [+2.3, +5.0] |
+
+- **E4 (Tsez).** The gloss has the gold number of words in 434 of 445 sentences (E2: 363). Seen words 88.7%
+  (E2 78.8, dictionary 83.1); unseen words 22.2% (E2 11.3, E1 20.2). E4 − dictionary +24.5 [+21.4, +27.5]
+  (dev +25.1 [+22.1, +28.0]). Post-editing no longer helps: constrained + rule 65.0 (−1.1 [−4.5, +2.2]); 98.3% of
+  E4's seen-word glosses are already one of the word's training analyses.
+- **E5 (Jejueo).** Dev: +4.3 [+2.1, +6.5] and +4.0 [+1.9, +6.3] over E2 seeds 43 and 44 (seed 42 has no dev
+  predictions). Unseen words with a prefix match 5.6 → 9.3%, others 4.6 → 6.3%; the stem of unseen words is right
+  more often (28.7 → 36.6%); seen words 40.7 → 42.3%; word count unchanged (302 → 299 of 712 right). The gain is
+  mostly partial credit on unseen words. Constrained post-editing + rule: 20.8 (+1.9 [+0.6, +3.3]); on dev +1.0
+  [−1.1, +3.1]: only the seen-word step holds (+1.4 [+0.0, +2.8]), the unseen-word rule does not (−0.8).
+- **Seeds (Jejueo).** E2: 15.2 / 15.1 / 15.1 (seeds 42/43/44; mean 15.1, s.d. 0.08); E1: 13.0 / 13.1 (42/43;
+  seed 44 not downloaded yet). E2 − E1 per seed: +2.2 (42), +2.0 [+0.9, +3.1] (43). Dev (seeds 43/44): E1 9.2,
+  E2 11.5 / 11.8, dictionary 8.2.
+- Not run: E5 on Tsez, E4 on Jejueo (58% of test sentences align), jamo seeds 43/44.

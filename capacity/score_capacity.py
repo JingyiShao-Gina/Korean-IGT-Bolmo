@@ -33,7 +33,7 @@ import bootstrap_ci as bc  # noqa: E402
 
 pd = lx.pd
 LANG = "tsez"
-NAME = re.compile(r"capacity_(?P<lang>[a-z]+)_(?P<scope>[a-z-]+)_ep(?P<epoch>\d+)_(?P<split>train\d+|dev)\.csv$")
+NAME = re.compile(r"capacity_(?P<lang>[a-z]+)_(?P<scope>[a-z0-9-]+)_ep(?P<epoch>\d+)_(?P<split>train\d+|dev)\.csv$")
 
 
 def prediction_files(folders: list[Path]) -> list[tuple[Path, dict]]:
@@ -116,6 +116,8 @@ def main(argv=None):
             pairs.append(((scope, 20, split), (scope, 3, split), f"{scope}: epoch 20 vs 3"))
         if scope == "all-linear" and ("qv", ep, split) in frames:
             pairs.append(((scope, ep, split), ("qv", ep, split), f"epoch {ep}: all-linear vs qv"))
+        if scope not in ("all-linear", "qv", "base") and ("all-linear", ep, split) in frames:  # follow-up scopes
+            pairs.append(((scope, ep, split), ("all-linear", ep, split), f"epoch {ep}: {scope} vs all-linear"))
         if ep > 0 and (s0 := ("base", 0, split)) in frames:
             pairs.append(((scope, ep, split), s0, f"{scope} epoch {ep} vs base model"))
     for a, b, label in sorted(pairs, key=lambda x: (x[0][2], x[2])):

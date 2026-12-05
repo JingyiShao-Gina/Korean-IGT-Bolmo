@@ -1,0 +1,85 @@
+Same analysis as headroom.txt, on E4 (Tsez, --answer words) and E5 (Jejueo, --similar), seed 42.
+'E2' in the system names below stands for the run analysed. Dev: the same analysis on the dev predictions.
+
+######## TEST
+== tsez (E2 test predictions: bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_aligned-tsez_s42_loss-selected_step665_3shot_test.csv)
+sentences 445; input and gold have the same number of words: 435; E2 gloss has the gold number of words: 434
+morphemes correct by position 66.1; word by word 84.4 (same counting for both; the official score below may differ by rounding of joined affixes)
+[seen] n=3985: E2 88.7, dictionary 83.1, gold among training analyses 95.9, E2 output is a training analysis 98.3
+[unseen, rule applies] n=585: E2 22.2, E2 stem 60.2, rule 29.1, rule stem 78.6, rule rest 38.5
+[unseen, no prefix match] n=4: E2 25.0, E2 stem 50.0
+system (morpheme accuracy, word accuracy):
+  E2                                66.1  79.0
+  E2 + dictionary (seen)            63.8  74.2
+  E2 + rule (unseen)                65.1  79.9
+  E2 + dictionary + rule            62.8  75.1
+  E2 + constrained (seen)           66.1  79.1
+  E2 + constrained + rule           65.0  79.9
+  oracle: gold on seen words        73.7  88.6
+  oracle: gold on unseen words      87.9  88.8
+  E2 + constrained + rule - E2: -1.1 [-4.5, +2.2]
+  E2 + constrained (seen) - E2: -0.1 [-0.2, +0.1]
+  E2 + constrained (seen) - E2 + dictionary (seen): +2.2 [+1.1, +3.3]
+  E2 + rule (unseen) - E2: -1.0 [-4.2, +2.4]
+
+== jejueo (E2 test predictions: bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_similar_s42_loss-selected_step129_3shot_test.csv)
+sentences 712; input and gold have the same number of words: 412; E2 gloss has the gold number of words: 299
+morphemes correct by position 18.8; word by word 23.3 (same counting for both; the official score below may differ by rounding of joined affixes)
+[seen] n=555: E2 42.3, dictionary 77.7, gold among training analyses 81.1, E2 output is a training analysis 52.1
+[unseen, rule applies] n=443: E2 9.3, E2 stem 36.6, rule 18.3, rule stem 52.6, rule rest 32.1
+[unseen, no prefix match] n=495: E2 6.3, E2 stem 17.2
+system (morpheme accuracy, word accuracy):
+  E2                                18.9  16.2
+  E2 + dictionary (seen)            19.8  23.7
+  E2 + rule (unseen)                18.9  17.1
+  E2 + dictionary + rule            20.8  24.5
+  E2 + constrained (seen)           19.9  23.6
+  E2 + constrained + rule           20.8  24.4
+  oracle: gold on seen words        21.3  25.2
+  oracle: gold on unseen words      37.9  40.6
+  E2 + constrained + rule - E2: +1.9 [+0.6, +3.3]
+  E2 + constrained (seen) - E2: +1.0 [+0.2, +1.8]
+  E2 + constrained (seen) - E2 + dictionary (seen): +0.1 [-0.2, +0.5]
+  E2 + rule (unseen) - E2: +0.0 [-1.0, +1.1]
+
+######## DEV
+== tsez (E2 test predictions: bolmo-1b_tsez_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_aligned-tsez_s42_loss-selected_step665_3shot_test.csv)
+sentences 445; input and gold have the same number of words: 435; E2 gloss has the gold number of words: 433
+morphemes correct by position 65.2; word by word 84.2 (same counting for both; the official score below may differ by rounding of joined affixes)
+[seen] n=3990: E2 87.5, dictionary 81.4, gold among training analyses 95.2, E2 output is a training analysis 98.1
+[unseen, rule applies] n=663: E2 25.2, E2 stem 59.0, rule 27.3, rule stem 69.7, rule rest 40.0
+[unseen, no prefix match] n=5: E2 20.0, E2 stem 60.0
+system (morpheme accuracy, word accuracy):
+  E2                                65.2  77.9
+  E2 + dictionary (seen)            63.5  72.7
+  E2 + rule (unseen)                64.5  78.2
+  E2 + dictionary + rule            62.2  73.0
+  E2 + constrained (seen)           65.1  77.8
+  E2 + constrained + rule           64.6  78.2
+  oracle: gold on seen words        72.4  88.4
+  oracle: gold on unseen words      88.3  88.4
+  E2 + constrained + rule - E2: -0.6 [-3.9, +2.7]
+  E2 + constrained (seen) - E2: -0.1 [-0.4, +0.2]
+  E2 + constrained (seen) - E2 + dictionary (seen): +1.7 [+0.6, +2.6]
+  E2 + rule (unseen) - E2: -0.8 [-4.1, +2.5]
+
+== jejueo (E2 test predictions: bolmo-1b_jejueo_all_in_one_r16_lr2e-4_train3shotret_alllinear_hints_similar_s42_loss-selected_step129_3shot_test.csv)
+sentences 211; input and gold have the same number of words: 88; E2 gloss has the gold number of words: 57
+morphemes correct by position 15.7; word by word 20.6 (same counting for both; the official score below may differ by rounding of joined affixes)
+[seen] n=181: E2 47.5, dictionary 79.0, gold among training analyses 81.2, E2 output is a training analysis 51.9
+[unseen, rule applies] n=173: E2 8.7, E2 stem 26.0, rule 13.3, rule stem 44.5, rule rest 28.9
+[unseen, no prefix match] n=120: E2 4.2, E2 stem 15.0
+system (morpheme accuracy, word accuracy):
+  E2                                15.8  14.4
+  E2 + dictionary (seen)            17.0  21.7
+  E2 + rule (unseen)                15.0  15.2
+  E2 + dictionary + rule            16.7  22.5
+  E2 + constrained (seen)           17.2  21.8
+  E2 + constrained + rule           16.8  22.7
+  oracle: gold on seen words        17.1  19.9
+  oracle: gold on unseen words      26.1  30.1
+  E2 + constrained + rule - E2: +1.0 [-1.1, +3.1]
+  E2 + constrained (seen) - E2: +1.4 [+0.0, +2.8]
+  E2 + constrained (seen) - E2 + dictionary (seen): +0.2 [-0.0, +0.7]
+  E2 + rule (unseen) - E2: -0.8 [-2.5, +0.8]
+
