@@ -51,6 +51,8 @@ import score_zero_shot as sz  # noqa: E402
 import replay_loop_stop as replay  # noqa: E402
 import run_segmentation as seg  # noqa: E402  (also registers the "three_step" completion check)
 import word_format as wf  # noqa: E402  (registers the "word" completion check of --format word)
+sys.path.insert(0, str(ROOT / "multilingual"))
+import aligned_format as af  # noqa: E402  (registers the "aligned" completion check of lora_multilingual --aligned)
 
 pd = sz.pd
 rz, fast = seg.rz, replay.f
@@ -97,16 +99,32 @@ def cut(raw: str, kind: str) -> tuple[str, str]:
     return raw, "end_of_saved_output"
 
 
+ALIGNED = re.compile(r"_aligned-([a-z]+(?:-[a-z]+)*)_")
+
+
 def answer_format(path: Path) -> str:
     """'word' for runs with --format word (ICL: ..._icl<K>_word_test.csv; LoRA: run id ..._<strategy>_word_r<R>_...),
-    else 'line'."""
+    'aligned' for the languages named in a multilingual run id's '_aligned-<langs>_' tag (file names start with
+    bolmo-1b_<lang>_), else 'line'."""
+    m = ALIGNED.search(path.name)
+    if m and path.name.split("_")[1] in m.group(1).split("-"):
+        return "aligned"
     return "word" if re.search(r"_icl\d+_word_|_(?:all_in_one|step_by_step)_word_r\d+_", path.name) else "line"
+
+
+def stop_kind(strategy: str, fmt: str) -> str:
+    """Completion rule (rz.is_complete kind) of a result file."""
+    if strategy == "three_step_seg":
+        return "three_step"
+    return {"word": wf.KIND, "aligned": af.KIND}.get(fmt, "all_in_one")
 
 
 def parse(strategy: str, completion: str, fmt: str = "line") -> tuple[str, str, str]:
     """(pred_transliteration, pred_gloss, parse_status), as the runner stores them."""
     if fmt == "word":
         return wf.parse_word(completion)
+    if fmt == "aligned":
+        return af.parse_aligned(completion)
     if strategy == "all_in_one":
         return rz.parse_all_in_one(completion)
     if strategy == "step_by_step":
@@ -128,7 +146,7 @@ def files(langs):
 def rescore(lang: str, strategy: str, f: Path) -> list[dict]:
     df = pd.read_csv(f, dtype=str, keep_default_na=False)
     fmt = answer_format(f)
-    kind = "three_step" if strategy == "three_step_seg" else (wf.KIND if fmt == "word" else "all_in_one")
+    kind = stop_kind(strategy, fmt)
     cuts = [cut(raw, kind) for raw in df.raw_output]
     new = df.copy()
     parsed = [parse(strategy, t, fmt) for t, _ in cuts]

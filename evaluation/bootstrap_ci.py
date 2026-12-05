@@ -165,7 +165,7 @@ def per_sentence(lang: str, path: str, strategy: str) -> dict[str, np.ndarray]:
     """Per test row: positional-correct morphemes, gold morphemes, bag overlap, predicted morphemes."""
     df = pd.read_csv(ROOT / path, dtype=str, keep_default_na=False)
     fmt = rs.answer_format(Path(path))  # "word" for --format word runs: their own stop rule and parser
-    kind = "three_step" if strategy == "three_step_seg" else (rs.wf.KIND if fmt == "word" else "all_in_one")
+    kind = rs.stop_kind(strategy, fmt)
     preds = [rs.parse(strategy, rs.cut(raw, kind)[0], fmt)[1] for raw in df.raw_output]
     golds = list(df.gold_gloss)
     if sz.manifest_for(lang).get("gloss_affixes_detached", False):

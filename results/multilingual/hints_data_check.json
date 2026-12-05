@@ -1,0 +1,176 @@
+{
+  "settings": {
+    "A": {
+      "run_id": "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_s42",
+      "max_seq_bytes": 4096,
+      "per_language": {
+        "ainu": {
+          "train_examples": 6692,
+          "aligned_format_examples": 0,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 3782,
+          "left_out_dev_test_text": 34,
+          "dev_examples": 218
+        },
+        "tsez": {
+          "train_examples": 3546,
+          "aligned_format_examples": 0,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 3842,
+          "left_out_dev_test_text": 11,
+          "dev_examples": 444
+        },
+        "jejueo": {
+          "train_examples": 686,
+          "aligned_format_examples": 0,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 2210,
+          "left_out_dev_test_text": 18,
+          "dev_examples": 211
+        }
+      },
+      "train_examples": 10924,
+      "optimizer_steps": 2049,
+      "checkpoint_steps": [
+        683,
+        1366,
+        2049
+      ]
+    },
+    "B": {
+      "run_id": "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_aligned-tsez-jejueo_s42",
+      "max_seq_bytes": 6144,
+      "per_language": {
+        "ainu": {
+          "train_examples": 6692,
+          "aligned_format_examples": 0,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 3782,
+          "left_out_dev_test_text": 34,
+          "dev_examples": 218
+        },
+        "tsez": {
+          "train_examples": 3546,
+          "aligned_format_examples": 3473,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 5154,
+          "left_out_dev_test_text": 11,
+          "dev_examples": 444
+        },
+        "jejueo": {
+          "train_examples": 686,
+          "aligned_format_examples": 360,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 2210,
+          "left_out_dev_test_text": 18,
+          "dev_examples": 211
+        }
+      },
+      "train_examples": 10924,
+      "optimizer_steps": 2049,
+      "checkpoint_steps": [
+        683,
+        1366,
+        2049
+      ]
+    },
+    "C": {
+      "run_id": "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_hints-tsez-jejueo_s42",
+      "max_seq_bytes": 6144,
+      "per_language": {
+        "ainu": {
+          "train_examples": 6692,
+          "aligned_format_examples": 0,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 3782,
+          "left_out_dev_test_text": 34,
+          "dev_examples": 218
+        },
+        "tsez": {
+          "train_examples": 3545,
+          "aligned_format_examples": 0,
+          "left_out_too_long": 1,
+          "longest_example_bytes": 6475,
+          "left_out_dev_test_text": 11,
+          "dev_examples": 444
+        },
+        "jejueo": {
+          "train_examples": 686,
+          "aligned_format_examples": 0,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 3296,
+          "left_out_dev_test_text": 18,
+          "dev_examples": 211
+        }
+      },
+      "train_examples": 10923,
+      "optimizer_steps": 2049,
+      "checkpoint_steps": [
+        683,
+        1365,
+        2049
+      ]
+    },
+    "D": {
+      "run_id": "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_hints-tsez-jejueo_aligned-tsez-jejueo_s42",
+      "max_seq_bytes": 6144,
+      "per_language": {
+        "ainu": {
+          "train_examples": 6692,
+          "aligned_format_examples": 0,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 3782,
+          "left_out_dev_test_text": 34,
+          "dev_examples": 218
+        },
+        "tsez": {
+          "train_examples": 3545,
+          "aligned_format_examples": 3472,
+          "left_out_too_long": 1,
+          "longest_example_bytes": 6820,
+          "left_out_dev_test_text": 11,
+          "dev_examples": 444
+        },
+        "jejueo": {
+          "train_examples": 686,
+          "aligned_format_examples": 360,
+          "left_out_too_long": 0,
+          "longest_example_bytes": 3296,
+          "left_out_dev_test_text": 18,
+          "dev_examples": 211
+        }
+      },
+      "train_examples": 10923,
+      "optimizer_steps": 2049,
+      "checkpoint_steps": [
+        683,
+        1365,
+        2049
+      ]
+    }
+  },
+  "leakage": {
+    "tsez": {
+      "hint_source_rows": 3547,
+      "rows_left_out_dev_test_text": 11,
+      "eval_rows_sharing_an_id_with_a_hint_row": 890,
+      "a_train_rows_checked": 150,
+      "a_mismatching_words": 0,
+      "b_eval_words_checked": 3196,
+      "b_mismatching_words": 0,
+      "c_retrieval_self_or_same_text": 0,
+      "d_info_prompts_containing_own_answer_via_near_duplicates": 0
+    },
+    "jejueo": {
+      "hint_source_rows": 686,
+      "rows_left_out_dev_test_text": 18,
+      "eval_rows_sharing_an_id_with_a_hint_row": 0,
+      "a_train_rows_checked": 150,
+      "a_mismatching_words": 0,
+      "b_eval_words_checked": 1578,
+      "b_mismatching_words": 0,
+      "c_retrieval_self_or_same_text": 0,
+      "d_info_prompts_containing_own_answer_via_near_duplicates": 0
+    }
+  }
+}

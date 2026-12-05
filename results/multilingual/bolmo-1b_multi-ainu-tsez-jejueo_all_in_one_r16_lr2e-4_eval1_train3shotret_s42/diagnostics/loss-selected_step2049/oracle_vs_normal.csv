@@ -1,0 +1,4 @@
+language,rows,oracle_morph_acc,normal_morph_acc,oracle_minus_normal,ci_low,ci_high
+ainu,218,0.4528,0.4491,0.0037,-0.0120,0.0208
+tsez,445,0.1832,0.1845,-0.0014,-0.0093,0.0066
+jejueo,211,0.0965,0.0738,0.0227,0.0102,0.0357

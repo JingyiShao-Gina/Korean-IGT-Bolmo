@@ -112,7 +112,7 @@ def stopped(lang: str, strategy: str, f: Path) -> pd.DataFrame:
     """The result file with the loop-stopped answer of every row, as rescore_loop_stop.rescore computes it."""
     df = pd.read_csv(f, dtype=str, keep_default_na=False)
     fmt = rs.answer_format(f)
-    kind = "three_step" if strategy == "three_step_seg" else (rs.wf.KIND if fmt == "word" else "all_in_one")
+    kind = rs.stop_kind(strategy, fmt)
     parsed = [rs.parse(strategy, rs.cut(raw, kind)[0], fmt) for raw in df.raw_output]
     df["pred_transliteration"] = [p[0] for p in parsed]
     df["pred_gloss"] = [p[1] for p in parsed]

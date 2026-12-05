@@ -1,0 +1,67 @@
+{
+  "sessions": [
+    {
+      "run_id": "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_s42",
+      "checkpoint": 2049,
+      "selection": "loss-selected",
+      "parts": [
+        "loss",
+        "train"
+      ],
+      "dtype": "torch.float32",
+      "training_dtype": "torch.bfloat16",
+      "train_sample": 200,
+      "sample_seed": 42,
+      "languages": {
+        "ainu": {
+          "train_sample_rows": 200,
+          "dev_rows": 218,
+          "seconds": 759.4
+        },
+        "tsez": {
+          "train_sample_rows": 200,
+          "dev_rows": 445,
+          "seconds": 1248.4
+        },
+        "jejueo": {
+          "train_sample_rows": 200,
+          "dev_rows": 211,
+          "seconds": 1335.9
+        }
+      }
+    },
+    {
+      "run_id": "bolmo-1b_multi-ainu-tsez-jejueo_all_in_one_r16_lr2e-4_eval1_train3shotret_s42",
+      "checkpoint": 2049,
+      "selection": "loss-selected",
+      "parts": [
+        "dev",
+        "oracle"
+      ],
+      "dtype": "torch.float32",
+      "training_dtype": "torch.bfloat16",
+      "train_sample": 200,
+      "sample_seed": 42,
+      "languages": {
+        "ainu": {
+          "train_sample_rows": 200,
+          "dev_rows": 218,
+          "dev_predictions": "generated (torch.float32)",
+          "seconds": 639.6
+        },
+        "tsez": {
+          "train_sample_rows": 200,
+          "dev_rows": 445,
+          "dev_predictions": "generated (torch.float32)",
+          "seconds": 2292.9
+        },
+        "jejueo": {
+          "train_sample_rows": 200,
+          "dev_rows": 211,
+          "dev_predictions": "generated (torch.float32)",
+          "seconds": 2742.5
+        }
+      }
+    }
+  ]
+}
