@@ -416,19 +416,18 @@ analyse many of them.
 
 \subsection{What E2 still loses}
 \label{sec:remaining}
-Repeating the diagnosis on E2 reveals two losses. \textbf{The answer loses words.} Take the Tsez sentence
-meaning `What a surprise, he said surprisedly':
-
-{\footnotesize\noindent\begin{tabular}{@{}l@{\ \ }l@{}}
-Gold & DEM2.IISG what \textbf{wonder-QUOT} surprise\\[-1pt]
- & become-PFV.CVB remain-PST.UNW DEM2.ISG\\
-E2 & DEM2.IISG what surprise become-PFV.CVB\\[-1pt]
- & remain-PFV.CVB DEM2.ISG\\
-\end{tabular}}
-
-\noindent E2 leaves out the third word. Morpheme accuracy compares morphemes by position, so from there on every
-gloss is compared with the wrong gold word: only the first two words line up, although E2 has five of the
-seven glosses. In 82 of 445 Tsez test
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_shift.pdf}
+\caption{One lost word costs the rest of the sentence. A Tsez test sentence meaning `What a surprise, he said
+surprisedly', scored word by word at the same position. E2 leaves out \emph{wonder-QUOT}; arrows show the gold
+word that an E2 word actually matches. E3, answering one line per word, keeps the positions.}
+\label{fig:shift}
+\end{figure}
+Repeating the diagnosis on E2 reveals two losses. \textbf{The answer loses words} (Figure~\ref{fig:shift}).
+In a Tsez sentence meaning `What a surprise, he said surprisedly', E2 leaves out the third word. Morpheme
+accuracy compares morphemes by position, so from there on every gloss is compared with the wrong gold word: only
+the first two words line up, although E2 has five of the seven glosses. In 82 of 445 Tsez test
 sentences, E2's gloss has the wrong number of words; scored word by word, the same answers would reach 74.6\%.
 Where the word count is right, E2 glosses 88.6\% of seen words correctly, more than the dictionary: the model
 knows the words, and its answer format loses them. \textbf{Unseen words are mostly known stems with other
@@ -437,7 +436,7 @@ the gloss from the one with the longest common ending. It glosses 29.1\% of unse
 11.3\%. Each finding suggests a fix.
 
 \textbf{E3: answer word by word.} E3 answers with one line per input word (``2.~maxšel = skill''), so the gloss
-cannot lose or add a word; on the sentence above it gets six of the seven words right. On Tsez, E3 reaches 66.1\% (dev 65.2\%), 5.7 points above E2, 24.5 above the
+cannot lose or add a word; on the sentence of Figure~\ref{fig:shift} it gets six of the seven words right. On Tsez, E3 reaches 66.1\% (dev 65.2\%), 5.7 points above E2, 24.5 above the
 dictionary and 4.5 above E1 combined with the dictionary. The gloss now has the right number of words in 434 of
 445 sentences (E2: 363). The gain is not an artefact of the metric: word accuracy rises from 70.2 to 79.0\% and
 chrF++ from 79.1 to 82.2 (Table~\ref{tab:metrics}). Seen words are right 88.7\% of the time, above the dictionary (83.1\%), and unseen words
