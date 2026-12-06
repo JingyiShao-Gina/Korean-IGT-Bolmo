@@ -653,10 +653,9 @@ the lexicon findings need not be specific to byte-level models. Most runs use on
 three (Tsez \Hints{}; Jejueo \Cap{}, \Hints{} and jamo), the standard deviation is at most 0.9 points, and our
 intervals cover test-sentence sampling. The capacity test (256 Tsez sentences, one seed) does not separate
 capacity from learning speed, and the fixes are cumulative: we did not train the standard adapter with hints, so
-the interaction of capacity and hints is not isolated. \Words{}, \Sim{} and the post-editing were designed after
-an error analysis of \Hints{} on test; test data are used neither for training nor for checkpoint or
-hyperparameter selection, and the gains of \Words{} and
-\Sim{} hold on dev, while the unseen-word rule's do not. The hint-based fixes need word-aligned sentences, so Ainu
+the interaction of capacity and hints is not isolated. The subsequent interventions were informed by exploratory test-set error analysis, without using test
+data for training, checkpoint selection or hyperparameter selection. The gains from \Words{} and \Sim{} were also
+observed on dev, whereas the additional post-editing gain on Jejueo was not confirmed there. The hint-based fixes need word-aligned sentences, so Ainu
 stops at \Cap{}, and \Words{} (Tsez) and \Sim{} (Jejueo) are each run on one language; the Latin-input comparison
 covers Tsez only, whose Cyrillic re-encodes the Latin without loss; scripts that lose distinctions, possibly
 Ainu Katakana, remain untested, and the in-context examples still show some Latin forms. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}) and may
