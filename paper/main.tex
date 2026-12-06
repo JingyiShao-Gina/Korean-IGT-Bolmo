@@ -587,8 +587,9 @@ is a diagnostic upper bound: the transcription is what a project would otherwise
 With hints, accuracy changes by only +0.7 points\ci{$-$2.2}{3.7}, which rules out gains above 3.7 points (dev:
 56.0 vs 57.3--59.4\%);\footnote{On unseen words, whose hints show no transliteration, Latin and Cyrillic input do not
 differ significantly either (9.5 vs 11.2\%, $-$1.7\ci{$-$4.1}{0.7}).} \predtext{without hints, by +0.5
-points\ci{$-$2.5}{3.5}.} The model now only copies the transliteration (99.4\% of words right; Cyrillic input:
-95.6\%), yet its glosses do not improve: reading Cyrillic costs nothing measurable.
+points\ci{$-$2.5}{3.5}.} With hints and Latin input, the model only copies the transliteration (99.4\% of words right; Cyrillic input:
+95.6\%), yet its glosses do not improve. Reading Cyrillic has no significant cost; since Tsez Cyrillic is a
+lossless re-encoding of the Latin, this says nothing yet about scripts that lose distinctions.
 
 \textbf{Jamo input.} Hangul writes each syllable as one character, so a stem--suffix boundary can fall inside a
 character. Jejueo \emph{uri} `we' with the topic suffix \emph{-n} is written in two characters, the second fusing
@@ -608,9 +609,8 @@ standard adapter does not acquire is the arbitrary pairing of word forms with gl
 from one example. With the fixes, about four in five Tsez words are glossed correctly (word accuracy 79.0\%), and most remaining
 errors on known words are a choice between the word's analyses; whether this saves time is for a user study.
 Jejueo marks where word-level knowledge stops: few seen words (37\%), a small training set split by recording,
-the hardest IPA, poor word alignment and varying spelling. Every fix still helps there, yet the dictionary gets more whole words right (18.5 vs 16.2\%). The fixes (a larger adapter, word hints,
-word-by-word answers) would apply equally to a subword model: a byte-level model's advantage is that it reads any
-script without preparation, and the lexicon problem arises regardless.
+the hardest IPA, poor word alignment and varying spelling. Every fix still helps there, yet the dictionary gets more whole words right (18.5 vs 16.2\%). The byte-level design is what lets the model
+read any script without preparation; the lexical bottleneck and its fixes need not depend on it.
 
 \textbf{Words first, then morphology.} Our fixes work on words because that is where the standard model fails
 first: it misglosses even words seen 20 times or more (\S\ref{sec:diag}). They do not trade morphology for memory. For unseen Tsez
@@ -658,7 +658,8 @@ an error analysis of \Hints{} on test; test data are used neither for training n
 hyperparameter selection, and the gains of \Words{} and
 \Sim{} hold on dev, while the unseen-word rule's do not. The hint-based fixes need word-aligned sentences, so Ainu
 stops at \Cap{}, and \Words{} (Tsez) and \Sim{} (Jejueo) are each run on one language; the Latin-input comparison
-covers Tsez only, and its in-context examples still show some Latin forms. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}) and may
+covers Tsez only, whose Cyrillic re-encodes the Latin without loss; scripts that lose distinctions, possibly
+Ainu Katakana, remain untested, and the in-context examples still show some Latin forms. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}) and may
 be more regular than text written by speakers; the Jejueo spelling case (\S\ref{sec:remaining}) shows the effect
 of variation. The unseen-word analysis tells lexical from grammatical morphemes by letter case, an approximation.
 For Tsez and Ainu, test sentences may share texts or speakers with training sentences, and the zero-shot LoRA runs
@@ -684,7 +685,7 @@ project's own hardware, so the data need not leave the project.
 \label{app:prompt}
 All runs use this prompt; \{language\} is filled in, and the three retrieved examples are written in the same
 format as the sentence:
-\begin{footnotesize}
+\begin{scriptsize}
 \begin{verbatim}
 You are a linguist specializing in interlinear
 glossed text (IGT).
@@ -710,7 +711,7 @@ most frequent first):
 2. <word>: (not in the training data)]
 Transliteration:
 \end{verbatim}
-\end{footnotesize}
+\end{scriptsize}
 \Words{} replaces the answer instruction by ``Answer after Transliteration: with one line per word listed under
 Words:, in the same order: the word's number, its transliteration, `` = '', its gloss'' and is trained to answer
 \texttt{1.~<translit> = <gloss>} for each word; at test time, generation starts after ``\texttt{1.}''. \Sim{} extends the line of a word without analyses:
