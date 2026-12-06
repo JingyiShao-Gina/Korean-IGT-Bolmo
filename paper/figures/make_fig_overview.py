@@ -33,7 +33,7 @@ def main():
     plt.rcParams.update({"font.size": 8, "font.family": "serif", "axes.edgecolor": MUTED, "axes.labelcolor": INK,
                          "xtick.color": MUTED, "ytick.color": MUTED, "axes.spines.top": False,
                          "axes.spines.right": False})
-    fig, ax = plt.subplots(figsize=(3.2, 2.7))
+    fig, ax = plt.subplots(figsize=(3.2, 2.45))
     ax.axhline(0, color=DIC, ls="--", lw=1.2, zorder=1)
     for lang, col, mk, ys, dic, offs in ROWS:
         d = [v - dic for v in ys]
