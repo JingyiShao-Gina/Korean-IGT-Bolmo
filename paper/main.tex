@@ -427,7 +427,7 @@ schedule and checkpoint rule. Table~\ref{tab:fix} gives all results.
 \textbf{\Cap{}: a larger adapter.} With LoRA on all linear layers and nothing else changed, Tsez accuracy rises from
 12.1 to 39.9\% and Jejueo from 8.8 to 13.0\%, above the multilingual model. As the diagnosis predicts, the gain is
 largest on seen words (Tsez 13.8$\rightarrow$49.2\%), and frequent words now approach the dictionary
-(Figure~\ref{fig:freq}). On Ainu, \Cap{} alone reaches 63.9\%, 15.2 points above the dictionary (\Std{}: 3.5 below). Adding the
+(Figure~\ref{fig:freq}). On Ainu, \Cap{} alone reaches 63.9\%, 15.2 points above the dictionary (\Std{}: 3.4 below). Adding the
 dictionary now hurts (51.5\%): 70\% of Ainu test words are in sentences whose input and gloss words do not line
 up, and there the dictionary's glosses fall out of place. All-linear LoRA is a common recommendation
 \citep{dettmers2023qlora}; on Tsez it more than triples accuracy, and the diagnosis tells why.
