@@ -76,7 +76,7 @@ to 60.5\%; the larger adapter alone lifts Ainu from 45.3 to 63.9\%. Re-diagnosis
 bottleneck, output alignment: answering word by word brings Tsez to 66.1\%, 24.5 points above the dictionary.
 Where most test words are unseen, as in Jejueo (8.8 to 18.9\%), word-level knowledge is not enough. On Tsez,
 whose Cyrillic was derived from the Latin by rule, Latin input brings no significant gain over the original
-script \predtext{with or without word hints}, and spelling Hangul out as jamo helps transcription but not glossing. We end with practical recommendations for documentation projects.
+script once word hints are supplied, and spelling Hangul out as jamo helps transcription but not glossing. We end with practical recommendations for documentation projects.
 \end{abstract}
 
 \section{Introduction}
@@ -122,7 +122,7 @@ word--gloss pairs; the multilingual gain is mostly more training.
 alignment limits the model, then unseen words, which word-level knowledge does not solve. Tsez rises from 12.1 to
 66.1\%, Ainu from 45.3 to 63.9\% and Jejueo from 8.8 to 18.9\%.
 \item \emph{No measurable cost of the original script on Tsez} (\S\ref{sec:script}): Latin input brings no
-significant gain \predtext{with or without hints}; jamo help transcription, not glossing.
+significant gain with word hints; jamo help transcription, not glossing.
 \end{itemize}
 We release the code, prompts, predictions and the scripts behind every table and figure.\footnote{URL withheld for
 anonymous review.}
@@ -271,7 +271,7 @@ transliterations are exactly right (Ainu 23\%, Tsez 19\%, Jejueo 4.5\% of senten
 better glosses, but easy sentences would show the same pattern. We therefore intervene: on dev, we give the
 multilingual model the correct transliteration and let it write only the gloss. Accuracy does not change on Tsez
 ($-0.1$) or Ainu (+0.4) and rises slightly on Jejueo (+2.3 points), whose IPA is the hardest to produce. With a perfect
-transliteration, the glosses stay as wrong as before; \S\ref{sec:script} repeats the test on the improved models.
+transliteration, the glosses stay as wrong as before; \S\ref{sec:script} repeats the test on the improved model.
 
 \subsection{Does the model know its training data? No}
 We let the multilingual model gloss 200 sentences it was trained on. It scores almost as on new sentences on Tsez
@@ -570,29 +570,26 @@ no substantial improvement in any of the three languages; here we change the inp
 \centering\small
 \setlength{\tabcolsep}{4pt}
 \begin{adjustbox}{max width=\columnwidth}
-\begin{tabular}{@{}lrrr@{}}
+\begin{tabular}{@{}lrr@{}}
 \toprule
- & \multicolumn{2}{c}{Tsez} & Jejueo \\
-\cmidrule(lr){2-3}\cmidrule(l){4-4}
-Input field written as & \Cap & \Hints & \Hints \\
+\Hints{}, input field written as & Tsez & Jejueo \\
 \midrule
-Original script (Cyrillic / Hangul) & 39.9 & 60.5 & 15.2 \\
-Gold Latin transcription (diagnostic) & \pred{40.4} & 61.2 & -- \\
-Hangul decomposed into jamo & -- & -- & 12.5$\pm$0.2 \\
+Original script (Cyrillic / Hangul syllables) & 60.5 & 15.2 \\
+Gold Latin transcription (diagnostic) & 61.2 & -- \\
+Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \bottomrule
 \end{tabular}
 \end{adjustbox}
-\caption{Input written in another form (jamo: mean $\pm$ s.d.\ over three seeds).}
+\caption{\Hints{} with the input written in another form (jamo: mean $\pm$ s.d.\ over three seeds).}
 \label{tab:script}
 \end{table}
-\textbf{Latin input (Tsez).} We give the model the correct Latin transcription, from which the Cyrillic was derived
+\textbf{Latin input (Tsez).} We give \Hints{} the correct Latin transcription, from which the Cyrillic was derived
 by rule; the examples are still retrieved on the original script, so only how the words are written changes. This
-is a diagnostic upper bound: the transcription is what a project would otherwise have to produce. Because
-\Hints{}'s hints already show the Latin form of every seen word, we test \Cap{}, which has no hints, as well.
-With hints, accuracy changes by only +0.7 points\ci{$-$2.2}{3.7}, which rules out gains above 3.7 points (dev:
-56.0 vs 57.3--59.4\%);\footnote{On unseen words, whose hints show no transliteration, Latin and Cyrillic input do not
-differ significantly either (9.5 vs 11.2\%, $-$1.7\ci{$-$4.1}{0.7}).} \predtext{without hints, by +0.5
-points\ci{$-$2.5}{3.5}.} With hints and Latin input, the model only copies the transliteration (99.4\% of words right; Cyrillic input:
+is a diagnostic upper bound: the transcription is what a project would otherwise have to produce. Accuracy
+changes by only +0.7 points\ci{$-$2.2}{3.7}, which rules out gains above 3.7 points (dev: 56.0 vs
+57.3--59.4\%).\footnote{The hints show the Latin form of seen words; on unseen words, whose hints show none, Latin
+and Cyrillic input do not differ significantly either (9.5 vs 11.2\%, $-$1.7\ci{$-$4.1}{0.7}).} With Latin input,
+the model only copies the transliteration (99.4\% of words right; Cyrillic input:
 95.6\%), yet its glosses do not improve. Reading Cyrillic has no significant cost; since Tsez Cyrillic is a
 lossless re-encoding of the Latin, this says nothing yet about scripts that lose distinctions.
 
@@ -647,7 +644,7 @@ A 1B byte-level model can gloss small corpora directly from their original scrip
 recipe. Diagnosis, intervention and re-diagnosis showed that, in the settings we study, the bottleneck is lexical
 learning rather than transliteration, and that once the lexicon is supplied, output alignment comes next. The
 fixes raise Tsez accuracy from 12.1 to 66.1\%, 24.5 points above a dictionary built from the same data, and on
-Tsez, Latin input brings no significant gain. New words remain the open problem: the model composes glosses for
+Tsez, with word hints, Latin input brings no significant gain. New words remain the open problem: the model composes glosses for
 them but generalises endings less well than a rule over similar words, so morpheme-level knowledge (glosses of
 stems and affixes) is the natural next step.
 
@@ -661,9 +658,9 @@ the interaction of capacity and hints is not isolated. \Words{}, \Sim{} and the 
 without using test data for training, checkpoint selection or hyperparameter selection. Their gains were also
 observed on dev (post-editing \Hints{} on Tsez: +7.6 and +5.7 for two seeds), except the additional
 post-editing gain on Jejueo \Sim{}. The hint-based fixes need word-aligned sentences, so Ainu
-stops at \Cap{}, and \Words{} (Tsez) and \Sim{} (Jejueo) are each run on one language; The Latin-input comparison
-covers Tsez only, whose Cyrillic re-encodes the Latin without loss, and its in-context examples still show some
-Latin forms. Scripts that lose distinctions, possibly Ainu Katakana, remain untested. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}) and may
+stops at \Cap{}, and \Words{} (Tsez) and \Sim{} (Jejueo) are each run on one language. The Latin-input comparison
+covers Tsez only, whose Cyrillic re-encodes the Latin without loss. It uses \Hints{}, whose hints and in-context
+examples show the Latin form of many words; we did not repeat it without hints. Scripts that lose distinctions, possibly Ainu Katakana, remain untested. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}) and may
 be more regular than text written by speakers; the Jejueo spelling case (\S\ref{sec:remaining}) shows the effect
 of variation. The unseen-word analysis tells lexical from grammatical morphemes by letter case, an approximation.
 For Tsez and Ainu, test sentences may share texts or speakers with training sentences, and the zero-shot LoRA runs
@@ -876,7 +873,6 @@ Best $-$ (\Cap{} + dict.) & +4.5\,{\scriptsize[1.5, 7.5]} & +2.4\,{\scriptsize[1
 Model's choice $-$ dictionary's & +2.4\,{\scriptsize[1.3, 3.5]} & +0.0\,{\scriptsize[$-$0.4, 0.4]} \\
 Best: post-edited $-$ not & $-$1.1\,{\scriptsize[$-$4.5, 2.2]} & +1.9\,{\scriptsize[0.6, 3.3]} \\
 Best: post-edited $-$ not, dev & -- & +1.0\,{\scriptsize[$-$1.1, 3.1]} \\
-Latin $-$ Cyrillic input (\Cap) & \pred{+0.5\,{\scriptsize[$-$2.5, 3.5]}} & -- \\
 Latin $-$ Cyrillic input (\Hints) & +0.7\,{\scriptsize[$-$2.2, 3.7]} & -- \\
 Jamo $-$ Hangul syllables & -- & $-$2.5\,{\scriptsize[$-$3.6, $-$1.5]} \\
 \bottomrule
