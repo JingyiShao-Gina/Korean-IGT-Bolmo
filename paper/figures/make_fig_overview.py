@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 HERE = Path(__file__).resolve().parent
 INK, MUTED, GRID, DIC = "#1a1a1a", "#52514e", "#e4e3df", "#8a8984"
 # language, colour, marker, accuracy per step, dictionary, centre of each two-line label (offset in points)
-ROWS = [("Tsez", "#173f8a", "o", [12.1, 39.9, 60.5, 66.1], 41.6, [(11, -1), (11, -6), (12, -8), (0, -10)]),
+ROWS = [("Tsez", "#173f8a", "o", [12.1, 39.9, 60.5, 66.1], 41.6, [(11, -1), (11, -6), (7, -8), (0, -10)]),
         ("Jejueo", "#4f79c2", "s", [8.8, 13.0, 15.2, 18.9], 8.4, [(0, 8), (-8, -9), (0, -8), (0, -10)]),
         ("Ainu", "#7b9fdb", "^", [45.3, 63.9], 48.8, [(0, -9), (8, -6)])]
 TICKS = [-30, -20, -10, 0, 10, 20, 30]
