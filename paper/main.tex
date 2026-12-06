@@ -183,9 +183,7 @@ data. In the corpus glosses, one written Jejueo word can carry two gloss words (
 
 \textbf{Task.} The input is a sentence in its original script with its English translation. The output is a
 transliteration line (Latin for Ainu and Tsez, IPA for Jejueo) and a gloss line. A system never receives the
-correct transliteration; we use it only in diagnostics, marked as such. The languages differ in how much the
-training data can teach: 86--87\% of Ainu and Tsez test words occur in training, but only 37\% of Jejueo test
-words.
+correct transliteration; we use it only in diagnostics, marked as such.
 
 \section{Methods}
 \label{sec:methods}
@@ -304,8 +302,7 @@ Unseen words: multi 3-shot & 19.9 & 3.4 & 3.6 \\
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_frequency.pdf}
-\caption{Tsez word accuracy by how often the word occurs in training (95\% intervals). \Std{} barely learns
-even frequent words; \Cap{} and \Hints{} approach the dictionary (\S\ref{sec:fix}).}
+\caption{Tsez word accuracy by how often the word occurs in training (95\% intervals).}
 \label{fig:freq}
 \end{figure}
 Take a Tsez test sentence:
@@ -354,8 +351,7 @@ no LoRA (base model) & 12.0 & 3.1 & 5.4 \\
 \end{tabular}
 \end{adjustbox}
 \caption{Capacity test, 20 epochs on 256 Tsez sentences: accuracy on those sentences (Train), on 100 dev
-sentences (Dev), and on dev words that occur in the 256 sentences (Seen). A dictionary built from the same 256
-sentences glosses 76.3\% of these seen words correctly.}
+sentences (Dev), and on dev words that occur in the 256 sentences (Seen).}
 \label{tab:capacity}
 \end{table}
 To tell whether the standard adapter fails to learn the lexicon because it trains too briefly or because it is
@@ -479,8 +475,7 @@ The model, which analyses many such words without hints (\Cap{}), seems to give 
 \foreach \a/\b in {5/6, 6/7, 8/9}
   \draw[->, thick, orange!80!black] (m-\a-3.east) -- (m-\b-4.west);
 \end{tikzpicture}
-\caption{One lost word costs the rest of the sentence: a Tsez test sentence scored position by position.
-\Hints{} leaves out the third word, so every later gloss is shifted by one position (arrows).}
+\caption{One lost word costs the rest of the sentence: a Tsez test sentence scored position by position.}
 \label{fig:shift}
 \end{figure}
 Repeating the diagnosis on \Hints{} reveals two losses. \textbf{The answer loses words} (Figure~\ref{fig:shift}).
@@ -492,15 +487,15 @@ sentences, \Hints{}'s gloss has the wrong number of words; scored word by word, 
 Where the word count is right, \Hints{} glosses 88.6\% of seen words correctly, more than the dictionary: the model
 knows the words, and its answer format loses them. \textbf{Unseen words are mostly known stems with other
 endings.} A simple rule, the \emph{similar-word rule}, takes the stem from the training word with the longest common beginning and the rest of
-the gloss from the one with the longest common ending. It glosses 29.1\% of unseen Tsez words correctly, \Hints{} only
-11.3\%. Each finding suggests a fix.
+the gloss from the one with the longest common ending. It glosses 28.9\% of unseen Tsez words correctly, \Hints{} only
+11.2\%. Each finding suggests a fix.
 
 \textbf{\Words{}: answer word by word.} \Words{} answers with one line per input word (``2.~maxšel = skill''), so the gloss
 cannot lose or add a word; on the sentence of Figure~\ref{fig:shift} it gets six of the seven words right. On Tsez, \Words{} reaches 66.1\%, 5.7 points above \Hints{} (dev: 65.2\%, 5.8--7.9 above \Hints{}'s two dev seeds), 24.5 above the
 dictionary and 4.5 above \Cap{} combined with the dictionary. The gloss now has the right number of words in 434 of
 445 sentences (\Hints{}: 363). The gain is not an artefact of the metric: word accuracy rises from 70.2 to 79.0\% and
 chrF++ from 79.1 to 82.2 (Table~\ref{tab:metrics}, Appendix~\ref{app:extra}). Seen words are right 88.7\% of the time, above the dictionary (83.1\%), and unseen words
-recover from 11.3 to 22.2\%. \Words{} needs input words that align with gloss words, which holds for only 58\% of
+recover from 11.2 to 22.2\%. \Words{} needs input words that align with gloss words, which holds for only 58\% of
 Jejueo test sentences, so we do not use it there. On Ainu, too, only 33\% of training sentences align, and a
 word-by-word answer lowered accuracy by 26.2 points with the standard adapter (Appendix~\ref{app:other}).
 
@@ -623,13 +618,12 @@ words, glosses that never occur in training but have the right grammatical morph
 21\% (\Cap) and 26\% (\Words); only \Hints{}, whose ``not in the training data'' label makes the model give up on
 such words, lowers them (13\%; Appendix~\ref{app:unseen}). Storing the lexicon thus also lets the model compose.
 What it does not yet do well is generalise endings: the similar-word rule gets the grammatical morphemes of
-unseen words right more often (53 vs 31\%) and glosses more of them correctly (29.1 vs 22.2\%). Showing the model
+unseen words right more often (53 vs 31\%) and glosses more of them correctly (28.9 vs 22.2\%). Showing the model
 such similar words (\Sim) doubles the correct grammatical morphemes on Jejueo (6.9$\rightarrow$14.2\%), which
 points to morpheme-level knowledge as the next step.
 
-\textbf{Relation to prior work.} Word-by-word answers and each word's training glosses help LLM prompting
-\citep{elsner-liu-2025-prompt}, and dictionaries help glossing pipelines \citep{yang-etal-2024-multiple}. Our
-results explain why for a small fine-tuned model: the lexicon is the missing piece, and supplied during training
+\textbf{Relation to prior work.} Our results explain why word-by-word answers, gloss candidates and dictionaries
+help \citep{elsner-liu-2025-prompt,yang-etal-2024-multiple} for a small fine-tuned model: the lexicon is the missing piece, and supplied during training
 it is used reliably. Our adapter result agrees with QLoRA's recommendation, but what matters is enough trainable
 parameters more than where they sit. On the same Tsez test set, systems that read the correct Latin transcription
 reach 74.0\% morpheme accuracy (word accuracy 80.9) without pretraining, the best closed-track system of
