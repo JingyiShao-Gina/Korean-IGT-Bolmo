@@ -99,9 +99,8 @@ The first answer is disappointing. With the standard recipe, the best model stay
 each word its most frequent gloss in the training data: 18.8 vs 41.6\% morpheme accuracy on Tsez. We ask one
 question at a time, each answered by a small controlled test. Is the transliteration
 the problem? Does the model know its own training data? Which words does it get wrong? Can the adapter store what
-it has to learn? In the settings we study, the answers point to lexical learning, not transliteration: which gloss goes with
-which word. We then intervene step by step and re-diagnose the improved model, which exposes the next bottleneck
-(Figure~\ref{fig:overview}).
+it has to learn? The answers point to the lexicon: which gloss goes with which word. We then intervene step by
+step and re-diagnose the improved model each time (Figure~\ref{fig:overview}).
 
 \begin{figure}[t]
 \centering
@@ -110,18 +109,20 @@ which word. We then intervene step by step and re-diagnose the improved model, w
 \label{fig:overview}
 \end{figure}
 
-Our contributions are:
+Our contribution is the diagnosis, not new techniques: each fix is known, and we show why a small fine-tuned
+glosser needs it, what it removes and what appears next.
 \begin{itemize}\itemsep0pt
-\item \emph{A diagnosis that separates transliteration from lexical learning} (\S\ref{sec:diag}): the standard
-model transliterates most words correctly yet misglosses words it has seen many times; its adapter does not fit its training
-glosses in the training budget, unlike adapters of equal size elsewhere; and fitting sentences does not teach
-word--gloss pairs. This explains why gloss candidates, so far used in prompting \citep{elsner-liu-2025-prompt},
-matter for a small fine-tuned model.
-\item \emph{Interventions with re-diagnosis} (\S\ref{sec:fix}): each fix is known on its own; we show which
-bottleneck it removes and which appears next (output alignment). Together they raise Tsez from 12.1 to 66.1\%,
-Jejueo from 8.8 to 18.9\% and Ainu from 45.3 to 63.9\%; their effect shrinks with the share of unseen words.
-\item \emph{Implications for original-script glossing} (\S\ref{sec:script}, \S\ref{sec:discussion}): on Tsez,
-Latin input brings no significant gain \predtext{with or without hints}; jamo help transcription, not glossing; and recommendations.
+\item \emph{Lexical learning, not transliteration, limits the standard model} (\S\ref{sec:diag}): it
+transliterates most words correctly yet misglosses words it has seen many times, mostly with glosses they never
+have in training.
+\item \emph{Fitting sentences is not learning words} (\S\ref{sec:diag}): the standard adapter does not fit its
+training glosses in its budget, adapters of equal size do wherever they sit, and none of them generalises the
+word--gloss pairs; the multilingual gain is mostly more training.
+\item \emph{Each fix exposes the next bottleneck} (\S\ref{sec:fix}): once the lexicon is supplied, output
+alignment limits the model, then unseen words, which word-level knowledge does not solve. Tsez rises from 12.1 to
+66.1\%, Ainu from 45.3 to 63.9\% and Jejueo from 8.8 to 18.9\%.
+\item \emph{No measurable cost of the original script on Tsez} (\S\ref{sec:script}): Latin input brings no
+significant gain \predtext{with or without hints}; jamo help transcription, not glossing.
 \end{itemize}
 We release the code, prompts, predictions and the scripts behind every table and figure.\footnote{URL withheld for
 anonymous review.}
@@ -135,9 +136,11 @@ Latin input and large IGT collections; we test a route open to a single project 
 fine-tuned on its own data in its original script.
 
 \textbf{Lexical knowledge for glossing.} Retrieved in-context examples make general LLMs usable glossers
-\citep{ginn2024teach}. \citet{elsner-liu-2025-prompt} prompt GPT-4o word by word and add each word's gloss
-candidates (the glosses it has in the training data); \citet{yang-etal-2024-multiple} combine external dictionaries, translations and LLM post-correction.
-Both use Latin input, and neither fine-tunes an LLM. We show what limits a small fine-tuned model once such information is supplied.
+\citep{ginn2024teach}. \citet{elsner-liu-2025-prompt} prompt GPT-4o word by word with each word's gloss
+candidates and, for words not seen in training, examples of words sharing a long substring;
+\citet{yang-etal-2024-multiple} combine external dictionaries, translations and LLM post-correction. Both use Latin
+input, neither fine-tunes the model, and neither measures why the information helps. We show why a small
+fine-tuned model needs it and what remains once it has it.
 
 \textbf{Where a fine-tuned model stores knowledge.} LoRA \citep{hu2022lora} is often applied to two attention
 matrices only; QLoRA \citep{dettmers2023qlora} recommends all linear layers. Feed-forward layers act as
@@ -496,7 +499,8 @@ recover from 11.2 to 22.2\%. \Words{} needs input words that align with gloss wo
 58\%, Ainu 32\%, whose script writes person clitics as separate words, \emph{a= kor} `4.A=have'; on Ainu a word-by-word answer cost the standard adapter 26.2 points; Appendix~\ref{app:other}).
 
 \textbf{\Sim{}: similar words instead of ``not in the training data''.} For an unseen word, \Sim{}'s hint shows the two
-training words with the longest common beginning and ending, with their most frequent analysis. For example,
+training words with the longest common beginning and ending, with their most frequent analysis (close to the
+approximate matches of \citealt{elsner-liu-2025-prompt}, here as analyses used in training). For example,
 the hint for the unseen Tsez word \cyr{жедалъхортов} is:
 
 \exbox{\resizebox{\linewidth}{!}{\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lll@{}}
@@ -620,9 +624,8 @@ words, new glosses with the right grammatical morphemes rise from 2\% (\Std) to 
 less well than the similar-word rule (grammatical morphemes right: 31 vs 53\%), and showing it similar words
 (\Sim) doubles them on Jejueo (6.9$\rightarrow$14.2\%), pointing to morpheme-level knowledge as the next step.
 
-\textbf{Relation to prior work.} Our results explain why word-by-word answers, gloss candidates and dictionaries
-help \citep{elsner-liu-2025-prompt,yang-etal-2024-multiple} for a small fine-tuned model: the lexicon is the missing piece, and supplied during training
-it is used reliably. Our adapter result agrees with QLoRA's recommendation. On the same Tsez test set, the best SIGMORPHON 2023 closed-track system reads the gold Latin transcription and
+\textbf{Relation to prior work.} Supplied during training, the lexicon is used reliably, and our adapter result
+agrees with QLoRA's recommendation. On the same Tsez test set, the best SIGMORPHON 2023 closed-track system reads the gold Latin transcription and
 reaches 74.0\% (word accuracy 80.9) without pretraining \citep{ginn-etal-2023-findings}; GlossLM, pretrained on 450k
 IGT examples, reaches 83.6\% \citep{ginn-etal-2024-glosslm}. \Words{} reaches 66.1\% (word accuracy 79.0) from
 Cyrillic with neither; its gap to the closed-track system lies in morpheme, not word, accuracy.
