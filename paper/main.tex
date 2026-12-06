@@ -63,9 +63,6 @@ from the Original Script with a Small Byte-Level Model}
 \begin{document}
 \maketitle
 
-\noindent\fcolorbox{red}{white}{\parbox{0.95\columnwidth}{\small\textbf{Draft.} Numbers in \pred{red} are
-\emph{predictions} for runs still in progress (Tsez monolingual 6 epochs), and red sentences depend on them. Replace or rewrite all of them before submission.}}
-
 \begin{abstract}
 Automatic glossers expect a Latin transliteration, which documentation projects must first produce. Byte-level
 language models read any script, so they could gloss the original script directly. We fine-tune Bolmo, a
@@ -382,7 +379,7 @@ memorises sentences, not word--gloss pairs.
 \subsection{Is the multilingual gain transfer? Mostly not}
 The multilingual adapter also trains longer: about 2,050 steps against 665 (Tsez) and 129 (Jejueo) for one
 language. Trained alone for 6 epochs, Jejueo reaches 11.3\%, the same as the multilingual model (11.0);
-\predtext{Tsez reaches 18.5 (multilingual: 18.8)}. The multilingual gain lies on words seen in the language's
+Tsez reaches 17.7 (multilingual: 18.8; the difference, +1.1\ci{$-$0.3}{2.5}, is not significant). The multilingual gain lies on words seen in the language's
 \emph{own} training data (Tsez +9.9, Jejueo +9.0 points), not on unseen words. Other languages cannot teach
 those glosses: the gain is mostly more training of the same small adapter.
 
