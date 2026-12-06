@@ -1,0 +1,11 @@
+language,step,label,morpheme_accuracy
+Tsez,0,Standard,12.1
+Tsez,1,+Capacity,39.9
+Tsez,2,+Hints,60.5
+Tsez,3,+Word-by-word,66.1
+Tsez,dictionary,Dictionary,41.6
+Jejueo,0,Standard,8.8
+Jejueo,1,+Capacity,13.0
+Jejueo,2,+Hints,15.2
+Jejueo,3,+Similar,18.9
+Jejueo,dictionary,Dictionary,8.4
