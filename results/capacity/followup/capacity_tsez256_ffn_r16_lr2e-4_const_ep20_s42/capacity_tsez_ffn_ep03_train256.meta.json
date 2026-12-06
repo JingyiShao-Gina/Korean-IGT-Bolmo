@@ -1,0 +1,19 @@
+{
+  "run_id": "capacity_tsez256_ffn_r16_lr2e-4_const_ep20_s42",
+  "language": "tsez",
+  "scope": "ffn",
+  "shots": 3,
+  "epoch": 3,
+  "split": "train",
+  "dtype": "torch.bfloat16",
+  "diagnostic": true,
+  "gloss_chrfpp": 38.9847,
+  "transliteration_chrfpp": 70.4132,
+  "chrf_signature": "nrefs:1|case:mixed|eff:yes|nc:6|nw:2|space:no|version:2.6.0",
+  "n_examples": 256,
+  "parse_status_counts": {
+    "ok": 251,
+    "missing_gloss": 5
+  },
+  "truncation_rate": 0.0390625
+}

@@ -72,6 +72,17 @@ SCOPES = {
     "qv": r"model\.layers\.\d+\.self_attn\.(q_proj|v_proj)",  # = configs/lora.json adapter.target_modules_regex
     "all-linear": r"model\.layers\.\d+\.(self_attn\.(q_proj|k_proj|v_proj|o_proj)|mlp\.(gate_proj|up_proj|down_proj))",
 }
+# Follow-up (5 Dec): is it WHERE the parameters are or HOW MANY? Same test, other scopes. alpha = 2 r as r16/alpha 32.
+# Parameter counts (16 global layers, hidden 2048, feed-forward 8192): q/v r92 and attention r46 have exactly the
+# all-linear count, 12,058,624; feed-forward only has fewer at r16 (7,864,320) and
+# nearly as many at r24 (11,796,480).
+EXTRA_SCOPES = {
+    "qv-r92": (SCOPES["qv"], 92),
+    "attn-r46": (r"model\.layers\.\d+\.self_attn\.(q_proj|k_proj|v_proj|o_proj)", 46),
+    "ffn": (r"model\.layers\.\d+\.mlp\.(gate_proj|up_proj|down_proj)", 16),
+    "ffn-r24": (r"model\.layers\.\d+\.mlp\.(gate_proj|up_proj|down_proj)", 24),  # 11,796,480: close to all-linear
+}
+ALL_SCOPES = {**{k: (v, 16) for k, v in SCOPES.items()}, **EXTRA_SCOPES}
 RESUME_EVERY = 20
 
 
@@ -80,14 +91,16 @@ RESUME_EVERY = 20
 
 def settings(scope: str) -> dict:
     """configs/lora.json '3shot' settings with this test's overrides: scope, constant LR, 20 epochs."""
-    if scope not in SCOPES:
-        raise SystemExit(f"--scope: choose from {list(SCOPES)}")
+    if scope not in ALL_SCOPES:
+        raise SystemExit(f"--scope: choose from {list(ALL_SCOPES)}")
     cfg = lb.load_config()
     s = lb.run_settings(cfg, "3shot", STRATEGY, LANG, SEED, FMT)
     a, tr = s["adapter"], s["training"]
     if scope == "qv" and a["target_modules_regex"] != SCOPES["qv"]:
         raise AssertionError("the qv scope must be the existing runs' regex")
-    a["target_modules_regex"] = SCOPES[scope]
+    a["target_modules_regex"], r = ALL_SCOPES[scope]
+    if r != a["r"]:
+        a["r"], a["lora_alpha"] = r, 2 * r
     tr.update({"num_train_epochs": EPOCHS, "lr_scheduler_type": "constant_with_warmup", "warmup_steps": WARMUP_STEPS,
                "warmup_ratio": None, "eval_every_epochs": None, "resume_every_steps": RESUME_EVERY})
     s.update({"scope": scope, "run_id": f"capacity_{LANG}{N_TRAIN}_{scope}_r{a['r']}_lr{lb.fmt_lr(tr['learning_rate'])}"
@@ -391,12 +404,12 @@ def cmd_train(args) -> Path:
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["train", "base"])
-    ap.add_argument("--scope", choices=list(SCOPES), help="train: LoRA scope")
+    ap.add_argument("--scope", choices=list(ALL_SCOPES), help="train: LoRA scope")
     ap.add_argument("--out-root", default=None, help="default: <Drive>/igt-lora/capacity on Colab, else outputs/capacity")
     ap.add_argument("--smoke", action="store_true", help="pipeline check: 8 rows, 4 dev rows, 2 steps; not a result")
     args = ap.parse_args(argv)
     if args.command == "train" and not args.scope:
-        raise SystemExit("train needs --scope qv or --scope all-linear")
+        raise SystemExit(f"train needs --scope ({', '.join(ALL_SCOPES)})")
     return cmd_train(args) if args.command == "train" else cmd_base(args)
 
 

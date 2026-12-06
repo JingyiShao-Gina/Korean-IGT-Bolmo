@@ -1,0 +1,37 @@
+language,system,split,predictor,n,value,ci_low,ci_high,training_occurrences
+tsez,mono 3-shot,test,dictionary,589,0.0000,0.0000,0.0000,0 (unseen)
+tsez,mono 3-shot,test,model,589,0.2020,0.1687,0.2368,0 (unseen)
+tsez,mono 3-shot,test,model_aligned,589,0.2649,0.2293,0.3025,0 (unseen)
+tsez,mono 3-shot,test,dictionary,323,0.8050,0.7590,0.8507,1
+tsez,mono 3-shot,test,model,323,0.3096,0.2562,0.3664,1
+tsez,mono 3-shot,test,model_aligned,323,0.3932,0.3345,0.4538,1
+tsez,mono 3-shot,test,dictionary,573,0.8482,0.8147,0.8798,2-4
+tsez,mono 3-shot,test,model,573,0.2984,0.2579,0.3407,2-4
+tsez,mono 3-shot,test,model_aligned,573,0.4188,0.3782,0.4601,2-4
+tsez,mono 3-shot,test,dictionary,977,0.8444,0.8213,0.8664,5-19
+tsez,mono 3-shot,test,model,977,0.4565,0.4184,0.4949,5-19
+tsez,mono 3-shot,test,model_aligned,977,0.5998,0.5670,0.6326,5-19
+tsez,mono 3-shot,test,dictionary,2112,0.8234,0.8056,0.8407,20+
+tsez,mono 3-shot,test,model,2112,0.5881,0.5532,0.6239,20+
+tsez,mono 3-shot,test,model_aligned,2112,0.7713,0.7486,0.7926,20+
+tsez,mono 3-shot,test,dictionary,3985,0.8306,0.8177,0.8432,all seen
+tsez,mono 3-shot,test,model,3985,0.4916,0.4621,0.5224,all seen
+tsez,mono 3-shot,test,model_aligned,3985,0.6479,0.6269,0.6682,all seen
+tsez,mono 3-shot,test,dictionary,589,0.0000,0.0000,0.0000,0 (unseen)
+tsez,mono 3-shot,test,model,589,0.1121,0.0884,0.1366,0 (unseen)
+tsez,mono 3-shot,test,model_aligned,589,0.1171,0.0931,0.1414,0 (unseen)
+tsez,mono 3-shot,test,dictionary,323,0.8050,0.7590,0.8507,1
+tsez,mono 3-shot,test,model,323,0.6687,0.6062,0.7311,1
+tsez,mono 3-shot,test,model_aligned,323,0.7771,0.7276,0.8257,1
+tsez,mono 3-shot,test,dictionary,573,0.8482,0.8147,0.8798,2-4
+tsez,mono 3-shot,test,model,573,0.7609,0.7135,0.8073,2-4
+tsez,mono 3-shot,test,model_aligned,573,0.8325,0.7890,0.8732,2-4
+tsez,mono 3-shot,test,dictionary,977,0.8444,0.8213,0.8664,5-19
+tsez,mono 3-shot,test,model,977,0.7851,0.7481,0.8216,5-19
+tsez,mono 3-shot,test,model_aligned,977,0.8628,0.8358,0.8880,5-19
+tsez,mono 3-shot,test,dictionary,2112,0.8234,0.8056,0.8407,20+
+tsez,mono 3-shot,test,model,2112,0.8149,0.7870,0.8411,20+
+tsez,mono 3-shot,test,model_aligned,2112,0.8788,0.8595,0.8965,20+
+tsez,mono 3-shot,test,dictionary,3985,0.8306,0.8177,0.8432,all seen
+tsez,mono 3-shot,test,model,3985,0.7880,0.7592,0.8151,all seen
+tsez,mono 3-shot,test,model_aligned,3985,0.8600,0.8409,0.8773,all seen

@@ -1,0 +1,16 @@
+language,system,split,predictor,n,value,ci_low,ci_high,training_occurrences
+jejueo,mono 3-shot,test,dictionary,938,0.0000,0.0000,0.0000,0 (unseen)
+jejueo,mono 3-shot,test,model,938,0.0512,0.0374,0.0657,0 (unseen)
+jejueo,mono 3-shot,test,model_aligned,938,0.0693,0.0528,0.0867,0 (unseen)
+jejueo,mono 3-shot,test,dictionary,158,0.7342,0.6606,0.8039,1
+jejueo,mono 3-shot,test,model,158,0.1519,0.0980,0.2086,1
+jejueo,mono 3-shot,test,model_aligned,158,0.2025,0.1420,0.2667,1
+jejueo,mono 3-shot,test,dictionary,122,0.6967,0.6053,0.7864,2-4
+jejueo,mono 3-shot,test,model,122,0.2787,0.2000,0.3622,2-4
+jejueo,mono 3-shot,test,model_aligned,122,0.3443,0.2632,0.4286,2-4
+jejueo,mono 3-shot,test,dictionary,275,0.8218,0.7621,0.8745,5-19
+jejueo,mono 3-shot,test,model,275,0.3818,0.3207,0.4464,5-19
+jejueo,mono 3-shot,test,model_aligned,275,0.4655,0.4015,0.5296,5-19
+jejueo,mono 3-shot,test,dictionary,555,0.7694,0.7234,0.8121,all seen
+jejueo,mono 3-shot,test,model,555,0.2937,0.2527,0.3371,all seen
+jejueo,mono 3-shot,test,model_aligned,555,0.3640,0.3210,0.4096,all seen
