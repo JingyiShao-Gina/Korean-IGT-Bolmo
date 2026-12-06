@@ -591,8 +591,7 @@ Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \textbf{Latin input (Tsez).} We give \Hints{} the correct Latin transcription instead of the Cyrillic input; the
 three examples of each sentence are still retrieved on the original script, so only how the words are written
 changes. This is a diagnostic upper bound: the transcription is exactly what a project would otherwise have to
-produce. Tsez accuracy changes by only +0.7\ci{$-$2.2}{3.7}, and on dev the Latin input
-is not better either (56.0\%, against 57.3 and 59.4\% for two seeds of \Hints{}). The model now only copies the
+produce. Tsez accuracy changes by only +0.7\ci{$-$2.2}{3.7} (dev: 56.0 vs 57.3--59.4\%). The model now only copies the
 transliteration (99.4\% of words right; Cyrillic input: 95.6\%), yet its glosses do not improve: once the lexicon
 is available, reading Cyrillic costs nothing measurable.
 
@@ -663,10 +662,9 @@ recipe. A step-by-step diagnosis showed that the bottleneck is not the script bu
 learned which gloss goes with which word, and its adapter was too small to store it. Fixes that follow from the
 diagnosis, and from a second diagnosis of the improved model, raise Tsez accuracy from 12.1 to 66.1\%, 24.5
 points above a dictionary built from the same data. With the lexicon in place, the original script costs
-little compared with a Latin transcription. New words remain the open problem. Storing the lexicon also lets the
-model compose glosses for new words, but it generalises endings less well than a rule over similar words; our
-fixes supply word-level knowledge, and analysing new words will likely need morpheme-level knowledge next (glosses
-of stems and affixes).
+little compared with a Latin transcription. New words remain the open problem: the model composes glosses for
+them but generalises endings less well than a rule over similar words, so morpheme-level knowledge (glosses of
+stems and affixes) is the natural next step.
 
 \section*{Limitations}
 We study one model (Bolmo 1B) and three languages; the capacity test covers Tsez only, and the input-form
