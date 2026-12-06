@@ -19,7 +19,7 @@ INK, MUTED, GRID, DIC = "#1a1a1a", "#52514e", "#e4e3df", "#8a8984"
 ROWS = [("Tsez", "#173f8a", "o", [12.1, 39.9, 60.5, 66.1], [None, 27.8, 20.6, 5.7], 41.6,
          [(11, -1), (11, -6), (11, -8), (0, -10)]),
         ("Jejueo", "#4f79c2", "s", [8.8, 13.0, 15.2, 18.9], [None, 4.2, 2.2, 3.7], 8.4,
-         [(0, 7), (-12, -8), (-7, 8), (0, -10)]),
+         [(0, 7), (-12, -8), (7, -6), (0, -10)]),
         ("Ainu", "#7b9fdb", "^", [45.3, 63.9], [None, 18.6], 48.8, [(0, -8), (8, -6)])]
 TICKS = [-30, -20, -10, 0, 10, 20, 30]
 
@@ -48,15 +48,13 @@ def main():
     ax.legend(loc="upper left", frameon=False, fontsize=6, handlelength=1.8, borderaxespad=0.2, labelspacing=0.35,
               labelcolor=INK)
     ax.set_yticks(TICKS, [minus(f"{t:+d}") if t else "0" for t in TICKS], fontsize=6.5)
-    ax.annotate("dictionary", (0, 0), xycoords=("axes fraction", "data"), xytext=(-3.5, -4.5),
-                textcoords="offset points", ha="right", va="top", fontsize=5.5, color=MUTED, style="italic")
+    ax.annotate("dictionary", (0, 0), xycoords=("axes fraction", "data"), xytext=(-3, -3.8),
+                textcoords="offset points", ha="right", va="top", fontsize=5, color=MUTED, style="italic")
     ax.set_xticks(range(4), ["Standard", "+Capacity", "+Hints", "+Word-by-word (Tsez)\n+Similar (Jejueo)"],
                   fontsize=6, rotation=20, ha="right", rotation_mode="anchor")
     ax.set_xlim(-0.55, 3.4)
     ax.set_ylim(-34, 36)
-    # axis title above the plot (horizontal), so it sits right next to the axis it names
-    ax.text(0, 1.03, "Points above the dictionary", transform=ax.transAxes, ha="left", va="bottom", fontsize=7,
-            color=INK)
+    ax.set_ylabel("Points above the dictionary", color=INK, fontsize=7.5, labelpad=11)
     ax.grid(axis="y", color=GRID, lw=0.6)
     ax.set_axisbelow(True)
     fig.tight_layout(pad=0.3)
