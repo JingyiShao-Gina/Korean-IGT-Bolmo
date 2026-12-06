@@ -74,7 +74,7 @@ learned which gloss goes with which word, and its standard LoRA adapter is too s
 data. Enlarging the adapter and listing each word's gloss candidates from the training data in the prompt raise
 Tsez accuracy from 12.1 to 60.5\%; the larger adapter alone lifts Ainu from 45.3 to 63.9\%. A second diagnosis shows that the model now knows most words but loses them in its answer;
 answering word by word brings Tsez to 66.1\%, 24.5 points above the dictionary. Where most words are new, as in
-Jejueo, gains are smaller (8.8 to 18.9\%): new words remain the open problem. Glossing from the original
+Jejueo, gains are smaller (8.8 to 18.9\%): new words remain the open problem. On Tsez, glossing from the original
 script is then as accurate as glossing from a Latin transcription, and spelling Hangul out letter by letter
 (jamo) helps transcription but not glossing. We end with practical recommendations for documentation projects.
 \end{abstract}
@@ -118,7 +118,7 @@ is too small to fit the lexicon in its training budget (\S\ref{sec:diag}).
 \item Fixes that follow from the diagnosis. Each is known on its own; we show which bottleneck each addresses
 and by how much. Together they raise Tsez accuracy from 12.1 to 66.1\%, Jejueo from 8.8 to 18.9\% and Ainu from 45.3 to 63.9\%
 (\S\ref{sec:fix}).
-\item An answer to the original question: once the lexicon is fixed, the original script costs little
+\item An answer to the original question: once the lexicon is fixed, the original script costs (on Tsez) little
 or nothing compared with a Latin transcription, and spelling Hangul syllables out as jamo helps transcription
 but not glossing (\S\ref{sec:script});
 and recommendations for documentation projects (\S\ref{sec:discussion}).
@@ -167,10 +167,11 @@ Jejueo & Hangul & IPA & 704 / 211 / 712 & 37\% \\
 We use three corpora from documentation projects (Table~\ref{tab:data}). \textbf{Tsez} (Nakh-Daghestanian) is
 written in Cyrillic; we use the GlossLM split \citep{ginn-etal-2024-glosslm} of the SIGMORPHON 2023 data.
 \textbf{Ainu} (Hokkaido) is written in Katakana; the data come from the Glossed Audio Corpus of Ainu Folklore
-\citep{nakagawa-etal-ainu} via the Fieldwork corpus \citep{he-etal-2024-wav2gloss}. \textbf{Jejueo} (Koreanic):
-the recordings and glosses come from DoReCo via the same Fieldwork corpus. The original data have only an IPA
-transcription; the Hangul input of the version we use was added by its creators, who generated it with Gemini 2.5
-Flash and report that Korean speakers reviewed it. Glosses are unsegmented: one gloss word per input word, with
+\citep{nakagawa-etal-ainu} via the Fieldwork corpus \citep{he-etal-2024-wav2gloss}. \textbf{Jejueo} (Koreanic) is
+written in Hangul; its recordings and glosses come from DoReCo via the same Fieldwork corpus. These sources give a
+transcription; the version we use adds the script, made by its creators from the transcription: by rule (Tsez), by
+automatic conversion checked against the corpus's own Katakana (Ainu), and with Gemini 2.5 Flash, reviewed by
+Korean speakers (Jejueo). Glosses are unsegmented: one gloss word per input word, with
 morphemes joined by hyphens.\footnote{Ainu and Jejueo glosses often write affixes as separate tokens, which we
 re-attach for word-level analysis.}
 
@@ -221,7 +222,7 @@ model's gloss otherwise.
 \textbf{Evaluation.} Morpheme accuracy is the share of gold morphemes glossed correctly at their position (the
 shared-task metric); word accuracy and chrF++ \citep{popovic-2017-chrf} are in Appendix~\ref{app:extra}.
 A word is \emph{seen} if it occurs in the training data and \emph{unseen} otherwise; word-level analyses use the
-sentences whose input and gloss have the same number of words (Tsez 98\%, Jejueo 58\%). We call a difference
+sentences whose input and gloss have the same number of words (Ainu 32\%, Tsez 98\%, Jejueo 58\%). We call a difference
 significant when its 95\% paired bootstrap interval over test sentences \citep{koehn-2004-statistical} excludes
 zero; all intervals are in Table~\ref{tab:ci} (Appendix~\ref{app:extra}).
 
@@ -379,7 +380,7 @@ memorises sentences, not word--gloss pairs.
 \subsection{Is the multilingual gain transfer? Mostly not}
 The multilingual adapter also trains longer: about 2,050 steps against 665 (Tsez) and 129 (Jejueo) for one
 language. Trained alone for 6 epochs, Jejueo reaches 11.3\%, the same as the multilingual model (11.0);
-Tsez reaches 17.7 (multilingual: 18.8; the difference, +1.1\ci{$-$0.3}{2.5}, is not significant). The multilingual gain lies on words seen in the language's
+Tsez reaches 17.7 (multilingual: 18.8; +1.1\ci{$-$0.3}{2.5}, not significant). The multilingual gain lies on words seen in the language's
 \emph{own} training data (Tsez +9.9, Jejueo +9.0 points), not on unseen words. Other languages cannot teach
 those glosses: the gain is mostly more training of the same small adapter.
 
@@ -426,10 +427,9 @@ schedule and checkpoint rule. Table~\ref{tab:fix} gives all results.
 12.1 to 39.9\% and Jejueo from 8.8 to 13.0\%, above the multilingual model. As the diagnosis predicts, the gain is
 largest on seen words (Tsez 13.8$\rightarrow$49.2\%), and frequent words now approach the dictionary
 (Figure~\ref{fig:freq}). On Ainu, \Cap{} alone reaches 63.9\%, 15.2 points above the dictionary (\Std{}: 3.5 below). Adding the
-dictionary now hurts (51.5\%): in 70\% of Ainu test words, input and gloss words do not line up, and there the
-dictionary's glosses fall out of place.
-All-linear LoRA is a common recommendation \citep{dettmers2023qlora}; here it more than triples accuracy, and
-the diagnosis tells why.
+dictionary now hurts (51.5\%): 70\% of Ainu test words are in sentences whose input and gloss words do not line
+up, and there the dictionary's glosses fall out of place. All-linear LoRA is a common recommendation
+\citep{dettmers2023qlora}; on Tsez it more than triples accuracy, and the diagnosis tells why.
 
 \textbf{\Hints{}: show the model the lexicon.} If word knowledge is missing, supplying it should help. For the Tsez
 sentence of \S\ref{sec:seenwords}, \Hints{}'s prompt adds before the answer (\S\ref{sec:methods}):
@@ -446,10 +446,9 @@ Words:\\
 (57.7\% in \Std, 19.9\% in \Cap{}, 1.7\% in \Hints{}; Table~\ref{tab:errors}). Adding the dictionary afterwards no longer helps:
 the model has absorbed what the dictionary knows. It does not yet go beyond it, though: on both Tsez and Jejueo, \Hints{} is no better than \Cap{}
 combined with the dictionary (60.5 vs 61.6\%, 15.2 vs 16.5\%). On Jejueo, where only 37\% of test words are
-seen, the hints help less (13.0$\rightarrow$15.2\%). These gains are stable: over three training seeds, Jejueo \Cap{}
-reaches 13.1 $\pm$ 0.1 and \Hints{} 15.1 $\pm$ 0.1, and \Hints{} beats \Cap{} for every seed, on test and on dev.
-Tsez \Hints{} reaches 60.8 $\pm$ 0.9 over three seeds (60.1--61.9), 20.2--22.0 points above \Cap{} for every seed,
-and the seeds do not differ significantly from each other.
+seen, the hints help less (13.0$\rightarrow$15.2\%). These gains are stable over three training seeds: Tsez \Hints{}
+reaches 60.8 $\pm$ 0.9 (each seed 20.2--22.0 points above \Cap{}), Jejueo \Cap{} 13.1 $\pm$ 0.1 and \Hints{}
+15.1 $\pm$ 0.1, with \Hints{} ahead for every seed on test and on dev.
 
 \textbf{The cost: unseen words.} The hints list a word that never occurs in training only as ``(not in the training
 data)'', and these are the words that get worse: unseen Tsez words drop from 20.2\% (\Cap{}) to 11.2\% (\Hints{}).
@@ -588,7 +587,7 @@ Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \caption{\Hints{} with the input written in another form (jamo: mean $\pm$ s.d.\ over three seeds).}
 \label{tab:script}
 \end{table}
-\textbf{Latin input (Tsez).} We give \Hints{} the correct Latin transcription instead of the Cyrillic input; the
+\textbf{Latin input (Tsez).} We give \Hints{} the correct Latin transcription, from which the Cyrillic was derived by rule; the
 three examples of each sentence are still retrieved on the original script, so only how the words are written
 changes. This is a diagnostic upper bound: the transcription is exactly what a project would otherwise have to
 produce. Tsez accuracy changes by only +0.7\ci{$-$2.2}{3.7} (dev: 56.0 vs 57.3--59.4\%). The model now only copies the
@@ -650,7 +649,7 @@ did; the default-size q/v adapter (r16) did not store the lexicon.
 data the project has already glossed.
 (4) \emph{Answer word by word} when input and gloss words align: one lost word otherwise costs the rest of the
 sentence.
-(5) \emph{Gloss from the original script.} A transliteration step is not needed for accuracy; keep the
+(5) \emph{Gloss from the original script.} On Tsez, a transliteration step did not improve accuracy; keep the
 script's standard encoding.
 (6) \emph{Spell consistently and count new words.} With 37\% of words seen (Jejueo), every fix helps far less than
 with 87\% (Tsez); showing similar known words recovers part of the loss, and consistent spelling turns some new
@@ -662,7 +661,7 @@ recipe. A step-by-step diagnosis showed that the bottleneck is not the script bu
 learned which gloss goes with which word, and its adapter was too small to store it. Fixes that follow from the
 diagnosis, and from a second diagnosis of the improved model, raise Tsez accuracy from 12.1 to 66.1\%, 24.5
 points above a dictionary built from the same data. With the lexicon in place, the original script costs
-little compared with a Latin transcription. New words remain the open problem: the model composes glosses for
+little compared with a Latin transcription (Tsez). New words remain the open problem: the model composes glosses for
 them but generalises endings less well than a rule over similar words, so morpheme-level knowledge (glosses of
 stems and affixes) is the natural next step.
 
@@ -673,7 +672,8 @@ the other runs one; our intervals cover test-sentence sampling, not training var
 the comparison of adapters with equal parameter counts, uses 256 sentences, 100 dev sentences and one seed, and
 cannot separate capacity from learning speed. We do not compare with a subword-tokenised model of similar size,
 so we cannot say whether the byte-level design matters for the lexicon findings. The Latin-input comparison covers
-Tsez only. The Jejueo Hangul input is not original data but was generated automatically and reviewed. Fixes beyond \Cap{}
+Tsez only. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}), so it may be more
+regular than text written by speakers; the Jejueo Hangul was generated by an LLM and reviewed. Fixes beyond \Cap{}
 need word-aligned data and are tested on Tsez and Jejueo only. Word hints need sentences whose input and gloss
 words align, so we do not apply them to Ainu (where few sentences align), and
 they lower accuracy on unseen words. We test no morpheme-level fixes (segmentation, glosses of stems and
@@ -689,9 +689,9 @@ zero-shot LoRA runs did not remove training sentences whose text also occurs in 
 data); all 3-shot runs did.
 
 \section*{Ethics Statement}
-The corpora come from language documentation projects and were released for research. The Jejueo data are
-licensed CC BY-NC-SA 4.0, and we redistribute no data. \todo{confirm licences and terms of use for the Tsez and
-Ainu corpora.} Automatic glosses contain errors, including plausible-looking invented glosses (\S\ref{sec:diag}); they
+The corpora come from language documentation projects and were released for research. The Tsez data are
+licensed CC BY 4.0, the Ainu and Jejueo data CC BY-NC-SA 4.0; we use them for non-commercial research and
+redistribute no data. Automatic glosses contain errors, including plausible-looking invented glosses (\S\ref{sec:diag}); they
 are meant to assist linguists, not to replace their analysis, and should be checked by speakers or experts before
 being published. Ainu and Jejueo are critically endangered, and their corpora record speakers' own narratives;
 we did not consult the speaker communities for this study, and such tools should serve the goals of the
