@@ -14,9 +14,9 @@ import matplotlib.pyplot as plt  # noqa: E402
 HERE = Path(__file__).resolve().parent
 INK, MUTED, GRID, DIC = "#1a1a1a", "#52514e", "#e4e3df", "#8a8984"
 # language, colour, marker, accuracy per step, dictionary, centre of each two-line label (offset in points)
-ROWS = [("Tsez", "#173f8a", "o", [12.1, 39.9, 60.5, 66.1], 41.6, [(14, -1), (13, -8), (15, -8), (0, 10)]),
-        ("Jejueo", "#4f79c2", "s", [8.8, 13.0, 15.2, 18.9], 8.4, [(-13, 6), (0, 10), (0, -8), (0, -10)]),
-        ("Ainu", "#7b9fdb", "^", [45.3, 63.9], 48.8, [(-13, -7), (0, 10)])]
+ROWS = [("Tsez", "#173f8a", "o", [12.1, 39.9, 60.5, 66.1], 41.6, [(11, -1), (11, -6), (12, -8), (0, -10)]),
+        ("Jejueo", "#4f79c2", "s", [8.8, 13.0, 15.2, 18.9], 8.4, [(0, 8), (-8, -9), (0, -8), (0, -10)]),
+        ("Ainu", "#7b9fdb", "^", [45.3, 63.9], 48.8, [(0, -9), (8, -6)])]
 TICKS = [-30, -20, -10, 0, 10, 20, 30]
 
 
@@ -41,10 +41,10 @@ def main():
                         ha="center", va="center", fontsize=4.8, color=MUTED)
         name = f"{lang}\n(dictionary {dic})"
         if lang == "Ainu":  # stops at +Capacity: name above its last label
-            ax.annotate(name, (x[-1], d[-1]), xytext=(0, 18), textcoords="offset points", ha="center",
-                        va="bottom", fontsize=6, color=INK, linespacing=1.0)
+            ax.annotate(name, (x[-1], d[-1]), xytext=(-7, 10), textcoords="offset points", ha="center",
+                        va="center", fontsize=6, color=INK, linespacing=1.0)
         else:
-            ax.annotate(name, (x[-1], d[-1]), xytext=(7, -3), textcoords="offset points", ha="left", va="center",
+            ax.annotate(name, (x[-1], d[-1]), xytext=(7, 3), textcoords="offset points", ha="left", va="center",
                         fontsize=6, color=INK, linespacing=1.0)
     ax.set_yticks(TICKS, [minus(f"{t:+d}") if t else "0" for t in TICKS], fontsize=6.5)
     ax.annotate("dictionary", (0, 0), xycoords=("axes fraction", "data"), xytext=(-3.5, -4.5),
