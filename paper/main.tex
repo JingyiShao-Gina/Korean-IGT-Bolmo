@@ -96,8 +96,8 @@ open byte-level model, on three documented languages in three scripts: Ainu (Kat
 Jejueo (Hangul).
 
 The first answer is disappointing. With the standard recipe, the best model stays below a dictionary that gives
-each word its most frequent gloss in the training data: 18.8 vs 41.6\% morpheme accuracy on Tsez. Rather than
-tuning blindly, we ask one question at a time, each answered by a small controlled test. Is the transliteration
+each word its most frequent gloss in the training data: 18.8 vs 41.6\% morpheme accuracy on Tsez. We ask one
+question at a time, each answered by a small controlled test. Is the transliteration
 the problem? Does the model know its own training data? Which words does it get wrong? Can the adapter store what
 it has to learn? In the settings we study, the answers point to lexical learning, not transliteration: which gloss goes with
 which word. We then intervene step by step and re-diagnose the improved model, which exposes the next bottleneck
@@ -113,9 +113,10 @@ which word. We then intervene step by step and re-diagnose the improved model, w
 Our contributions are:
 \begin{itemize}\itemsep0pt
 \item \emph{A diagnosis that separates transliteration from lexical learning} (\S\ref{sec:diag}): the standard
-model transliterates correctly yet misglosses words it has seen many times; its adapter does not fit its training
+model transliterates most words correctly yet misglosses words it has seen many times; its adapter does not fit its training
 glosses in the training budget, unlike adapters of equal size elsewhere; and fitting sentences does not teach
-word--gloss pairs.
+word--gloss pairs. This explains why gloss candidates, so far used in prompting \citep{elsner-liu-2025-prompt},
+matter for a small fine-tuned model.
 \item \emph{Interventions with re-diagnosis} (\S\ref{sec:fix}): each fix is known on its own; we show which
 bottleneck it removes and which appears next (output alignment). Together they raise Tsez from 12.1 to 66.1\%,
 Jejueo from 8.8 to 18.9\% and Ainu from 45.3 to 63.9\%; their effect shrinks with the share of unseen words.
@@ -130,13 +131,13 @@ anonymous review.}
 seven languages, including Tsez, with transcribed input. GlossLM \citep{ginn-etal-2024-glosslm} pretrains the
 byte-level ByT5 \citep{xue-etal-2022-byt5} on over 450k IGT examples, PolyGloss \citep{ginn-etal-2026-massively}
 jointly segments and glosses, and Wav2Gloss \citep{he-etal-2024-wav2gloss} glosses speech. These systems use
-Latin input and large IGT collections; we fine-tune on one project's data in its original script.
+Latin input and large IGT collections; we test a route open to a single project instead: a small general model
+fine-tuned on its own data in its original script.
 
 \textbf{Lexical knowledge for glossing.} Retrieved in-context examples make general LLMs usable glossers
 \citep{ginn2024teach}. \citet{elsner-liu-2025-prompt} prompt GPT-4o word by word and add each word's gloss
 candidates (the glosses it has in the training data); \citet{yang-etal-2024-multiple} combine external dictionaries, translations and LLM post-correction.
-Both use Latin input, and neither fine-tunes an LLM. They show that lexical information helps; we show why a
-small fine-tuned model needs it (it fails even on seen words) and what limits it once supplied.
+Both use Latin input, and neither fine-tunes an LLM. We show what limits a small fine-tuned model once such information is supplied.
 
 \textbf{Where a fine-tuned model stores knowledge.} LoRA \citep{hu2022lora} is often applied to two attention
 matrices only; QLoRA \citep{dettmers2023qlora} recommends all linear layers. Feed-forward layers act as
@@ -257,8 +258,8 @@ points below. The rest of the paper asks why.
 
 \section{Diagnosis}
 \label{sec:diag}
-We test four explanations in turn, each with the smallest experiment that can decide it, and then check what the
-multilingual gain is.
+We test four explanations in turn, each with the smallest experiment that can decide it, and then the
+multilingual gain.
 
 \subsection{Is it the transliteration? No}
 \label{sec:translit}
@@ -373,8 +374,8 @@ training sentences does not translate into reliable lexical generalisation.
 The multilingual adapter also trains longer: about 2,050 steps against 665 (Tsez) and 129 (Jejueo) for one
 language. Trained alone for 6 epochs, Jejueo reaches 11.3\%, the same as the multilingual model (11.0);
 Tsez reaches 17.7 (multilingual: 18.8; +1.1\ci{$-$0.3}{2.5}, not significant). The multilingual gain lies on words seen in the language's
-\emph{own} training data (Tsez +9.9, Jejueo +9.0 points), not on unseen words. Other languages cannot teach
-those glosses: the gain is mostly more training of the same small adapter.
+\emph{own} training data (Tsez +9.9, Jejueo +9.0 points), not on unseen words. The gain is mostly more
+training of the same small adapter.
 
 \section{Fixing the Bottleneck}
 \label{sec:fix}
@@ -424,7 +425,7 @@ up, and there the dictionary's glosses fall out of place. Training the standard 
 Tsez (\S\ref{sec:diag}): for the same budget, size matters far more than training length. All-linear LoRA is a
 common recommendation \citep{dettmers2023qlora}; here the diagnosis tells why it matters.
 
-\textbf{\Hints{}: show the model the lexicon.} If word knowledge is missing, supplying it should help. For the Tsez
+\textbf{\Hints{}: show the model the lexicon.} For the Tsez
 sentence of \S\ref{sec:seenwords}, \Hints{}'s prompt adds before the answer (\S\ref{sec:methods}):
 
 \exbox{\resizebox{\linewidth}{!}{\ttfamily\begin{tabular}{@{}l@{}}
@@ -653,12 +654,13 @@ the lexicon findings need not be specific to byte-level models. Most runs use on
 three (Tsez \Hints{}; Jejueo \Cap{}, \Hints{} and jamo), the standard deviation is at most 0.9 points, and our
 intervals cover test-sentence sampling. The capacity test (256 Tsez sentences, one seed) does not separate
 capacity from learning speed, and the fixes are cumulative: we did not train the standard adapter with hints, so
-the interaction of capacity and hints is not isolated. The subsequent interventions were informed by exploratory test-set error analysis, without using test
-data for training, checkpoint selection or hyperparameter selection. The gains from \Words{} and \Sim{} were also
-observed on dev, whereas the additional post-editing gain on Jejueo was not confirmed there. The hint-based fixes need word-aligned sentences, so Ainu
-stops at \Cap{}, and \Words{} (Tsez) and \Sim{} (Jejueo) are each run on one language; the Latin-input comparison
-covers Tsez only, whose Cyrillic re-encodes the Latin without loss; scripts that lose distinctions, possibly
-Ainu Katakana, remain untested, and the in-context examples still show some Latin forms. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}) and may
+the interaction of capacity and hints is not isolated. \Words{}, \Sim{} and the post-editing were informed by an exploratory error analysis of \Hints{} on test,
+without using test data for training, checkpoint selection or hyperparameter selection. Their gains were also
+observed on dev (post-editing \Hints{} on Tsez: +7.6 and +5.7 for two seeds), except the additional
+post-editing gain on Jejueo \Sim{}. The hint-based fixes need word-aligned sentences, so Ainu
+stops at \Cap{}, and \Words{} (Tsez) and \Sim{} (Jejueo) are each run on one language; The Latin-input comparison
+covers Tsez only, whose Cyrillic re-encodes the Latin without loss, and its in-context examples still show some
+Latin forms. Scripts that lose distinctions, possibly Ainu Katakana, remain untested. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}) and may
 be more regular than text written by speakers; the Jejueo spelling case (\S\ref{sec:remaining}) shows the effect
 of variation. The unseen-word analysis tells lexical from grammatical morphemes by letter case, an approximation.
 For Tsez and Ainu, test sentences may share texts or speakers with training sentences, and the zero-shot LoRA runs
@@ -866,6 +868,8 @@ Best $-$ (\Cap{} + dict.) & +4.5\,{\scriptsize[1.5, 7.5]} & +2.4\,{\scriptsize[1
 \midrule
 \multicolumn{3}{@{}l}{\textit{Post-editing and input form}} \\
 \Hints{}: post-edited $-$ not & +4.8\,{\scriptsize[1.2, 8.2]} & +3.9\,{\scriptsize[2.7, 5.2]} \\
+\Hints{}: post-edited $-$ not, dev s43 & +7.6\,{\scriptsize[4.4, 10.8]} & -- \\
+\Hints{}: post-edited $-$ not, dev s44 & +5.7\,{\scriptsize[2.5, 8.9]} & -- \\
 Model's choice $-$ dictionary's & +2.4\,{\scriptsize[1.3, 3.5]} & +0.0\,{\scriptsize[$-$0.4, 0.4]} \\
 Best: post-edited $-$ not & $-$1.1\,{\scriptsize[$-$4.5, 2.2]} & +1.9\,{\scriptsize[0.6, 3.3]} \\
 Best: post-edited $-$ not, dev & -- & +1.0\,{\scriptsize[$-$1.1, 3.1]} \\
