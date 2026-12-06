@@ -190,3 +190,25 @@ post-editing with `headroom.py` on each run's predictions → `results/lexicon_h
   [−2.0, +1.6], no difference. Transliteration word accuracy: test 23.3 → 30.6 (seed means), dev +5 to +7. So
   jamo helps the transcription but not the gloss; the test loss does not replicate on dev.
 - Not run: E5 on Tsez, E4 on Jejueo (58% of test sentences align).
+
+## Planned before running: Tsez +Capacity with Latin input (6 Dec)
+
+**Why.** The Latin-vs-Cyrillic comparison in the paper (§8) was run on +Hints (E2), whose prompt already shows the
+Latin transliteration of every seen word (`махшел: maxšel = skill`), i.e. of 87% of Tsez test words. So "reading
+Cyrillic costs nothing" could be due to the hints. +Capacity (E1) has no hints, so it tests the script itself.
+
+**Run.** `python lexicon_hints/lexicon_hints.py --lang tsez --scope all-linear --input latin` (seed 42; run id
+`..._train3shotret_alllinear_latin_s42`). Only the input field changes: split, LoRA (all-linear, r16, 12.1M),
+3 epochs, lr 2e-4, the 3 examples retrieved on the original script (shown in Latin), the English translation and
+the scoring are those of E1 Cyrillic (39.9).
+
+**Comparison.** Morpheme accuracy, Latin minus Cyrillic, paired bootstrap (10,000, seed 42) on the 445 test
+sentences; also split into seen and unseen words (no hints, so no floor effect on unseen words this time).
+
+**What we will write, fixed before seeing the result:**
+
+| Result (Latin - Cyrillic, +Capacity) | Paper |
+|---|---|
+| interval includes 0 | Without hints, too, no cost of the original script is measurable: the strongest support for the title. |
+| Latin significantly higher | Without hints the script has a cost, and the lexical hints remove it (E2: +0.7 n.s.). Title kept; §8 says the lexicon removes the script cost. |
+| Cyrillic significantly higher | The original script is not a handicap here, with the caveat that Tsez Cyrillic is derived from the Latin by rule. |
