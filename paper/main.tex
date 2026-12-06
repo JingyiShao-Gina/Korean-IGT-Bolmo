@@ -67,16 +67,16 @@ from the Original Script with a Small Byte-Level Model}
 Automatic glossers expect a Latin transliteration, which documentation projects must first produce. Byte-level
 language models read any script, so they could gloss the original script directly. We fine-tune Bolmo, a
 1B-parameter byte-level model, on Ainu (Katakana), Tsez (Cyrillic) and Jejueo (Hangul). With the standard recipe
-it stays below a simple dictionary built from the same data (Tsez: 18.8 vs 41.6\% morpheme accuracy). A
-step-by-step diagnosis shows why. The script is not the problem: the model learns to transliterate quickly, and
-giving it the correct transliteration barely changes its glosses. The problem is the lexicon: the model has not
-learned which gloss goes with which word, and its standard LoRA adapter is too small to fit even its training
-data. Enlarging the adapter and listing each word's gloss candidates from the training data in the prompt raise
-Tsez accuracy from 12.1 to 60.5\%; the larger adapter alone lifts Ainu from 45.3 to 63.9\%. A second diagnosis shows that the model now knows most words but loses them in its answer;
-answering word by word brings Tsez to 66.1\%, 24.5 points above the dictionary. Where most words are new, as in
-Jejueo, gains are smaller (8.8 to 18.9\%): new words remain the open problem. On Tsez, glossing from the original
-script is then as accurate as glossing from a Latin transcription, and spelling Hangul out letter by letter
-(jamo) helps transcription but not glossing. We end with practical recommendations for documentation projects.
+it stays below a simple dictionary built from the same data (Tsez: 18.8 vs 41.6\% morpheme accuracy). We locate
+the bottleneck by diagnosis, intervention and re-diagnosis. Transliteration is not it: the model transliterates
+well, and giving it the correct transliteration barely changes its glosses. Lexical learning is: the model
+misglosses even words it has seen many times, and its standard LoRA adapter does not fit its own training glosses
+within the training budget. A larger adapter and each word's gloss candidates in the prompt raise Tsez from 12.1
+to 60.5\%; the larger adapter alone lifts Ainu from 45.3 to 63.9\%. Re-diagnosis then exposes the next
+bottleneck, output alignment: answering word by word brings Tsez to 66.1\%, 24.5 points above the dictionary.
+Where most test words are unseen, as in Jejueo (8.8 to 18.9\%), word-level knowledge is not enough. On Tsez,
+Latin input brings no significant gain over the original script, and spelling Hangul out as jamo helps
+transcription but not glossing. We end with practical recommendations for documentation projects.
 \end{abstract}
 
 \section{Introduction}
@@ -99,8 +99,8 @@ The first answer is disappointing. With the standard recipe, the best model stay
 each word its most frequent gloss in the training data: 18.8 vs 41.6\% morpheme accuracy on Tsez. Rather than
 tuning blindly, we ask one question at a time, each answered by a small controlled test. Is the transliteration
 the problem? Does the model know its own training data? Which words does it get wrong? Can the adapter store what
-it has to learn? The answers point to one bottleneck: the lexicon, that is, which gloss goes with which word. We
-then fix it step by step and repeat the diagnosis on the improved model to find what it still loses
+it has to learn? In the settings we study, the answers point to lexical learning, not transliteration: which gloss goes with
+which word. We then intervene step by step and re-diagnose the improved model, which exposes the next bottleneck
 (Figure~\ref{fig:overview}).
 
 \begin{figure}[t]
@@ -112,16 +112,15 @@ then fix it step by step and repeat the diagnosis on the improved model to find 
 
 Our contributions are:
 \begin{itemize}\itemsep0pt
-\item A diagnosis, our main contribution: neither the script nor the transliteration limits a small byte-level
-glosser, the lexicon does. The model invents glosses that words never have in training, and the standard adapter
-is too small to fit the lexicon in its training budget (\S\ref{sec:diag}).
-\item Fixes that follow from the diagnosis. Each is known on its own; we show which bottleneck each addresses
-and by how much. Together they raise Tsez accuracy from 12.1 to 66.1\%, Jejueo from 8.8 to 18.9\% and Ainu from 45.3 to 63.9\%
-(\S\ref{sec:fix}).
-\item An answer to the original question: once the lexicon is fixed, the original script costs (on Tsez) little
-or nothing compared with a Latin transcription, and spelling Hangul syllables out as jamo helps transcription
-but not glossing (\S\ref{sec:script});
-and recommendations for documentation projects (\S\ref{sec:discussion}).
+\item \emph{A diagnosis that separates transliteration from lexical learning} (\S\ref{sec:diag}): the standard
+model transliterates correctly yet misglosses words it has seen many times; its adapter does not fit its training
+glosses in the training budget, unlike adapters of equal size elsewhere; and fitting sentences does not teach
+word--gloss pairs.
+\item \emph{Interventions with re-diagnosis} (\S\ref{sec:fix}): each fix is known on its own; we show which
+bottleneck it removes and which appears next (output alignment). Together they raise Tsez from 12.1 to 66.1\%,
+Jejueo from 8.8 to 18.9\% and Ainu from 45.3 to 63.9\%; their effect shrinks with the share of unseen words.
+\item \emph{Implications for original-script glossing} (\S\ref{sec:script}, \S\ref{sec:discussion}): on Tsez,
+Latin input brings no significant gain; jamo help transcription, not glossing; and recommendations.
 \end{itemize}
 We release the code, prompts, predictions and the scripts behind every table and figure.\footnote{URL withheld for
 anonymous review.}
@@ -137,13 +136,13 @@ in its original script.
 \textbf{Lexical knowledge for glossing.} Retrieved in-context examples make general LLMs usable glossers
 \citep{ginn2024teach}. \citet{elsner-liu-2025-prompt} prompt GPT-4o word by word and add each word's gloss
 candidates (the glosses it has in the training data); \citet{yang-etal-2024-multiple} combine external dictionaries, translations and LLM post-correction.
-Both use Latin input, and neither fine-tunes an LLM. Our diagnosis explains why such gloss candidates matter for a
-small fine-tuned model, and we use them in training.
+Both use Latin input, and neither fine-tunes an LLM. They show that lexical information helps; we show why a
+small fine-tuned model needs it (it fails even on seen words) and what limits it once supplied.
 
 \textbf{Where a fine-tuned model stores knowledge.} LoRA \citep{hu2022lora} is often applied to two attention
 matrices only; QLoRA \citep{dettmers2023qlora} recommends all linear layers. Feed-forward layers act as
 key--value memories \citep{geva-etal-2021-transformer}, which suggests adapting them to learn a lexicon; we test
-this.
+this with adapters of equal size in different places.
 
 \section{Data and Task}
 \label{sec:data}
@@ -256,8 +255,7 @@ examples as the test prompt. Training one adapter on all three languages helps t
 Jejueo +2.2 points); adding Korean, a relative of Jejueo, changes nothing.
 
 Yet on Tsez the best model is 23 points below a dictionary built from the same training data, and on Ainu 3
-points below. A model with a billion parameters should not lose to a lookup table. The rest of the paper asks
-why.
+points below. The rest of the paper asks why.
 
 \section{Diagnosis}
 \label{sec:diag}
@@ -270,7 +268,7 @@ The model writes the transliteration before the gloss, so a wrong transliteratio
 transliterations are exactly right (Ainu 23\%, Tsez 19\%, Jejueo 4.5\% of sentences), and those sentences have
 better glosses, but easy sentences would show the same pattern. We therefore intervene: on dev, we give the
 multilingual model the correct transliteration and let it write only the gloss. Accuracy does not change on Tsez
-($-0.1$) or Ainu (+0.4) and rises slightly on Jejueo (+2.3), whose IPA is the hardest to produce. With a perfect
+($-0.1$) or Ainu (+0.4) and rises slightly on Jejueo (+2.3 points), whose IPA is the hardest to produce. With a perfect
 transliteration, the glosses stay as wrong as before.
 
 \subsection{Does the model know its training data? No}
@@ -321,8 +319,8 @@ Gold gloss & DEM1.IISG.OBL-LAT-TOP & skill & III-want-PRS.PRT \\
 \noindent \Std{} transliterates all three words correctly, yet glosses two of them with glosses they never have in
 training, although all three occur there with the gold gloss. It writes the Ainu person prefix \emph{eci=} `2PL'
 correctly but glosses it like the fourth-person prefix \emph{a=}, which occurs in 37 times more training sentences.
-The pattern holds across the test sets (Table~\ref{tab:seen}). On words seen in training, the dictionary is right
-76.9--83.1\% of the time; the multilingual model only 23.7\% on Tsez, 29.4\% on Jejueo and 54.8\% on Ainu. More
+The pattern holds across the test sets (Table~\ref{tab:seen}). On seen words, the dictionary is right
+77--83\% of the time, the multilingual model only 24--55\%. More
 examples barely help: the dictionary is right about 80\% of the time for Tsez words seen once, while \Std{} reaches
 19\% even for words seen 20 or more times (Figure~\ref{fig:freq}).
 
@@ -331,7 +329,7 @@ word \emph{never} has in training, and only 0.5\% another of its own glosses (Ta
 Appendix~\ref{app:extra}). Stems (\emph{see}, \emph{girl}) and grammatical tags (ERG, GEN1) suffer alike. The model
 has not learned which gloss goes with which word.
 
-\subsection{Can the adapter store the lexicon? Not the standard one}
+\subsection{Can the adapter fit the lexicon? Not the standard one}
 \begin{table}[t]
 \centering\small
 \setlength{\tabcolsep}{4pt}
@@ -363,14 +361,13 @@ transliterate (92.8\% of words) but fits only 54.6\% of its training glosses; an
 
 To see whether this difference comes from \emph{where} the adapter sits or from \emph{how many} parameters it has,
 we train adapters in other places with about 12M parameters each: q/v with a larger rank (r92), the four attention
-matrices, and the feed-forward layers. All of them fit 94--100\%. The place does not matter; the standard adapter
-has too few parameters.\footnote{A higher rank also changes the weights in larger steps, so we cannot tell whether
-the standard adapter lacks capacity or learns too slowly for the budget; either way, in three epochs it does not
-store the lexicon.} We use the all-linear adapter from here on, as it scores slightly higher on dev.
+matrices, and the feed-forward layers. All of them fit 94--100\%: at equal size, where the adapter sits matters little, and what sets the standard
+adapter apart is its size.\footnote{A larger adapter also changes the weights faster, so this test does not
+separate capacity from learning speed; either way, the standard adapter does not fit the lexicon in three epochs.} We use the all-linear adapter from here on, as it scores slightly higher on dev.
 
-Fitting the training sentences is not learning the words. On dev, considering only words that occur in the 256
+\textbf{Fitting sentences is not learning words.} On dev, considering only words that occur in the 256
 training sentences, every adapter is right only 13--16\% of the time, while a dictionary built from the same 256
-sentences is right 76.3\% of the time (Table~\ref{tab:capacity}, column Seen). With only 256 sentences, the model
+sentences is right 76.3\% of the time (Table~\ref{tab:capacity}, column Seen). Every adapter
 memorises sentences, not word--gloss pairs.
 
 \subsection{Is the multilingual gain transfer? Mostly not}
@@ -412,11 +409,11 @@ Dev: dictionary & 40.1 & 8.2 & -- \\
 \label{tab:fix}
 \end{table}
 
-The diagnosis names two causes: the adapter is too small to store the lexicon, and the model lacks word-level
-knowledge. We fix them one at a time, and name each run by what it adds to the previous one: \Cap{} (a larger
+The diagnosis names two causes: the standard adapter does not fit the lexicon in its budget, and the model lacks
+word-level knowledge. We fix them one at a time, and name each run by what it adds to the previous one: \Cap{} (a larger
 adapter), \Hints{} (word hints), then \Words{} (answering word by word) or \Sim{} (similar words as hints for unseen
-words). Everything else stays as in \Std{}, the monolingual 3-shot model: the same training sentences, examples,
-schedule and checkpoint rule. Table~\ref{tab:fix} gives all results.
+words). All else is as in \Std{}, the
+monolingual 3-shot model (Table~\ref{tab:fix}).
 
 \subsection{Storing and supplying the lexicon}
 \textbf{\Cap{}: a larger adapter.} With LoRA on all linear layers and nothing else changed, Tsez accuracy rises from
@@ -491,13 +488,12 @@ the gloss from the one with the longest common ending. It glosses 28.9\% of unse
 11.2\%. Each finding suggests a fix.
 
 \textbf{\Words{}: answer word by word.} \Words{} answers with one line per input word (``2.~maxšel = skill''), so the gloss
-cannot lose or add a word; on the sentence of Figure~\ref{fig:shift} it gets six of the seven words right. On Tsez, \Words{} reaches 66.1\%, 5.7 points above \Hints{} (dev: 65.2\%, 5.8--7.9 above \Hints{}'s two dev seeds), 24.5 above the
+rarely loses or adds a word (decoding is not constrained); on the sentence of Figure~\ref{fig:shift} it gets six of the seven words right. On Tsez, \Words{} reaches 66.1\%, 5.7 points above \Hints{} (dev: 65.2\%, 5.8--7.9 above \Hints{}'s two dev seeds), 24.5 above the
 dictionary and 4.5 above \Cap{} combined with the dictionary. The gloss now has the right number of words in 434 of
 445 sentences (\Hints{}: 363). The gain is not an artefact of the metric: word accuracy rises from 70.2 to 79.0\% and
 chrF++ from 79.1 to 82.2 (Table~\ref{tab:metrics}, Appendix~\ref{app:extra}). Seen words are right 88.7\% of the time, above the dictionary (83.1\%), and unseen words
-recover from 11.2 to 22.2\%. \Words{} needs input words that align with gloss words, which holds for only 58\% of
-Jejueo test sentences, so we do not use it there. On Ainu, too, only 33\% of training sentences align, and a
-word-by-word answer lowered accuracy by 26.2 points with the standard adapter (Appendix~\ref{app:other}).
+recover from 11.2 to 22.2\%. \Words{} needs input words that align with gloss words, so we use it on Tsez only (aligned sentences: Jejueo
+58\%, Ainu 33\%, where a word-by-word answer cost the standard adapter 26.2 points; Appendix~\ref{app:other}).
 
 \textbf{\Sim{}: similar words instead of ``not in the training data''.} For an unseen word, \Sim{}'s hint shows the two
 training words with the longest common beginning and ending, with their most frequent analysis. For example,
@@ -548,7 +544,8 @@ counts as unseen. \emph{is$^h$inan} `EXIST-EPN-CVB.RS' is written \hg{isinan} in
 and \hg{itinan} in the training data: the /s/ is written either as the onset of the second syllable or as the coda
 of the first. Both spellings are possible, and the pronunciation and gloss are the same, but for the model they are
 different strings. \Hints{} gets it wrong; \Sim{} shows \hg{itinan} as a similar training word and gets it right.
-The Hangul in these data was generated automatically (\S\ref{sec:data}), which can produce such spelling differences.
+This Hangul was made from a transcription (\S\ref{sec:data}); text written by speakers is likely to vary more,
+which makes spelling a practical source of unseen words that similar-word hints partly recover.
 
 \exbox{\resizebox{\linewidth}{!}{\scriptsize\setlength{\tabcolsep}{3pt}\setlength{\fboxsep}{1pt}\begin{tabular}{@{}llll@{}}
  & Hangul & IPA & Gold gloss \\
@@ -585,7 +582,7 @@ Hangul decomposed into jamo & -- & 12.5$\pm$0.2 \\
 \textbf{Latin input (Tsez).} We give \Hints{} the correct Latin transcription, from which the Cyrillic was derived by rule; the
 three examples of each sentence are still retrieved on the original script, so only how the words are written
 changes. This is a diagnostic upper bound: the transcription is exactly what a project would otherwise have to
-produce. Tsez accuracy changes by only +0.7\ci{$-$2.2}{3.7} (dev: 56.0 vs 57.3--59.4\%). The model now only copies the
+produce. Tsez accuracy changes by only +0.7 points\ci{$-$2.2}{3.7} (dev: 56.0 vs 57.3--59.4\%). The model now only copies the
 transliteration (99.4\% of words right; Cyrillic input: 95.6\%), yet its glosses do not improve: once the lexicon
 is available, reading Cyrillic costs nothing measurable.
 
@@ -597,17 +594,18 @@ and \emph{-n} (\hg{jamo-n}) are separate. It helps the transcription (word accur
 23.3$\rightarrow$30.6\%, also on dev), since jamo spell out the sounds, but not the gloss: on test, accuracy falls
 from 15.1 to 12.5\% (mean of three seeds), mostly through more invented glosses, while on dev it does not differ.
 Bolmo was pretrained on whole syllables, which may explain why spelled-out input does not help it with words.
-For a byte-level model, the original script is not a handicap, and its standard encoding is the
+In our experiments, the original script is no handicap for Bolmo, and its standard encoding is the
 better input; jamo are useful for comparing words (\S\ref{sec:remaining}), not as input.
 
 \section{Discussion}
 \label{sec:discussion}
 \textbf{What this means for a documentation project.} Bolmo reads the original script well enough; what the
 standard adapter does not acquire is the arbitrary pairing of word forms with glosses, which a lookup table gets
-from one example. With the fixes, a Tsez linguist could accept about four in five words as glossed (word accuracy
-79.0\%), and most remaining errors on known words are a choice between the word's known analyses. For a
-project whose new texts bring many new words, as in Jejueo (18.9\%), the output would need heavy correction, and
-the dictionary still gets more whole words right (18.5 vs 16.2\%). The fixes (a larger adapter, word hints,
+from one example. With the fixes, about four in five Tsez words are glossed correctly (word accuracy 79.0\%), and most remaining
+errors on known words are a choice between the word's analyses; whether this saves time is for a user study.
+Jejueo marks where word-level knowledge stops: only 37\% of its test words are seen, its training set is small
+and split by recording, its IPA is the hardest to produce, 42\% of its sentences do not align word by word, and
+its spelling varies. Every fix still helps there, yet the dictionary gets more whole words right (18.5 vs 16.2\%). The fixes (a larger adapter, word hints,
 word-by-word answers) would apply equally to a subword model: a byte-level model's advantage is that it reads any
 script without preparation, and the lexicon problem arises regardless.
 
@@ -624,13 +622,11 @@ points to morpheme-level knowledge as the next step.
 
 \textbf{Relation to prior work.} Our results explain why word-by-word answers, gloss candidates and dictionaries
 help \citep{elsner-liu-2025-prompt,yang-etal-2024-multiple} for a small fine-tuned model: the lexicon is the missing piece, and supplied during training
-it is used reliably. Our adapter result agrees with QLoRA's recommendation, but what matters is enough trainable
-parameters more than where they sit. On the same Tsez test set, systems that read the correct Latin transcription
-reach 74.0\% morpheme accuracy (word accuracy 80.9) without pretraining, the best closed-track system of
-SIGMORPHON 2023 \citep{ginn-etal-2023-findings}, and 83.6\% after fine-tuning GlossLM, which was pretrained on
-450k IGT examples \citep{ginn-etal-2024-glosslm}. \Words{} reaches 66.1\% (word accuracy 79.0) from the Cyrillic script
-with neither the transcription nor IGT pretraining; its gap to the closed-track system is in morpheme, not word,
-accuracy.
+it is used reliably. Our adapter result agrees with QLoRA's recommendation; at equal size,
+where the parameters sit mattered little. On the same Tsez test set, the best SIGMORPHON 2023 closed-track system reads the gold Latin transcription and
+reaches 74.0\% (word accuracy 80.9) without pretraining \citep{ginn-etal-2023-findings}; GlossLM, pretrained on 450k
+IGT examples, reaches 83.6\% \citep{ginn-etal-2024-glosslm}. \Words{} reaches 66.1\% (word accuracy 79.0) from
+Cyrillic with neither; its gap to the closed-track system lies in morpheme, not word, accuracy.
 
 \textbf{Recommendations for documentation projects.} All of this is within reach of a small project: every run
 trains on a single 24\,GB GPU (an NVIDIA L4), Tsez \Words{} in about 85 minutes and Jejueo \Sim{} in about 17, from data the
@@ -638,7 +634,7 @@ project already has. For a small model and a few thousand sentences, as here:
 (1) \emph{Check that the model fits its own training data.} A model that scores the same on its training
 sentences as on new ones has not learned them; this simple check revealed our bottleneck.
 (2) \emph{Give the adapter enough parameters.} In our setting, LoRA on all linear layers or a larger rank
-did; the default-size q/v adapter (r16) did not store the lexicon.
+did; the default-size q/v adapter (r16) did not fit the lexicon in three epochs.
 (3) \emph{Show the model each word's gloss candidates in its prompt during training}; they need nothing but the
 data the project has already glossed.
 (4) \emph{Answer word by word} when input and gloss words align: one lost word otherwise costs the rest of the
@@ -651,36 +647,30 @@ words into known ones.
 
 \section{Conclusion}
 A 1B byte-level model can gloss small corpora directly from their original script, but not with the standard
-recipe. A step-by-step diagnosis showed that the bottleneck is not the script but the lexicon: the model had not
-learned which gloss goes with which word, and its adapter was too small to store it. Fixes that follow from the
-diagnosis, and from a second diagnosis of the improved model, raise Tsez accuracy from 12.1 to 66.1\%, 24.5
-points above a dictionary built from the same data. With the lexicon in place, the original script costs
-little compared with a Latin transcription (Tsez). New words remain the open problem: the model composes glosses for
+recipe. Diagnosis, intervention and re-diagnosis showed that, in the settings we study, the bottleneck is lexical
+learning rather than transliteration, and that once the lexicon is supplied, output alignment comes next. The
+fixes raise Tsez accuracy from 12.1 to 66.1\%, 24.5 points above a dictionary built from the same data, and on
+Tsez, Latin input brings no significant gain. New words remain the open problem: the model composes glosses for
 them but generalises endings less well than a rule over similar words, so morpheme-level knowledge (glosses of
 stems and affixes) is the natural next step.
 
 \section*{Limitations}
-We study one model (Bolmo 1B) and three languages; the capacity test covers Tsez only, and the input-form
-comparison one language each. Jejueo \Cap{}, \Hints{} and the jamo input use three training seeds, Tsez \Hints{} three,
-the other runs one; our intervals cover test-sentence sampling, not training variance. The capacity test, including
-the comparison of adapters with equal parameter counts, uses 256 sentences, 100 dev sentences and one seed, and
-cannot separate capacity from learning speed. We do not compare with a subword-tokenised model of similar size,
-so we cannot say whether the byte-level design matters for the lexicon findings. The Latin-input comparison covers
-Tsez only. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}), so it may be more
-regular than text written by speakers; the Jejueo Hangul was generated by an LLM and reviewed. Fixes beyond \Cap{}
-need word-aligned data and are tested on Tsez and Jejueo only. Word hints need sentences whose input and gloss
-words align, so we do not apply them to Ainu (where few sentences align), and
-they lower accuracy on unseen words. We test no morpheme-level fixes (segmentation, glosses of stems and
-affixes), and the unseen-word analysis tells lexical from grammatical morphemes by letter case, an approximation
-(class markers such as IV count as grammatical). Alignment-corrected numbers and the Latin-input condition use gold
-annotations and are diagnostics. \Words{}, \Sim{} and the post-editing were designed after analysing \Hints{}'s test errors;
-they have no parameter tuned on test, and we report them on dev, where \Words{} and \Sim{} hold and the unseen-word rule
-does not. \Words{} and \Sim{} use one seed and one language each. Systems that take a gold transcription as input or are
-pretrained on large IGT collections \citep{ginn-etal-2024-glosslm,ginn-etal-2026-massively} solve an easier or
-differently resourced task; we give their Tsez numbers for orientation only. For Tsez and Ainu, test sentences may
-come from the same texts or speakers as training sentences. The
-zero-shot LoRA runs did not remove training sentences whose text also occurs in dev or test (under 1\% of the
-data); all 3-shot runs did.
+We study one model (Bolmo 1B) and three languages, and do not compare with a subword model of similar size, so
+the lexicon findings need not be specific to byte-level models. Most runs use one training seed; where we have
+three (Tsez \Hints{}; Jejueo \Cap{}, \Hints{} and jamo), the standard deviation is at most 0.9 points, and our
+intervals cover test-sentence sampling. The capacity test (256 Tsez sentences, one seed) does not separate
+capacity from learning speed, and the fixes are cumulative: we did not train the standard adapter with hints, so
+the interaction of capacity and hints is not isolated. \Words{}, \Sim{} and the post-editing were designed after
+an error analysis of \Hints{} on test; no test data enters training or tuning, and the gains of \Words{} and
+\Sim{} hold on dev, while the unseen-word rule's do not. The hint-based fixes need word-aligned sentences, so Ainu
+stops at \Cap{}, and \Words{} (Tsez) and \Sim{} (Jejueo) are each run on one language; the Latin-input comparison
+covers Tsez only. The script input of all three datasets was made from transcriptions (\S\ref{sec:data}) and may
+be more regular than text written by speakers; the Jejueo spelling case (\S\ref{sec:remaining}) shows the effect
+of variation. The unseen-word analysis tells lexical from grammatical morphemes by letter case, an approximation.
+For Tsez and Ainu, test sentences may share texts or speakers with training sentences, and the zero-shot LoRA runs
+kept the training sentences (under 1\%) whose text recurs in dev or test. Systems that read a gold transcription
+or are pretrained on large IGT collections \citep{ginn-etal-2024-glosslm,ginn-etal-2026-massively} solve a
+different task; we give their Tsez numbers for orientation only.
 
 \section*{Ethics Statement}
 The corpora come from language documentation projects and were released for research. The Tsez data are
