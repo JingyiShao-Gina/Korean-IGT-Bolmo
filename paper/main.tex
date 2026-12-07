@@ -116,7 +116,7 @@ glosser needs it, what it removes and what appears next.
 transliterates most words correctly yet misglosses words it has seen many times, mostly with glosses they never
 have in training.
 \item \emph{Fitting sentences is not learning words} (\S\ref{sec:diag}): the standard adapter does not fit its
-training glosses in its budget, adapters of equal size do wherever they sit, and none of them generalises the
+training glosses in its budget, adapters of equal size do wherever they sit, and none of them generalizes the
 word--gloss pairs; the multilingual gain is mostly more training.
 \item \emph{Each fix exposes the next bottleneck} (\S\ref{sec:fix}): once the lexicon is supplied, output
 alignment limits the model, then unseen words, which word-level knowledge does not solve. Tsez rises from 12.1 to
@@ -371,7 +371,7 @@ separate capacity from learning speed; either way, the standard adapter does not
 \textbf{Fitting sentences is not learning words.} On dev, considering only words that occur in the 256
 training sentences, every adapter is right only 13--16\% of the time, while a dictionary built from the same 256
 sentences is right 76.3\% of the time (Table~\ref{tab:capacity}, column Seen). High accuracy on
-training sentences does not translate into reliable lexical generalisation.
+training sentences does not translate into reliable lexical generalization.
 
 \subsection{Is the multilingual gain transfer? Mostly not}
 The multilingual adapter also trains longer: about 2,050 steps against 665 (Tsez) and 129 (Jejueo) for one
@@ -449,7 +449,7 @@ reaches 60.8 $\pm$ 0.9 (each seed 20.2--22.0 points above \Cap{}), Jejueo \Cap{}
 
 \textbf{The cost: unseen words.} The hints list a word that never occurs in training only as ``(not in the training
 data)'', and these are the words that get worse: unseen Tsez words drop from 20.2\% (\Cap{}) to 11.2\% (\Hints{}).
-The model, which analyses many such words without hints (\Cap{}), seems to give up when it sees this label. \Sim{}
+The model, which analyzes many such words without hints (\Cap{}), seems to give up when it sees this label. \Sim{}
 (\S\ref{sec:remaining}) addresses this.
 
 \subsection{What \Hints{} still loses}
@@ -493,7 +493,7 @@ the gloss from the one with the longest common ending. It glosses 28.9\% of unse
 \textbf{\Words{}: answer word by word.} \Words{} answers with one line per input word (``2.~maxšel = skill''), so the gloss
 rarely loses or adds a word (decoding is not constrained); on the sentence of Figure~\ref{fig:shift} it gets six of the seven words right. On Tsez, \Words{} reaches 66.1\%, 5.7 points above \Hints{} (dev: 65.2\%, 5.8--7.9 above \Hints{}'s two dev seeds), 24.5 above the
 dictionary and 4.5 above \Cap{} combined with the dictionary. The gloss now has the right number of words in 434 of
-445 sentences (dev: 433; \Hints{}: 363). The gain is not an artefact of the metric: word accuracy rises from 70.2 to 79.0\% and
+445 sentences (dev: 433; \Hints{}: 363). The gain is not an artifact of the metric: word accuracy rises from 70.2 to 79.0\% and
 chrF++ from 79.1 to 82.2 (Table~\ref{tab:metrics}, Appendix~\ref{app:extra}). Seen words are right 88.7\% of the time, above the dictionary (83.1\%), and unseen words
 recover from 11.2 to 22.2\%. \Words{} needs input words that align with gloss words, so we use it on Tsez only (aligned test sentences: Jejueo
 58\%, Ainu 32\%, whose script writes person clitics as separate words, \emph{a= kor} `4.A=have'; on Ainu a word-by-word answer cost the standard adapter 26.2 points; Appendix~\ref{app:other}).
@@ -620,7 +620,7 @@ read any script without preparation; the lexical bottleneck and its fixes need n
 \textbf{Words first, then morphology.} Our fixes work on words because that is where the standard model fails
 first: it misglosses even words seen 20 times or more (\S\ref{sec:diag}). They do not trade morphology for memory. For unseen Tsez
 words, new glosses with the right grammatical morphemes rise from 2\% (\Std) to 21\% (\Cap) and 26\% (\Words;
-\Hints{}: 13\%; Appendix~\ref{app:unseen}): storing the lexicon also lets the model compose. It generalises endings
+\Hints{}: 13\%; Appendix~\ref{app:unseen}): storing the lexicon also lets the model compose. It generalizes endings
 less well than the similar-word rule (grammatical morphemes right: 31 vs 53\%), and showing it similar words
 (\Sim) doubles them on Jejueo (6.9$\rightarrow$14.2\%), pointing to morpheme-level knowledge as the next step.
 
@@ -648,7 +648,7 @@ recipe. Diagnosis, intervention and re-diagnosis showed that, in the settings we
 learning rather than transliteration, and that once the lexicon is supplied, output alignment comes next. The
 fixes raise Tsez accuracy from 12.1 to 66.1\%, 24.5 points above a dictionary built from the same data, and on
 Tsez, Latin input brings no significant gain, with or without hints. New words remain the open problem: the model composes glosses for
-them but generalises endings less well than a rule over similar words, so morpheme-level knowledge (glosses of
+them but generalizes endings less well than a rule over similar words, so morpheme-level knowledge (glosses of
 stems and affixes) is the natural next step.
 
 \section*{Limitations}
@@ -790,7 +790,7 @@ Word missing & 9.3 & 4.0 & 1.9 \\
 
 \subsection{Unseen words: stems and grammatical morphemes}
 \label{app:unseen}
-Does the model analyse unseen words or only recall whole word--gloss pairs? We split each gold gloss word into
+Does the model analyze unseen words or only recall whole word--gloss pairs? We split each gold gloss word into
 \emph{lexical} morphemes (with a lowercase letter: \emph{house}, \emph{be}) and \emph{grammatical} ones (PL,
 PST.UNW, IV, 1SG), and score the unseen test words that have at least one grammatical morpheme (Tsez 541, Jejueo
 648; positional, on sentences whose input and gold gloss have the same number of words). Table~\ref{tab:unseen}
