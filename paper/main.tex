@@ -93,7 +93,7 @@ Byte-level language models need no vocabulary of word pieces and read any script
 This raises a practical question: \emph{can a small byte-level model, fine-tuned on the few thousand sentences a
 project has, gloss directly from the original script?} We study it with Bolmo~1B \citep{minixhofer2026bolmo}, an
 open byte-level model, on three documented languages in three scripts: Ainu (Katakana), Tsez (Cyrillic) and
-Jejueo (Hangul); in our data the script was itself made from the transcriptions (\S\ref{sec:data}).
+Jejueo (Hangul).
 
 The first answer is disappointing. With the standard recipe, the best model stays below a dictionary that gives
 each word its most frequent gloss in the training data: 18.8 vs 41.6\% morpheme accuracy on Tsez. We ask one
@@ -109,15 +109,15 @@ step and re-diagnose the improved model each time (Figure~\ref{fig:overview}).
 \label{fig:overview}
 \end{figure}
 
-Our contribution is the diagnosis, not new techniques: each fix is known, and we show why a small fine-tuned
-glosser needs it, what it removes and what appears next.
+Our contribution is a systematic diagnosis of the bottlenecks of a small fine-tuned glosser: why each
+intervention is needed, which errors it removes and which bottleneck appears next.
 \begin{itemize}\itemsep0pt
 \item \emph{Lexical learning, not transliteration, limits the standard model} (\S\ref{sec:diag}): it
 transliterates most words correctly yet misglosses words it has seen many times, mostly with glosses they never
 have in training.
 \item \emph{Fitting sentences is not learning words} (\S\ref{sec:diag}): the standard adapter does not fit its
 training glosses in its budget, adapters of equal size do wherever they sit, and none of them generalizes the
-word--gloss pairs; the multilingual gain is mostly more training.
+word--gloss pairs; longer training explains most of the multilingual gain.
 \item \emph{Each fix exposes the next bottleneck} (\S\ref{sec:fix}): once the lexicon is supplied, output
 alignment limits the model, then unseen words, which word-level knowledge does not solve. Tsez rises from 12.1 to
 66.1\%, Ainu from 45.3 to 63.9\% and Jejueo from 8.8 to 18.9\%.
@@ -377,7 +377,7 @@ The multilingual adapter also trains longer: about 2,050 steps against 665 (Tsez
 language. Trained alone for 6 epochs, Jejueo reaches 11.3\%, the same as the multilingual model (11.0);
 Tsez reaches 17.7 (multilingual: 18.8; +1.1\ci{$-$0.3}{2.5}, not significant). The multilingual gain lies on words seen in the language's
 \emph{own} training data (Tsez +9.9, Jejueo +9.0 points), not on unseen words. Longer monolingual
-training explains most of the gain; transfer is not needed.
+training explains most of the observed gain, without appeal to cross-lingual transfer.
 
 \section{Fixing the Bottleneck}
 \label{sec:fix}
@@ -424,7 +424,7 @@ largest on seen words (Tsez 13.8$\rightarrow$49.2\%), and frequent words now app
 (Figure~\ref{fig:freq}). On Ainu, \Cap{} alone reaches 63.9\%, 15.2 points above the dictionary (\Std{}: 3.4 below). Adding the
 dictionary now hurts (51.5\%): 70\% of Ainu test words are in sentences whose input and gloss words do not line
 up, and there the dictionary's glosses fall out of place. Training the standard adapter twice as long instead reaches only 17.7\% on
-Tsez (\S\ref{sec:diag}): for the same budget, size matters far more than training length. All-linear LoRA is a
+Tsez (\S\ref{sec:diag}): a larger adapter helps far more than doubling the epochs. All-linear LoRA is a
 common recommendation \citep{dettmers2023qlora}; here the diagnosis tells why it matters.
 
 \textbf{\Hints{}: show the model the lexicon.} For the Tsez
@@ -440,7 +440,7 @@ Words:\\
 \noindent Tsez accuracy rises to 60.5\%, 18.8 points above the dictionary. Seen words are right
 78.8\% of the time, close to the dictionary's 83.1\%, and invented glosses on seen words almost vanish
 (57.7\% in \Std, 19.9\% in \Cap{}, 1.7\% in \Hints{}; Table~\ref{tab:errors}). Adding the dictionary afterwards no longer helps:
-the model has absorbed what the dictionary knows. It does not yet go beyond it, though: on both Tsez and Jejueo, \Hints{} is no better than \Cap{}
+the model now makes effective use of the lexical knowledge in its prompt. It does not yet go beyond the dictionary, though: on both Tsez and Jejueo, \Hints{} is no better than \Cap{}
 combined with the dictionary (60.5 vs 61.6\%, 15.2 vs 16.5\%). On Jejueo, where only 37\% of test words are
 seen, the hints help less (13.0$\rightarrow$15.2\%). These gains are stable over three training seeds: Tsez \Hints{}
 reaches 60.8 $\pm$ 0.9 (each seed 20.2--22.0 points above \Cap{}), Jejueo \Cap{} 13.1 $\pm$ 0.1 and \Hints{}
@@ -590,8 +590,8 @@ hints show the Latin form of every seen word, we test \Cap{}, which has no hints
 is significant, and gains above about 4 points are ruled out.\footnote{Without hints, the difference is not
 significant on seen (+2.4\ci{$-$0.5}{5.3}) or unseen words (+2.9\ci{$-$0.5}{6.3}) either.} With Latin input, the
 model only copies the transliteration (97--99\% of words right, against 93--96\% from Cyrillic), yet its glosses
-do not improve significantly. Reading Cyrillic has no significant cost; since Tsez Cyrillic is a
-lossless re-encoding of the Latin, this says nothing yet about scripts that lose distinctions.
+do not improve significantly. Reading Cyrillic has no significant cost; this holds for
+the lossless Cyrillic of our Tsez data.
 
 \textbf{Jamo input.} Hangul writes each syllable as one character, so a stem--suffix boundary can fall inside a
 character. Jejueo \emph{uri} `we' with the topic suffix \emph{-n} is written in two characters, the second fusing
@@ -643,9 +643,10 @@ than with 87\% (Tsez); similar known words recover part of the loss.
 \section{Conclusion}
 A 1B byte-level model can gloss small corpora directly from their original script, but not with the standard
 recipe. Diagnosis, intervention and re-diagnosis showed that, in the settings we study, the bottleneck is lexical
-learning rather than transliteration, and that once the lexicon is supplied, output alignment comes next. The
-fixes raise Tsez accuracy from 12.1 to 66.1\%, 24.5 points above a dictionary built from the same data, and on
-Tsez, Latin input brings no significant gain, with or without hints. New words remain the open problem: the model composes glosses for
+learning rather than transliteration: fitting training sentences almost perfectly does not carry their words
+to new contexts. Once the lexicon is supplied, output alignment comes next. The
+fixes raise Tsez from 12.1 to 66.1\%, 24.5 points above a dictionary built from the same data, and Latin input
+brings it no significant gain, with or without hints. New words remain the open problem: the model composes glosses for
 them but generalizes endings less well than a rule over similar words, so morpheme-level knowledge (glosses of
 stems and affixes) is the natural next step.
 
