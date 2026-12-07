@@ -212,3 +212,10 @@ sentences; also split into seen and unseen words (no hints, so no floor effect o
 | interval includes 0 | Without hints, too, no cost of the original script is measurable: the strongest support for the title. |
 | Latin significantly higher | Without hints the script has a cost, and the lexical hints remove it (E2: +0.7 n.s.). Title kept; §8 says the lexicon removes the script cost. |
 | Cyrillic significantly higher | The original script is not a handicap here, with the caveat that Tsez Cyrillic is derived from the Latin by rule. |
+
+**Result (7 Dec, L4, code `65307a9` = the commit that recorded the plan above).** Tsez +Capacity, test morpheme
+accuracy: Cyrillic 39.9, Latin **41.2**; Latin - Cyrillic **+1.3 [-1.4, +4.0]** (paired bootstrap, 10,000, seed 42).
+Seen words +2.4 [-0.5, +5.3], unseen words +2.9 [-0.5, +6.3]; word accuracy 45.7 -> 48.1; transliteration word
+accuracy 92.6 -> 97.3. The interval includes 0, so the first row of the table applies: without hints, too, no cost
+of the original script is measurable (gains above about 4 points are ruled out). No dev predictions (`--with-dev`
+was not set); they can be added with `--with-dev --repredict`.
