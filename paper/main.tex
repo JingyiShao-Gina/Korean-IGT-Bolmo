@@ -64,7 +64,7 @@ from the Original Script with a Small Byte-Level Model}
 \maketitle
 
 \begin{abstract}
-Automatic glossers expect a Latin transliteration, which documentation projects must first produce. Byte-level
+Automatic glossers are trained and evaluated on Latin transliterations, which documentation projects must first produce. Byte-level
 language models read any script, so they could gloss the original script directly. We fine-tune Bolmo, a
 1B-parameter byte-level model, on Ainu (Katakana), Tsez (Cyrillic) and Jejueo (Hangul). With the standard recipe
 it stays below a simple dictionary built from the same data (Tsez: 18.8 vs 41.6\% morpheme accuracy). We locate
@@ -83,8 +83,8 @@ script, with or without word hints, and spelling Hangul out as jamo helps transc
 Interlinear glossed text (IGT) pairs every morpheme of a sentence with a gloss. It is the central data format
 of language documentation, and producing it by hand is slow: a linguist segments each word and looks up or
 decides the gloss of every morpheme. Automatic glossers can speed this up and have improved quickly
-\citep{ginn-etal-2023-findings,ginn-etal-2024-glosslm,ginn-etal-2026-massively}, but they are trained mostly on
-Latin transliterations. A project whose language has its own script must therefore first transliterate its data,
+\citep{ginn-etal-2023-findings,ginn-etal-2024-glosslm,ginn-etal-2026-massively}, but they are trained and evaluated
+mostly on Latin transliterations. A project whose language has its own script must therefore first transliterate its data,
 an error-prone step that adds work rather than saving it. What a project needs is a glosser that works on the
 data it already has, in the script it already uses, and produces drafts that a linguist corrects faster than
 glossing from scratch.
@@ -93,7 +93,7 @@ Byte-level language models need no vocabulary of word pieces and read any script
 This raises a practical question: \emph{can a small byte-level model, fine-tuned on the few thousand sentences a
 project has, gloss directly from the original script?} We study it with Bolmo~1B \citep{minixhofer2026bolmo}, an
 open byte-level model, on three documented languages in three scripts: Ainu (Katakana), Tsez (Cyrillic) and
-Jejueo (Hangul).
+Jejueo (Hangul); in our data the script was itself made from the transcriptions (\S\ref{sec:data}).
 
 The first answer is disappointing. With the standard recipe, the best model stays below a dictionary that gives
 each word its most frequent gloss in the training data: 18.8 vs 41.6\% morpheme accuracy on Tsez. We ask one
@@ -484,7 +484,7 @@ In a Tsez sentence meaning `What a surprise, he said surprisedly', \Hints{} leav
 words get lost especially where similar glosses follow each other (wonder-QUOT, surprise). Morpheme accuracy compares morphemes by position, so from there on every gloss is compared with the wrong gold word: only
 the first two words line up, although \Hints{} has five of the seven glosses. In 82 of 445 Tsez test
 sentences (dev: 87 and 104 for two seeds), \Hints{}'s gloss has the wrong number of words; scored word by word, the same answers would reach 74.6\%.
-Where the word count is right, \Hints{} glosses 88.6\% of seen words correctly, more than the dictionary: the model
+Where the word count is right, \Hints{} glosses 88.6\% of seen words correctly, more than the dictionary (82.8\% on the same words): the model
 knows the words, and its answer format loses them. \textbf{Unseen words are mostly known stems with other
 endings.} A simple rule, the \emph{similar-word rule}, takes the stem from the training word with the longest common beginning and the rest of
 the gloss from the one with the longest common ending. It glosses 28.9\% of unseen Tsez words correctly, \Hints{} only
@@ -638,7 +638,8 @@ project already has. For a small model and a few thousand sentences, as here:
 did; the default-size q/v adapter (r16) did not fit the lexicon in three epochs.
 (3) \emph{Show each word's gloss candidates in the prompt during training}; they come from the glossed data.
 (4) \emph{Answer word by word} when input and gloss words align.
-(5) \emph{Gloss from the original script}, in its standard encoding; on Tsez, transliterating did not help.
+(5) \emph{Gloss from the original script}, in its standard encoding, at least for a lossless script such as
+Tsez Cyrillic, where transliterating did not help.
 (6) \emph{Spell consistently and count new words}: with 37\% of words seen (Jejueo), every fix helps far less
 than with 87\% (Tsez); similar known words recover part of the loss.
 
