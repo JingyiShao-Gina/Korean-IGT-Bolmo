@@ -1,0 +1,19 @@
+language,system,split,group,predictor,morpheme_type,n,value,ci_low,ci_high
+jejueo,mono 3-shot,test,seen,dictionary,lexical,442,0.7692,0.7194,0.8171
+jejueo,mono 3-shot,test,seen,dictionary,grammatical,303,0.7558,0.6859,0.8255
+jejueo,mono 3-shot,test,seen,model,lexical,442,0.3665,0.3146,0.4223
+jejueo,mono 3-shot,test,seen,model,grammatical,303,0.3861,0.3255,0.4502
+jejueo,mono 3-shot,test,seen,model_aligned,lexical,442,0.4593,0.4040,0.5179
+jejueo,mono 3-shot,test,seen,model_aligned,grammatical,303,0.4488,0.3870,0.5163
+jejueo,mono 3-shot,test,unseen,dictionary,lexical,952,0.0000,0.0000,0.0000
+jejueo,mono 3-shot,test,unseen,dictionary,grammatical,884,0.0000,0.0000,0.0000
+jejueo,mono 3-shot,test,unseen,model,lexical,952,0.2164,0.1872,0.2466
+jejueo,mono 3-shot,test,unseen,model,grammatical,884,0.0803,0.0628,0.0996
+jejueo,mono 3-shot,test,unseen,model_aligned,lexical,952,0.2227,0.1941,0.2523
+jejueo,mono 3-shot,test,unseen,model_aligned,grammatical,884,0.0950,0.0755,0.1163
+jejueo,mono 3-shot,test,all,dictionary,lexical,1394,0.2439,0.2214,0.2672
+jejueo,mono 3-shot,test,all,dictionary,grammatical,1187,0.1929,0.1660,0.2214
+jejueo,mono 3-shot,test,all,model,lexical,1394,0.2640,0.2369,0.2931
+jejueo,mono 3-shot,test,all,model,grammatical,1187,0.1584,0.1367,0.1823
+jejueo,mono 3-shot,test,all,model_aligned,lexical,1394,0.2977,0.2718,0.3254
+jejueo,mono 3-shot,test,all,model_aligned,grammatical,1187,0.1853,0.1619,0.2118
