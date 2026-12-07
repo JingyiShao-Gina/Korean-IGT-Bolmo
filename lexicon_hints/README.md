@@ -217,5 +217,5 @@ sentences; also split into seen and unseen words (no hints, so no floor effect o
 accuracy: Cyrillic 39.9, Latin **41.2**; Latin - Cyrillic **+1.3 [-1.4, +4.0]** (paired bootstrap, 10,000, seed 42).
 Seen words +2.4 [-0.5, +5.3], unseen words +2.9 [-0.5, +6.3]; word accuracy 45.7 -> 48.1; transliteration word
 accuracy 92.6 -> 97.3. The interval includes 0, so the first row of the table applies: without hints, too, no cost
-of the original script is measurable (gains above about 4 points are ruled out). No dev predictions (`--with-dev`
-was not set); they can be added with `--with-dev --repredict`.
+of the original script is measurable (gains above about 4 points are ruled out). Dev predictions added afterwards with `--with-dev --repredict`: Latin dev morpheme accuracy
+39.1 (word 46.6). E1 Cyrillic has no dev predictions, so there is no paired dev comparison.
