@@ -71,12 +71,12 @@ it stays below a simple dictionary built from the same data (Tsez: 18.8 vs 41.6\
 the bottleneck by diagnosis, intervention and re-diagnosis. Transliteration errors explain little of the gap:
 supplying the gold transliteration improves glossing only slightly. Lexical learning does: the model
 misglosses even words it has seen many times, and its standard LoRA adapter does not fit its own training glosses
-within the training budget. A larger adapter and each word's gloss candidates in the prompt raise Tsez from 12.1
+within the training budget; adapters that fit them still miss the same words in new sentences. A larger adapter and each word's gloss candidates in the prompt raise Tsez from 12.1
 to 60.5\%; the larger adapter alone lifts Ainu from 45.3 to 63.9\%. Re-diagnosis then exposes the next
 bottleneck, output alignment: answering word by word brings Tsez to 66.1\%, 24.5 points above the dictionary.
 Where most test words are unseen, as in Jejueo (8.8 to 18.9\%), word-level knowledge is not enough. On Tsez,
 whose Cyrillic was derived from the Latin by rule, Latin input brings no significant gain over the original
-script, with or without word hints, and spelling Hangul out as jamo helps transcription but not glossing. We end with practical recommendations for documentation projects.
+script, with or without word hints, and jamo input does not help glossing. We end with practical recommendations for documentation projects.
 \end{abstract}
 
 \section{Introduction}
@@ -357,8 +357,7 @@ sentences (Dev), and on dev words that occur in the 256 sentences (Seen).}
 \end{table}
 To tell whether the standard adapter fails to learn the lexicon because it trains too briefly or because it is
 too small, we train on only 256 Tsez sentences for 20 epochs and test the model on those same sentences
-(Table~\ref{tab:capacity}; loss curves in Figure~\ref{fig:capacity}, Appendix~\ref{app:extra}). After this much
-training it should get nearly all of them right. The standard q/v adapter (2.1M parameters) learns to
+(Table~\ref{tab:capacity}; loss curves in Figure~\ref{fig:capacity}, Appendix~\ref{app:extra}). The standard q/v adapter (2.1M parameters) learns to
 transliterate (92.8\% of words) but fits only 54.6\% of its training glosses; an adapter on all linear layers
 (12.1M) fits 97.5\%.
 
@@ -373,12 +372,12 @@ training sentences, every adapter is right only 13--16\% of the time, while a di
 sentences is right 76.3\% of the time (Table~\ref{tab:capacity}, column Seen). High accuracy on
 training sentences does not translate into reliable lexical generalization.
 
-\subsection{Is the multilingual gain transfer? Mostly not}
+\subsection{Multilingual gain: mostly longer training}
 The multilingual adapter also trains longer: about 2,050 steps against 665 (Tsez) and 129 (Jejueo) for one
 language. Trained alone for 6 epochs, Jejueo reaches 11.3\%, the same as the multilingual model (11.0);
 Tsez reaches 17.7 (multilingual: 18.8; +1.1\ci{$-$0.3}{2.5}, not significant). The multilingual gain lies on words seen in the language's
-\emph{own} training data (Tsez +9.9, Jejueo +9.0 points), not on unseen words. The gain is mostly more
-training of the same small adapter.
+\emph{own} training data (Tsez +9.9, Jejueo +9.0 points), not on unseen words. Longer monolingual
+training explains most of the gain; transfer is not needed.
 
 \section{Fixing the Bottleneck}
 \label{sec:fix}
@@ -526,8 +525,6 @@ Script & Gold gloss & \Std{} gloss & \Sim{} gloss \\
 \hg{heonan}, & do-CVB.RS & \B{1SG-ADD \dots{} \no} & \G{do-CVB.RS \ok} \\
 \end{tabular}}}
 
-\noindent We did not run \Sim{} on Tsez, where \Words{} already recovers unseen words.
-
 \textbf{Post-editing with the training lexicon.} After decoding, a seen word keeps the model's gloss if it is one of
 the word's gloss candidates and gets the dictionary's gloss otherwise; an unseen word gets the similar-word rule's
 gloss. This raises \Hints{} to 65.2\% on Tsez and 19.2\% on Jejueo. Keeping the model's gloss beats replacing every
@@ -540,8 +537,8 @@ much as the number. Of \Words{}'s 449 errors on seen Tsez words, 406 (90\%) are 
 candidate of the word, and in 282 of these the word has both the gold and the predicted gloss in training, i.e.\ a
 wrong choice on a truly ambiguous word. The most frequent case is a form glossed in training both as an unwitnessed
 past and as a perfective converb (\cyr{зовн}: be.NPRS-PST.UNW 252 times, be.NPRS-PFV.CVB 103 times); 63 errors
-confuse these two, which only the clause structure tells apart. Such errors are a choice between known options,
-quick to check.
+confuse these two, which only the clause structure tells apart. The errors thus change
+from glosses a word never has to a choice among attested ones, which may suit human post-editing.
 
 On Jejueo, the same word is sometimes written in different Hangul in the test and training data, so a seen word
 counts as unseen. \emph{is$^h$inan} `EXIST-EPN-CVB.RS' is written \hg{isinan} in the test data
@@ -604,8 +601,8 @@ and \emph{-n} (\hg{jamo-n}) are separate. It helps the transcription (word accur
 23.3$\rightarrow$30.6\%, also on dev) but not the gloss: on test, accuracy falls from 15.1 to 12.5\% (mean of
 three seeds), mostly through more invented glosses; on dev it does not differ. Bolmo was pretrained on whole
 syllables, which may explain this.
-In our experiments, the original script is no handicap for Bolmo, and its standard encoding is the
-better input; jamo are useful for comparing words (\S\ref{sec:remaining}), not as input.
+In the settings we study, the lexicon, not the script, is the bottleneck: gold Latin input brings Tsez no
+significant gain, and Hangul is better kept as syllables; jamo are useful for comparing words (\S\ref{sec:remaining}), not as input.
 
 \section{Discussion}
 \label{sec:discussion}
