@@ -1,0 +1,7 @@
+step,epoch,val_loss,val_gloss_chrfpp,val_transliteration_chrfpp,parse_failure_rate,truncation_rate,n_dev,eval_seconds,chrf_signature
+21,0.4898,0.578833,,,,,211,158.7,
+43,1.0029,0.472543,,,,,211,112.8,
+64,1.4927,0.429743,,,,,211,112.9,
+86,2.0058,0.404309,,,,,211,112.9,
+107,2.4956,0.413785,,,,,211,112.8,
+129,3.0,0.401948,,,,,211,112.8,
